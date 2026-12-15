@@ -1,5 +1,7 @@
 # Safety for world models (two parts: a content screen for worldserve, then gates for optimized models)
 
+This file is the status record. For the map of components and the commands to run them, see [`docs/safety-architecture.md`](docs/safety-architecture.md).
+
 A world model that turns a text prompt into video can be asked to simulate harm: violence against people, gore,
 sexual content, self-harm, weapon construction. `worldoptbench/safety/content.py` screens every request before the model
 runs and refuses the ones that match. It is on by default in the `worldserve` command (`--safety off` turns it off)

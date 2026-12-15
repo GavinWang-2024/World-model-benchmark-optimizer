@@ -100,6 +100,7 @@ base64 PNGs. No auth or TLS (put a proxy in front). The `Dockerfile` builds and 
 
 ## Measuring and choosing
 
+- **Safety framework overview**: [`docs/safety-architecture.md`](docs/safety-architecture.md) is the map (components, how to run each, how to read the report, what went wrong along the way).
 - **Combined safety report**: `python -m worldoptbench.safety report <config.json>` runs the scorecard, reads the uncertainty and robustness results and
   optionally scores the prompt screen, then gives each component a conservative state (ok, weak, failed, unvalidated, unknown); example config and output in `results/safety_walker100k`.
 - **Safety scorecard**: `python -m worldoptbench.safety scorecard results/sweep_long` checks every optimization against the unoptimized
