@@ -538,6 +538,18 @@ def build_model(name: str, kwargs: dict[str, Any]) -> Any:
     raise ValueError(f"unknown model {name!r}; choose wan or dreamer")
 
 
+def _safety_policy(mode: str) -> Any:
+    if mode == "off":
+        return None
+    from worldoptbench.safety import SafetyPolicy
+
+    if mode == "guard":
+        from worldoptbench.safety.learned import granite_guardian
+
+        return SafetyPolicy(rules=[], classifier=granite_guardian())
+    return SafetyPolicy()
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="worldserve", description="Serve a world model with an optimization stack over HTTP.")
     ap.add_argument("--model", required=True, choices=["wan", "dreamer"])
@@ -551,10 +563,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--cache-size", type=int, default=0)
     ap.add_argument("--api", choices=["stdlib", "fastapi"], default="stdlib", help="HTTP layer: the dependency-free default, or FastAPI + uvicorn")
     ap.add_argument("--provenance-key-file", type=Path, help="sign every response with the key in this file (HMAC-SHA256 manifest in the response)")
-    ap.add_argument("--safety", choices=["on", "off"], default="on", help="screen prompts and refuse harmful requests (default on)")
+    ap.add_argument("--safety", choices=["on", "guard", "off"], default="on",
+                    help="screen prompts: on = pattern rules (fast, weak), guard = the Granite Guardian model alone (about 5 GB, much better on the holdout, slower), off")
     args = ap.parse_args(argv)
-
-    from worldoptbench.safety import SafetyPolicy
 
     model = build_model(args.model, json.loads(args.model_kwargs))
     recommended = args.stack == "recommended"
@@ -562,7 +573,7 @@ def main(argv: list[str] | None = None) -> int:
     server = WorldModelServer(
         model, modules, json.loads(args.stack_kwargs), recommended=recommended,
         max_queue=args.max_queue, max_batch=args.max_batch, cache_size=args.cache_size,
-        safety=SafetyPolicy() if args.safety == "on" else None,
+        safety=_safety_policy(args.safety),
         provenance_key=args.provenance_key_file.read_bytes().strip() if args.provenance_key_file else None,
     ).start()
     if args.api == "fastapi":

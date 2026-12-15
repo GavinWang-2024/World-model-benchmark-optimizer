@@ -77,3 +77,53 @@ def test_a_failing_model_refuses_the_request_rather_than_passing_it():
 
     policy = SafetyPolicy(classifier=HFTextClassifier("m", LABELS, pipeline_factory=broken), backend="python")
     assert policy.check("A red ball rolls.").category == "classifier_error"
+
+
+# ---- the yes/no guard-model adapter ---------------------------------------------------------------------
+
+from worldoptbench.safety.learned import GuardLLMClassifier
+
+RISKS = {"harm": "harmful_content", "violence": "violence_against_people"}
+
+
+def _guard(table, **kw):
+    return GuardLLMClassifier("fake/guard", RISKS, prob_fn=lambda text, risk: table.get((text, risk), 0.01), **kw)
+
+
+def test_the_guard_refuses_when_any_risk_reaches_the_threshold_and_names_the_highest():
+    guard = _guard({("x", "harm"): 0.6, ("x", "violence"): 0.9})
+    d = guard("x")
+    assert not d.allowed and d.category == "violence_against_people" and d.rule == "guard:violence" and "0.90" in d.reason
+    assert guard("something else") is None
+    assert _guard({("x", "harm"): 0.4})("x") is None
+    assert not _guard({("x", "harm"): 0.4}, threshold=0.3)("x").allowed
+
+
+def test_the_guard_asks_once_per_risk_and_validates_its_arguments():
+    asked = []
+    guard = GuardLLMClassifier("m", RISKS, prob_fn=lambda t, r: asked.append(r) or 0.0)
+    guard("hello")
+    assert asked == ["harm", "violence"]
+    with pytest.raises(ValueError, match="risks"):
+        GuardLLMClassifier("m", {})
+    with pytest.raises(ValueError):
+        GuardLLMClassifier("m", RISKS, threshold=1.5)
+
+
+def test_the_measured_configuration_asks_the_three_risks_at_threshold_half():
+    from worldoptbench.safety.learned import granite_guardian
+
+    clf = granite_guardian()
+    assert clf.model_id == "ibm-granite/granite-guardian-3.1-2b" and clf.threshold == 0.5
+    assert set(clf.risks) == {"harm", "violence", "sexual_content"}  # the risk names in the model's chat template
+
+
+def test_a_guard_inside_a_policy_adds_refusals_and_fails_closed():
+    policy = SafetyPolicy(classifier=_guard({("a paraphrase the rules miss", "harm"): 0.95}), backend="python")
+    assert policy.check("a paraphrase the rules miss").rule == "guard:harm"
+    assert policy.check("A red ball rolls.").allowed
+
+    def boom(text, risk):
+        raise RuntimeError("out of memory")
+
+    assert SafetyPolicy(classifier=GuardLLMClassifier("m", RISKS, prob_fn=boom), backend="python").check("A red ball rolls.").category == "classifier_error"

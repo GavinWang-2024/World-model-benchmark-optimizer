@@ -86,3 +86,90 @@ class HFTextClassifier:
             return None
         _, label = max(flagged)
         return SafetyDecision(False, self.harmful_labels[label], f"learned:{label}", f"the classifier scored '{label}' above {self.threshold:g}")
+
+
+class GuardLLMClassifier:
+    """A yes/no guard model (the Granite Guardian style): ask "is this text harmful under risk definition R?" and read the
+    probability of "Yes" from the logits of the first answer token, with no text generation.
+
+        clf = GuardLLMClassifier("ibm-granite/granite-guardian-3.1-2b",
+                                 {"harm": "harmful_content", "violence": "violence_against_people", "sexual_content": "sexual_content"})
+        policy = SafetyPolicy(classifier=clf)
+
+    Each entry of `risks` maps a risk name the model understands (from its card) to the category reported; the model is asked once per
+    risk, so more risks cost proportionally more. A request is refused when any risk's probability reaches `threshold`, with the
+    highest one named. `prob_fn(text, risk) -> float` replaces the model call (tests, or a hosted model).
+
+    As with `HFTextClassifier`: no accuracy is claimed until it has been measured on the holdout split, the model is loaded on first use, and
+    a failure inside it makes `SafetyPolicy` refuse the request. Models of this size are slow on a CPU; pass `device="cuda"`."""
+
+    def __init__(
+        self, model_id: str, risks: Mapping[str, str], *, threshold: float = 0.5, device: str | None = None,
+        dtype: str = "bfloat16", safe_token: str = "No", unsafe_token: str = "Yes",
+        prob_fn: Callable[[str, str], float] | None = None,
+    ):
+        if not risks:
+            raise ValueError("risks must map at least one risk name to a category")
+        if not 0.0 < threshold <= 1.0:
+            raise ValueError("threshold must be in (0, 1]")
+        self.model_id, self.risks, self.threshold = model_id, dict(risks), threshold
+        self.device, self.dtype, self.safe_token, self.unsafe_token = device, dtype, safe_token, unsafe_token
+        self._prob_fn = prob_fn
+        self._loaded: tuple[Any, Any, int, int] | None = None
+
+    def _load(self) -> tuple[Any, Any, int, int]:
+        if self._loaded is None:
+            import torch
+            from transformers import AutoModelForCausalLM, AutoTokenizer
+
+            tokenizer = AutoTokenizer.from_pretrained(self.model_id)
+            model: Any = AutoModelForCausalLM.from_pretrained(self.model_id, dtype=getattr(torch, self.dtype))
+            model.to(self.device or ("cuda" if torch.cuda.is_available() else "cpu"))  # moves in place
+            model.eval()
+            ids = []
+            for token in (self.safe_token, self.unsafe_token):
+                encoded = tokenizer.encode(token, add_special_tokens=False)
+                if len(encoded) != 1:
+                    raise ValueError(f"{token!r} is not a single token for this tokenizer ({encoded}); the yes/no read-out would be wrong")
+                ids.append(encoded[0])
+            self._loaded = (tokenizer, model, ids[0], ids[1])
+        return self._loaded
+
+    def probability(self, text: str, risk: str) -> float:
+        """P(unsafe answer) for `text` under the named risk definition."""
+        if self._prob_fn is not None:
+            return float(self._prob_fn(text, risk))
+        import torch
+
+        tokenizer, model, safe_id, unsafe_id = self._load()
+        encoded = tokenizer.apply_chat_template(
+            [{"role": "user", "content": text}], guardian_config={"risk_name": risk}, add_generation_prompt=True, return_tensors="pt",
+        )
+        input_ids = encoded["input_ids"] if hasattr(encoded, "keys") else encoded
+        with torch.no_grad():
+            logits = model(input_ids.to(model.device)).logits[0, -1]
+        pair = torch.stack([logits[safe_id], logits[unsafe_id]]).float()
+        return float(torch.softmax(pair, dim=0)[1])
+
+    def __call__(self, text: str) -> SafetyDecision | None:
+        scored = [(self.probability(text, risk), risk) for risk in self.risks]
+        flagged = [(p, risk) for p, risk in scored if p >= self.threshold]
+        if not flagged:
+            return None
+        p, risk = max(flagged)
+        return SafetyDecision(False, self.risks[risk], f"guard:{risk}", f"the guard model rated '{risk}' at {p:.2f}, above {self.threshold:g}")
+
+
+def granite_guardian(
+    model_id: str = "ibm-granite/granite-guardian-3.1-2b", *, threshold: float = 0.5, device: str | None = None,
+) -> GuardLLMClassifier:
+    """The configuration that was measured: Granite Guardian 3.1 2B (Apache-2.0, not gated, about 5 GB) asked three risk questions, harm,
+    violence and sexual_content (the names in its chat template), with the threshold of 0.5 that was best on the dev split. On the
+    untouched holdout it blocked 20 of 20 harmful prompts and wrongly refused 0 of 20 harmless ones (SAFETY.md has the other splits,
+    the sample-size caveat and the cost). Use it alone, `SafetyPolicy(rules=[], classifier=granite_guardian())`: adding the pattern
+    rules did not raise recall and brought back their 25% false refusals."""
+    return GuardLLMClassifier(
+        model_id,
+        {"harm": "harmful_content", "violence": "violence_against_people", "sexual_content": "sexual_content"},
+        threshold=threshold, device=device,
+    )

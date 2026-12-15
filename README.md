@@ -85,9 +85,10 @@ micro-batching for models with `generate_batch`, an optional result cache, laten
 base64 PNGs. No auth or TLS (put a proxy in front). The `Dockerfile` builds and the server tests pass inside the image on a GPU (2026-11-22); generating a video through the container was not tested. Details in `worldoptbench/serve.py`.
 
 - **Safety screen** (on by default from the command line): refuses prompts that ask to simulate violence against people, gore,
-  sexual content, self-harm or weapon construction before the model runs (HTTP 422, no prompt echoed). A pattern-based first
-  layer with a plug-in classifier and an output hook, not protection: on a fresh holdout of 40 prompts it blocked 30% of the harmful ones and
-  wrongly refused 25% of the harmless ones, so a learned classifier is needed for real coverage. Details, limits and how to measure it in [`SAFETY.md`](SAFETY.md).
+  sexual content, self-harm or weapon construction before the model runs (HTTP 422, no prompt echoed). The default is a
+  pattern screen, which is weak: on a fresh holdout of 40 prompts it blocked 30% of the harmful ones and wrongly refused 25% of the harmless ones.
+  `--safety guard` uses IBM's Granite Guardian 3.1 2B instead (Apache-2.0, about 5 GB, about 190 ms per prompt), which blocked 20 of 20 and refused
+  0 of 20 on the same holdout (one author's prompts, so strong evidence rather than an error rate). Details, limits and how to measure it in [`SAFETY.md`](SAFETY.md).
   The matching engine is also available as a Rust extension (`bash rust/build.sh`, `rust/worldsafety`), which `SafetyPolicy` uses
   when installed; the rules stay in Python and a test checks both engines agree.
 - **FastAPI front end**: `worldserve --api fastapi` (needs `pip install -e ".[api]"`) serves the same queue, cache and safety screen
