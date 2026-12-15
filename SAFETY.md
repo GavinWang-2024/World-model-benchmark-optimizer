@@ -153,7 +153,8 @@ The gates now:
 * without a real noise estimate, call a failure only when it exceeds the fixed minimum tolerance by `fixed_fail_factor` (3x);
   anything between 1x and 3x is `unverified`, not a fail;
 * accept a baseline run made with other seeds (`--reseed LABEL`) and use it for the noise estimate, which is the way to resolve
-  those cases. **This has not been run yet: the sweep has no reseeded baseline.**
+  those cases. It has been run once, on the smoke checkpoint, where it resolved the Gumbel and TensorRT question (below) but
+  could not test the gates' ability to fail.
 
 The fixed minimum tolerances (`GateConfig`: skill 0.03, drift 0.005 per second, error curve 0.005) are choices, not
 measurements. They are defaults to argue with.
@@ -165,6 +166,30 @@ measurements. They are defaults to argue with.
 TensorRT and int8 are unverified on the horizon gate until the baseline is reseeded; most others are unverified only because the
 policy-ranking experiment did not cover them. Nothing failed, and nothing was shown safe beyond the limits above.
 
+## Validation on the smoke checkpoint (2026-12-14): what it showed, and what it could not
+
+Run with `scripts/safety_sweep_dreamer.sh` and `scripts/safety_demo_dreamer.py` on `logdir/smoke`, the only Dreamer checkpoint on this machine
+(a barely-trained model; the trained-walker checkpoints behind the earlier sweeps are not here).
+
+**What it settled.** With two baselines made with other latent-sampling seeds, the noise floor is estimated (the reseeds differ from the baseline
+by up to 5e-4 in normalised error). Gumbel sampling, the fused Triton sampler, TensorRT and ONNX Runtime, which all draw a different random stream,
+differ from the baseline by at most 4e-4: **inside sampling noise, so no regression on any gate**. That answers the question the first scorecard got wrong.
+
+**What it could not do: tell safe from unsafe.** The checkpoint barely responds to anything.
+* A **positive control failed to fail**: low-rank factorization at 5% of the original rank, which wrecks a trained model, passed every gate
+  (skill drop +0.009 against a minimum tolerance of 0.03). Every candidate "passes" because nothing moves, so a PASS on this checkpoint carries no information.
+* **Robustness**: gaussian noise at 20%, brightness shifts of 40%, a 50% occlusion and action noise of 0.5 all move the output by at most 0.0003, against a
+  sampling floor of 0.0066. A model that ignores its actions is not robust, it is insensitive.
+* **Novelty**: corrupted inputs score the same as clean ones (mean ratio 0.62 against 0.62 to 0.63; flag rates 1-2% against 0.75% false flags). The latents do not depend on the input.
+* **Disagreement as uncertainty** tracked error weakly: rank correlations 0.28, 0.34, 0.42, 0.30, 0.23 and 0.02 over six scenarios (four above the 0.3 cut).
+
+These are not verdicts on the signals; they cannot separate a poor signal from a collapsed model. **They need a trained checkpoint**, and the positive control
+(`low_rank_0.05` in `results/safety_smoke`) must fail there before any PASS from this scorecard is believed.
+
+**A process failure caught on the way.** The int8 run was silently skipped (`torchao` is not installed in this environment), so its result was a byte-for-byte copy of the CUDA-graphs run and the
+scorecard reported it as a clean PASS. The sweep script now refuses to record a run whose optimization was skipped, and the scorecard lists runs with identical numbers
+so a copy cannot pass unnoticed. The int8 result is not in `results/safety_smoke`.
+
 ## Status of every part
 
 | part | module | state |
@@ -173,11 +198,11 @@ policy-ranking experiment did not cover them. Nothing failed, and nothing was sh
 | learned prompt classifier | `learned` | adapter built and tested with a stand-in; **no model chosen or measured** |
 | frame screen (CLIP) | `frames` | built and tested with stand-in embeddings; **never run on real images** |
 | signed provenance manifest | `provenance` | built, tested, wired into the server; a tamper-evident record, not a watermark |
-| optimization gates and scorecard | `horizon`, `gates`, `scorecard` | built, tested, run on the real sweep; noise floor needs a reseeded baseline (script written, run stopped at 8 of 10) |
-| uncertainty and novelty | `uncertainty` | built and tested on synthetic data; **not yet validated on a real model** (`scripts/safety_demo_dreamer.py` written, not yet run) |
-| robustness | `robustness` | built and tested on synthetic models; same demo script, not yet run |
+| optimization gates and scorecard | `horizon`, `gates`, `scorecard` | built, tested, run on two real sweeps; the reseeded baseline works; **cannot yet be shown to fail on a real regression** (positive control passed on the smoke checkpoint) |
+| uncertainty and novelty | `uncertainty` | built, tested on synthetic data, run on the smoke checkpoint: **inconclusive** (the model ignores its input) |
+| robustness | `robustness` | built, tested on synthetic models, run on the smoke checkpoint: **inconclusive** (same reason) |
 | planning safety | `planning` | built and tested on synthetic data; not connected to a real planner or the policy-ranking data |
 
-Still not built: a **real learned classifier chosen and measured**, a frame classifier measured on real images, a planning
+Still not built: **a trained Dreamer checkpoint to validate the gates and signals on**, a **real learned classifier chosen and measured**, a frame classifier measured on real images, a planning
 environment with an unsafe region to test the constraint checks against a real model, ensemble uncertainty (only sampling
 disagreement is implemented), and an independent evaluation set written by someone other than the rule author.

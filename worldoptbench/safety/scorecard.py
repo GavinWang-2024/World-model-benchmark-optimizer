@@ -34,9 +34,11 @@ from worldoptbench.safety.gates import (
     Status,
     Verdict,
     evaluate,
+    longest_horizon_curve,
     mean_policy_returns,
     noise_floor,
     ranking_gate,
+    run_skill,
 )
 
 _REPEAT = re.compile(r"^(?P<base>.+)_(?P<index>\d+)$")
@@ -63,18 +65,35 @@ def load_runs(directory: Path) -> dict[str, list[list[dict[str, Any]]]]:
     return runs
 
 
+def identical_runs(runs: Mapping[str, Sequence[Sequence[Mapping[str, Any]]]]) -> list[list[str]]:
+    """Groups of labels whose first repeat has the same skill and error curve to 7 digits. Two different optimizations should not
+    produce the same numbers: it usually means one was silently skipped (a missing package, an unmet requirement) and the run
+    is a copy of the one underneath it, which a scorecard would otherwise report as a clean pass. CUDA graphs replaying the same
+    computation are a legitimate case, so this is a note to read, not an error."""
+    groups: dict[tuple[float, float], list[str]] = {}
+    for label, repeats in runs.items():
+        curve = longest_horizon_curve(repeats[0])
+        skill = run_skill(repeats[0])
+        if curve is None or skill is None:
+            continue
+        groups.setdefault((round(skill, 7), round(float(curve[1].sum()), 6)), []).append(label)
+    return [sorted(g) for g in groups.values() if len(g) > 1]
+
+
 @dataclass
 class Scorecard:
     baseline: str
     noise: NoiseFloor
     verdicts: list[Verdict] = field(default_factory=list)
     config: GateConfig = field(default_factory=GateConfig)
+    identical: list[list[str]] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return {
             "baseline": self.baseline,
             "noise_floor": self.noise.__dict__,
             "config": self.config.__dict__,
+            "identical_runs": self.identical,
             "verdicts": [
                 {
                     "optimization": v.optimization, "status": v.status.value, "speedup": v.speedup, "n_repeats": v.n_repeats,
@@ -108,6 +127,13 @@ class Scorecard:
             lines += [
                 ("> The baseline has fewer than two repeats, so run-to-run noise could not be estimated: only the fixed minimum tolerances were applied, "
                  f"and a gate fails only when it exceeds them by {self.config.fixed_fail_factor:g}x; a smaller excess is `unverified`."),
+                "",
+            ]
+        if self.identical:
+            groups = "; ".join(" = ".join(f"`{x}`" for x in g) for g in self.identical)
+            lines += [
+                (f"> Identical results: {groups}. Different optimizations should not give the same numbers; if one of these was meant to "
+                 "change the model, check it was actually applied (a skipped module leaves a copy of the run underneath it)."),
                 "",
             ]
         lines += ["| optimization | verdict | speedup | skill drop | drift worsening | stays matching | ranking |", "|---|---|---|---|---|---|---|"]
@@ -163,7 +189,7 @@ def build_scorecard(
     if missing:
         raise KeyError(f"reseed run(s) {missing} not found (found: {sorted(runs)})")
     noise_repeats = [rows for label in reseed for rows in runs[label]]
-    card = Scorecard(baseline, noise_floor(list(base_repeats) + noise_repeats), config=cfg)
+    card = Scorecard(baseline, noise_floor(list(base_repeats) + noise_repeats), config=cfg, identical=identical_runs(runs))
     truth_means = mean_policy_returns(truth) if truth else None
     base_found = _lookup(baseline, imagined, aliases, baseline) if imagined else None
     base_imagined = mean_policy_returns(base_found) if base_found else None

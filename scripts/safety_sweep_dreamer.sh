@@ -8,9 +8,17 @@ PYTHON="${PYTHON:-python}"
 CK="${1:?checkpoint logdir}"; REPO="${2:-$HOME/dreamerv3-torch}"; OUT="${3:-results/safety_smoke}"
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 mkdir -p "$OUT"
-run() {  # run <name> <flags...>
+run() {  # run <name> <flags...>: records the result only if every requested optimization was actually applied
   local name="$1"; shift
-  echo ">> $name"; "$PYTHON" scripts/run_dreamer.py --checkpoint "$CK" --repo "$REPO" --baseline "$OUT/baseline.json" --out "$OUT/$name.json" "$@" 2>&1 | tail -1
+  local tmp log; tmp="$(mktemp)"
+  echo ">> $name"
+  log="$("$PYTHON" scripts/run_dreamer.py --checkpoint "$CK" --repo "$REPO" --baseline "$OUT/baseline.json" --out "$tmp" "$@" 2>&1)" || { echo "   FAILED: $(tail -1 <<<"$log")"; return 0; }
+  if grep -q "^skipped:" <<<"$log"; then
+    # a skipped module leaves a run identical to the one underneath it: recording it would look like a clean pass
+    echo "   NOT RECORDED: $(grep -m1 '^skipped:' <<<"$log")"
+  else
+    mv "$tmp" "$OUT/$name.json"; tail -1 <<<"$log" | cut -c1-150
+  fi
 }
 "$PYTHON" scripts/run_dreamer.py --checkpoint "$CK" --repo "$REPO" --out "$OUT/baseline.json" 2>&1 | tail -1
 run reseed_0 --sampling-seed-offset 1
@@ -23,3 +31,4 @@ run gumbel_fused_cuda_graphs --gumbel --gumbel-fused --cuda-graphs
 run bf16_cuda_graphs --precision bfloat16 --cuda-graphs
 run int8_cuda_graphs --quantize int8_weight_only --cuda-graphs
 run onnx_runtime --onnx-runtime
+run low_rank_0.05 --low-rank 0.05 --cuda-graphs   # positive control: a destructive setting the gates should be able to fail

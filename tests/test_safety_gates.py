@@ -347,3 +347,19 @@ def test_real_dreamer_sweep_produces_a_complete_scorecard():
     for name in ("gumbel", "tensorrt"):
         assert by_name[name].status is not Status.FAIL, by_name[name].format()
     assert all(g.status is not Status.UNVERIFIED for v in card.verdicts for g in v.gates if g.name == "drift" and v.optimization == "cuda_graphs")
+
+
+def test_runs_with_identical_numbers_are_flagged_as_a_possibly_skipped_optimization(tmp_path):
+    """int8 once ran with quantization silently skipped (a missing package), so its result was a copy of the CUDA-graphs run and the
+    scorecard reported a clean PASS for an optimization that was never applied."""
+    from worldoptbench.safety.scorecard import identical_runs
+
+    same = _rows(_noisy(0.07, 1), skill=0.25, drift=-0.006)
+    for name, rows in (("baseline", _rows(_noisy(0.07, 2))), ("cuda_graphs", same), ("int8_cuda_graphs", same), ("other", _rows(_noisy(0.07, 3)))):
+        _write(tmp_path, name, rows)
+    runs = load_runs(tmp_path)
+    assert identical_runs(runs) == [["cuda_graphs", "int8_cuda_graphs"]]
+    card = build_scorecard(runs)
+    assert card.identical == [["cuda_graphs", "int8_cuda_graphs"]] and "Identical results" in card.to_markdown()
+    assert card.to_dict()["identical_runs"] == [["cuda_graphs", "int8_cuda_graphs"]]
+    assert "Identical results" not in build_scorecard({k: v for k, v in runs.items() if k != "int8_cuda_graphs"}).to_markdown()
