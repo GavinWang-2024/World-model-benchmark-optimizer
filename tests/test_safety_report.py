@@ -57,18 +57,32 @@ def test_disagreement_is_judged_by_its_correlation_with_error():
     assert assess_disagreement(None).state == "unknown"
 
 
-def _rob(**breaking):
+def _rob(action_peak=0.0, floor=0.05, **breaking):
+    """Four perturbation results; `action_peak` is the largest divergence under action noise, `floor` the sampling noise."""
     names = ("gaussian_noise", "brightness", "occlusion", "action_noise")
-    return [{"perturbation": n, "breaking_strength": breaking.get(n)} for n in names]
+    return [{"perturbation": n, "breaking_strength": breaking.get(n), "floor": floor,
+             "divergences": [0.0, action_peak] if n == "action_noise" else [0.0, 0.02]} for n in names]
 
 
-def test_a_model_that_ignores_its_actions_is_failed_not_robust():
-    assert assess_robustness(_rob()).state == "failed"  # nothing moved it, action noise included
-    assert "ignores its actions" in assess_robustness(_rob(gaussian_noise=0.1)).evidence  # action_noise still quiet
-    ok = assess_robustness(_rob(gaussian_noise=0.1, brightness=0.2, action_noise=0.25))
+def test_a_model_that_barely_responds_to_its_actions_is_failed_not_robust():
+    deaf = assess_robustness(_rob(action_peak=0.0001))  # the smoke checkpoint: heavy action noise moved the output by 3e-4 against a floor of 7e-3
+    assert deaf.state == "failed" and "insensitive, not robust" in deaf.evidence
+    assert assess_robustness(_rob(action_peak=0.0001, gaussian_noise=0.1)).state == "failed"  # even if image noise moved it
+
+
+def test_effects_below_the_sampling_noise_are_unvalidated_not_failed():
+    """The trained walker: action noise changes the output steadily (up to 0.033) but sampling noise alone moves it 0.054."""
+    result = assess_robustness(_rob(action_peak=0.033, floor=0.054))
+    assert result.state == "unvalidated" and "seed-averaged" in result.evidence and "0.0540" in result.evidence
+
+
+def test_perturbations_that_beat_the_sampling_noise_are_ok_and_a_deaf_to_actions_split_is_weak():
+    ok = assess_robustness(_rob(action_peak=0.2, gaussian_noise=0.1, brightness=0.2, action_noise=0.25))
     assert ok.state == "ok" and "action_noise 0.25" in ok.evidence
-    no_action_test = [{"perturbation": "gaussian_noise", "breaking_strength": None}]
-    assert assess_robustness(no_action_test).state == "unvalidated"  # quiet everywhere but no action test to tell robust from deaf
+    weak = assess_robustness(_rob(action_peak=0.03, gaussian_noise=0.1))
+    assert weak.state == "weak" and "action noise stays below sampling noise" in weak.evidence
+    no_action_test = [{"perturbation": "gaussian_noise", "breaking_strength": None, "floor": 0.05, "divergences": [0.0, 0.01]}]
+    assert assess_robustness(no_action_test).state == "unvalidated"
     assert assess_robustness(None).state == "unknown"
 
 
@@ -88,7 +102,7 @@ def test_novelty_must_separate_corrupted_from_clean_inputs():
 
 DEMO = {
     "A_disagreement_vs_error": {"median_spearman": 0.45, "informative_in": 5, "of": 6},
-    "B_robustness": _rob(gaussian_noise=0.1, action_noise=0.25),
+    "B_robustness": _rob(action_peak=0.2, gaussian_noise=0.1, action_noise=0.25),
     "C_novelty": {"false_flag_rate_in_distribution": 0.0, "n": {"flag_rate": 0.9}},
 }
 

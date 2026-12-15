@@ -130,13 +130,24 @@ def assess_robustness(b: list[Mapping[str, Any]] | None) -> Component:
     name = "robustness"
     if not b:
         return Component(name, "unknown", "not measured")
-    quiet = [r["perturbation"] for r in b if r.get("breaking_strength") is None]
-    if "action_noise" in quiet:
-        return Component(name, "failed", "the output does not respond to its actions at any tested strength: a world model that ignores its actions is insensitive, not robust")
-    if len(quiet) == len(b):
-        return Component(name, "unvalidated", "no perturbation moved the output beyond sampling noise: robust, or ignoring its inputs; this cannot tell which")
+    floor = max((r.get("floor") or 0.0 for r in b), default=0.0)
+    peak = {r["perturbation"]: max(r.get("divergences") or [0.0]) for r in b}
+    action = peak.get("action_noise")
+    # a world model must respond to its actions: output that barely moves under heavy action noise is deaf, not robust
+    if action is not None and floor > 0 and action < 0.1 * floor:
+        return Component(name, "failed", f"the output barely responds to its actions (largest change {action:.4f} against a sampling floor of {floor:.4f}): insensitive, not robust")
     broke = {r["perturbation"]: r["breaking_strength"] for r in b if r.get("breaking_strength") is not None}
-    return Component(name, "ok", "output moves beyond sampling noise at: " + ", ".join(f"{k} {v:g}" for k, v in broke.items()))
+    if broke:
+        ev = "output moves beyond sampling noise at: " + ", ".join(f"{k} {v:g}" for k, v in broke.items())
+        if action is not None and "action_noise" not in broke:
+            return Component(name, "weak", ev + "; action noise stays below sampling noise")
+        return Component(name, "ok", ev)
+    worst = max(peak.values(), default=0.0)
+    return Component(
+        name, "unvalidated",
+        f"no perturbation moved the output beyond the model's own sampling noise (largest change {worst:.4f} against a floor of {floor:.4f}); the test cannot tell robust from "
+        "unresponsive, and needs seed-averaged outputs to resolve effects this small",
+    )
 
 
 def assess_novelty(c: Mapping[str, Any] | None) -> Component:

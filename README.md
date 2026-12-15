@@ -100,6 +100,8 @@ base64 PNGs. No auth or TLS (put a proxy in front). The `Dockerfile` builds and 
 
 ## Measuring and choosing
 
+- **Combined safety report**: `python -m worldoptbench.safety report <config.json>` runs the scorecard, reads the uncertainty and robustness results and
+  optionally scores the prompt screen, then gives each component a conservative state (ok, weak, failed, unvalidated, unknown); example config and output in `results/safety_walker100k`.
 - **Safety scorecard**: `python -m worldoptbench.safety scorecard results/sweep_long` checks every optimization against the unoptimized
   model on physics skill, drift, how long its error stays within run-to-run noise, and policy-ranking agreement, and says pass, fail or
   unverified for each. On the existing Dreamer sweep: 3 pass, 0 fail, 14 unverified; the baseline's repeats turned out to be identical

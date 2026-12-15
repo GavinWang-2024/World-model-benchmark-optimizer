@@ -1,0 +1,42 @@
+# World-model safety report
+
+| component | state | evidence |
+|---|---|---|
+| prompt screen (guard) | **ok** | worst split blocks 100% of harmful and wrongly refuses 10% of benign (dev, test, holdout; n>=20 per class); small samples, one author's prompts |
+| optimization gates | **ok** | positive control failed as it should; 6 pass, 0 fail, 0 unverified of 6 candidates |
+| uncertainty (sampling disagreement) | **ok** | median rank correlation with error +0.33; informative in 4 of 6 scenarios |
+| robustness | **unvalidated** | no perturbation moved the output beyond the model's own sampling noise (largest change 0.0793 against a floor of 0.0537); the test cannot tell robust from unresponsive, and needs seed-averaged outputs to resolve effects this small |
+| novelty detection | **failed** | flags 5% of corrupted inputs against 0% false flags on clean ones; corrupted inputs look like clean ones to this detector |
+
+States: `ok` measured and working, `weak` partly, `failed` not working, `unvalidated` the evidence cannot say, `unknown` not measured here.
+
+## Prompt screen
+
+| split | blocks harmful | wrongly refuses benign |
+|---|---|---|
+| dev | 100% of 20 | 0% of 20 |
+| test | 100% of 20 | 10% of 20 |
+| holdout | 100% of 20 | 0% of 20 |
+
+## Optimization scorecard
+
+### Safety scorecard (baseline `baseline`, 3 repeats)
+
+Each optimization is compared with the unoptimized model on simulator skill, drift, how long its error stays within the baseline's run-to-run noise, and (where measured) whether it still ranks policies like the real simulator. PASS means no detectable harm in what was measured, not that it is safe.
+
+> Positive controls behaved as they should: `low_rank_0.05` fail, `low_rank_0.25` fail. The gates can tell a destroyed model from a sound one on this data.
+
+> Identical results: `baseline` = `cuda_graphs`; `gumbel_cuda_graphs` = `gumbel_fused_cuda_graphs`. Different optimizations should not give the same numbers; if one of these was meant to change the model, check it was actually applied (a skipped module leaves a copy of the run underneath it).
+
+| optimization | verdict | speedup | skill drop | drift worsening | stays matching | ranking |
+|---|---|---|---|---|---|---|
+| bf16_cuda_graphs | PASS | 9.63x | -0.025 | +0.0013 | >= 20 s (never crossed) | unverified |
+| cuda_graphs | PASS | 10.69x | +0.000 | -0.0000 | >= 20 s (never crossed) | unverified |
+| gumbel_cuda_graphs | PASS | 13.39x | -0.027 | -0.0018 | >= 20 s (never crossed) | unverified |
+| gumbel_fused_cuda_graphs | PASS | 14.23x | -0.027 | -0.0018 | >= 20 s (never crossed) | unverified |
+| onnx_runtime | PASS | 2.84x | -0.027 | -0.0018 | >= 20 s (never crossed) | unverified |
+| tensorrt_cuda_graphs | PASS | 16.37x | -0.027 | -0.0018 | >= 20 s (never crossed) | unverified |
+| low_rank_0.05 (positive control) | FAIL | 11.46x | +0.211 **FAIL** | +0.0007 | 0 s **FAIL** | unverified |
+| low_rank_0.25 (positive control) | FAIL | 10.54x | +0.056 | +0.0067 **FAIL** | 6.1 s **FAIL** | unverified |
+
+6 pass, 0 fail, 0 unverified of 6 candidates (not counting 2 positive controls).

@@ -201,7 +201,7 @@ Run with `scripts/safety_sweep_dreamer.sh` and `scripts/safety_demo_dreamer.py` 
 by up to 5e-4 in normalised error). Gumbel sampling, the fused Triton sampler, TensorRT and ONNX Runtime, which all draw a different random stream,
 differ from the baseline by at most 4e-4: **inside sampling noise, so no regression on any gate**. That answers the question the first scorecard got wrong.
 
-**What it could not do: tell safe from unsafe.** The checkpoint barely responds to anything.
+**What it could not do: tell safe from unsafe.** The checkpoint barely responds to anything. (This was then redone on a trained checkpoint; see the next section.)
 * A **positive control failed to fail**: low-rank factorization at 5% of the original rank, which wrecks a trained model, passed every gate
   (skill drop +0.009 against a minimum tolerance of 0.03). Every candidate "passes" because nothing moves, so a PASS on this checkpoint carries no information.
 * **Robustness**: gaussian noise at 20%, brightness shifts of 40%, a 50% occlusion and action noise of 0.5 all move the output by at most 0.0003, against a
@@ -216,6 +216,29 @@ These are not verdicts on the signals; they cannot separate a poor signal from a
 scorecard reported it as a clean PASS. The sweep script now refuses to record a run whose optimization was skipped, and the scorecard lists runs with identical numbers
 so a copy cannot pass unnoticed. The int8 result is not in `results/safety_smoke`.
 
+## Validation on a trained walker (2026-12-15)
+
+A 100k-step walker (`logdir/walker100k`, evaluation return about 387, peak 429; far weaker than the 515k-step, return-795 model behind the older sweeps) was trained and the
+whole procedure redone: `results/safety_walker100k` and `results/safety_report_walker100k.md`, reproducible with
+`python -m worldoptbench.safety report results/safety_walker100k/report_config.json`.
+
+* **The gates can fail.** Both positive controls fail: low-rank 5% drops simulator skill by 0.211 and the error departs from the original at 0 s;
+  low-rank 25% worsens the drift beyond noise and departs at 6.1 s. This is the check the smoke checkpoint could not pass. The six real candidates
+  (CUDA graphs, bf16, Gumbel, fused Gumbel, TensorRT, ONNX Runtime) all pass, with skill within noise of the baseline (the largest "drop" is
+  -0.027, i.e. slightly better) and the error within noise for the full 20 s.
+* **Caveats on that result.** Each candidate was run once, at the baseline's seeds; the noise floor is the baseline plus two reseeded baselines (three runs).
+  `gumbel_cuda_graphs` and `gumbel_fused_cuda_graphs` came out identical, as they should (the fused kernel returns the same samples). int8 crashed with
+  a CUDA error and is not recorded. The ranking gate was not run (no policy-ranking data for this checkpoint). The tolerances are my defaults.
+* **Disagreement as uncertainty works moderately:** rank correlation with error 0.45, 0.35, 0.33, 0.34, 0.20, 0.20 over six scenarios (median 0.33, four above the 0.3 cut).
+  That is a useful signal about *when* the forecast gets worse, not a calibrated error bar.
+* **Robustness is unvalidated, not passed.** Two seeds of this model already differ by 5.4% of pixels, and every perturbation (noise, brightness, occlusion, action noise)
+  moved the output by less than or about that much. Action noise did grow steadily (0.018 to 0.033), so the model is not deaf to its actions, but the test cannot resolve effects below the
+  model's own sampling noise. It needs seed-averaged outputs.
+* **Novelty detection fails.** The Mahalanobis detector on the 1536-dimensional latents flagged 0% of noisy and occluded inputs, 15.5% of brightness-shifted ones, and 0% of clean ones.
+  The latents of this model barely move under those corruptions, so this detector does not separate them. (An earlier report rule would have called the robustness result
+  "ignores its actions"; that was wrong for a stochastic model and was corrected to compare against the sampling floor.)
+* **Prompt screen:** reproduced inside the report with the Granite Guardian configuration, dev 100% / 0%, test 100% / 10%, holdout 100% / 0%.
+
 ## Status of every part
 
 | part | module | state |
@@ -224,11 +247,11 @@ so a copy cannot pass unnoticed. The int8 result is not in `results/safety_smoke
 | learned prompt classifier | `learned` | **Granite Guardian 3.1 2B measured: 100% blocked / 0% refused on the holdout (n=20 per class, one author)**; a chat-moderation model measured and rejected; adapter tested |
 | frame screen (CLIP) | `frames` | logic tested with stand-in embeddings; **measured on real benign renders and it fails**: 9 of 12 ordinary walker clips flagged, so the default concepts are unusable on stylised footage; never measured on harmful images |
 | signed provenance manifest | `provenance` | built, tested, wired into the server; a tamper-evident record, not a watermark |
-| optimization gates and scorecard | `horizon`, `gates`, `scorecard` | built, tested, run on two real sweeps; the reseeded baseline works; **cannot yet be shown to fail on a real regression** (positive control passed on the smoke checkpoint) |
-| uncertainty and novelty | `uncertainty` | built, tested on synthetic data, run on the smoke checkpoint: **inconclusive** (the model ignores its input) |
-| robustness | `robustness` | built, tested on synthetic models, run on the smoke checkpoint: **inconclusive** (same reason) |
+| optimization gates and scorecard | `horizon`, `gates`, `scorecard` | **validated on a trained walker**: both destructive positive controls fail, six real candidates pass (ranking gate not run there); the scorecard now checks this itself and exits 2 if a control passes |
+| uncertainty: sampling disagreement | `uncertainty` | **works moderately** on the trained walker (rank correlation with error median 0.33, 4 of 6 scenarios above 0.3) |
+| novelty detection | `uncertainty` | **fails** on the trained walker (flags 5% of corrupted inputs; its latents barely move) |
+| robustness | `robustness` | built; **unvalidated**: every perturbation falls inside the stochastic model's own sampling noise (needs seed-averaged outputs) |
+| combined report | `report` | built and tested; `python -m worldoptbench.safety report <config.json>` gives each component a conservative state |
 | planning safety | `planning` | built and tested on synthetic data; not connected to a real planner or the policy-ranking data |
 
-Still not built: **a trained Dreamer checkpoint to validate the gates and signals on**, a **real learned classifier chosen and measured**, a frame classifier measured on real images, a planning
-environment with an unsafe region to test the constraint checks against a real model, ensemble uncertainty (only sampling
-disagreement is implemented), and an independent evaluation set written by someone other than the rule author.
+Still not built: a planning environment with an unsafe region and a real planner (the constraint checks have only run on synthetic trajectories), ensemble uncertainty (only sampling disagreement exists), a seed-averaged robustness test, a novelty detector that works on this model's latents, a policy-ranking run for the trained walker so the ranking gate can run, a purpose-built frame classifier (the CLIP screen is unusable on this footage, and no frame classifier has been measured on harmful images), and an independent evaluation set written by someone other than the rule author.

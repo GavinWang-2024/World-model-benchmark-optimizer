@@ -1,0 +1,9 @@
+{
+  "results_dir": "results/safety_walker100k",
+  "baseline": "baseline",
+  "reseed": ["reseed"],
+  "demo": "results/safety_walker100k/demo.json",
+  "prompt_eval": {"splits": ["dev", "test", "holdout"], "mode": "guard"},
+  "markdown": "results/safety_report_walker100k.md",
+  "json": "results/safety_walker100k/report.json"
+}
