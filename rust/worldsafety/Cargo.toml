@@ -1,0 +1,15 @@
+[package]
+name = "worldsafety"
+version = "0.1.0"
+edition = "2021"
+description = "Native screening engine for worldoptbench.safety: linear-time regex matching with no catastrophic backtracking."
+license = "MIT"
+
+[lib]
+name = "worldsafety"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = { version = "0.23", features = ["extension-module", "abi3-py39"] }
+regex = "1"
+unicode-normalization = "0.1"

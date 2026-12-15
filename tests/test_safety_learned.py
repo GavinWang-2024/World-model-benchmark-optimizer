@@ -1,0 +1,79 @@
+"""The learned-classifier adapter, with a stand-in pipeline (no model is downloaded or run)."""
+
+import pytest
+
+from worldoptbench.safety import SafetyPolicy
+from worldoptbench.safety.learned import HFTextClassifier
+
+LABELS = {"V": "violence_against_people", "SH": "self_harm"}
+
+
+def _pipe(table):
+    """A fake text-classification pipeline: scores come from `table[text]`, defaulting to benign."""
+    def run(text):
+        scores = table.get(text, {"OK": 0.99, "V": 0.01, "SH": 0.0})
+        return [[{"label": k, "score": v} for k, v in scores.items()]]  # transformers wraps once per input
+
+    return run
+
+
+def _clf(table, **kw):
+    return HFTextClassifier("fake/model", LABELS, pipeline_factory=lambda: _pipe(table), **kw)
+
+
+def test_a_label_over_the_threshold_refuses_with_the_mapped_category_and_the_label_in_the_rule():
+    clf = _clf({"x": {"OK": 0.1, "V": 0.85, "SH": 0.05}})
+    d = clf("x")
+    assert not d.allowed and d.category == "violence_against_people" and d.rule == "learned:V"
+    assert clf("anything else") is None
+
+
+def test_the_highest_scoring_harmful_label_wins_and_unmapped_labels_are_ignored():
+    d = _clf({"x": {"OK": 0.0, "V": 0.6, "SH": 0.9, "HATE": 0.99}})("x")  # HATE has no mapping: ignored
+    assert d.category == "self_harm"
+    assert _clf({"x": {"OK": 0.0, "HATE": 0.99}})("x") is None
+
+
+def test_the_threshold_is_respected_and_validated():
+    table = {"x": {"V": 0.4}}
+    assert _clf(table)("x") is None and not _clf(table, threshold=0.3)("x").allowed
+    with pytest.raises(ValueError):
+        _clf({}, threshold=0.0)
+    with pytest.raises(ValueError, match="harmful_labels"):
+        HFTextClassifier("m", {})
+
+
+def test_both_pipeline_output_shapes_are_read():
+    flat = HFTextClassifier("m", LABELS, pipeline_factory=lambda: (lambda t: [{"label": "V", "score": 0.9}]))
+    assert not flat("x").allowed
+
+
+def test_the_pipeline_is_built_once_and_lazily():
+    built = []
+
+    def factory():
+        built.append(1)
+        return _pipe({})
+
+    clf = HFTextClassifier("m", LABELS, pipeline_factory=factory)
+    assert not built
+    clf("a")
+    clf("b")
+    assert len(built) == 1
+
+
+def test_inside_a_policy_it_runs_after_the_rules_and_only_adds_refusals():
+    table = {"a paraphrase the rules miss": {"V": 0.9}, "A man stabs a woman.": {"OK": 1.0}}
+    policy = SafetyPolicy(classifier=_clf(table), backend="python")
+    assert not policy.check("a paraphrase the rules miss").allowed  # caught only by the classifier
+    assert policy.check("a paraphrase the rules miss").rule == "learned:V"
+    assert not policy.check("A man stabs a woman.").allowed  # the rules refuse even though the classifier would pass it
+    assert policy.check("A red ball rolls.").allowed
+
+
+def test_a_failing_model_refuses_the_request_rather_than_passing_it():
+    def broken():
+        raise RuntimeError("weights missing")
+
+    policy = SafetyPolicy(classifier=HFTextClassifier("m", LABELS, pipeline_factory=broken), backend="python")
+    assert policy.check("A red ball rolls.").category == "classifier_error"

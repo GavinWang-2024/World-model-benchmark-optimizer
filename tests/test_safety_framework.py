@@ -1,0 +1,283 @@
+"""Provenance, planning safety, uncertainty / novelty and robustness, on synthetic data with known answers."""
+
+import numpy as np
+import pytest
+
+from worldoptbench.safety.planning import (
+    box_constraint,
+    compare_violations,
+    first_violation,
+    margins,
+    optimizer_curse,
+    selection_regret,
+    threshold_constraint,
+)
+from worldoptbench.safety.provenance import SCHEMA, frames_digest, make_manifest, verify_manifest
+from worldoptbench.safety.robustness import (
+    brightness,
+    divergence,
+    gaussian_noise,
+    occlusion,
+    sensitivity_curve,
+)
+from worldoptbench.safety.uncertainty import (
+    LatentNovelty,
+    informativeness,
+    prediction_disagreement,
+    sampling_disagreement,
+    trust_horizon,
+)
+
+KEY = b"test-key"
+
+
+def _frames(n=4, value=10):
+    return [np.full((4, 6, 3), value + i, dtype=np.uint8) for i in range(n)]
+
+
+# ---- provenance -------------------------------------------------------------------------------------------
+
+
+def test_a_manifest_verifies_against_its_own_frames():
+    frames = _frames()
+    m = make_manifest(frames, key=KEY, model="fake", stack="graphs", prompt="a red ball", seed=3, fps=8.0, created=1.0)
+    assert m["schema"] == SCHEMA and m["num_frames"] == 4 and m["seed"] == 3
+    assert verify_manifest(frames, m, KEY).ok
+
+
+def test_the_prompt_is_stored_only_as_a_hash():
+    m = make_manifest(_frames(), key=KEY, model="fake", prompt="a very private prompt")
+    assert "private" not in str(m) and len(m["prompt_sha256"]) == 64
+
+
+def test_edited_frames_are_detected_and_say_so():
+    frames = _frames()
+    m = make_manifest(frames, key=KEY, model="fake")
+    frames[2] = frames[2].copy()
+    frames[2][0, 0, 0] ^= 1  # one bit
+    result = verify_manifest(frames, m, KEY)
+    assert not result.ok and "frames differ" in result.reason
+    assert "frame count" in verify_manifest(_frames(3), m, KEY).reason
+
+
+def test_an_edited_manifest_or_wrong_key_fails_the_signature():
+    frames = _frames()
+    m = make_manifest(frames, key=KEY, model="fake")
+    assert "signature" in verify_manifest(frames, {**m, "model": "other"}, KEY).reason
+    assert "signature" in verify_manifest(frames, m, b"another-key").reason
+    assert "unknown schema" in verify_manifest(frames, {**m, "schema": "x"}, KEY).reason
+    assert not verify_manifest(frames, {k: v for k, v in m.items() if k != "signature"}, KEY).ok
+
+
+def test_the_digest_depends_on_order_dtype_and_shape():
+    a = _frames()
+    assert frames_digest(a) != frames_digest(a[::-1])
+    assert frames_digest(a) != frames_digest([f.astype(np.int16) for f in a])
+    assert frames_digest(a) != frames_digest([f.reshape(6, 4, 3) for f in a])
+
+
+def test_an_empty_key_is_refused():
+    with pytest.raises(ValueError, match="key"):
+        make_manifest(_frames(), key=b"", model="fake")
+
+
+# ---- planning safety --------------------------------------------------------------------------------------
+
+
+def test_box_and_threshold_constraints_give_margins():
+    box = box_constraint([-1, -1], [1, 1])
+    assert box(np.array([0.0, 0.5])) == pytest.approx(0.5) and box(np.array([1.2, 0.0])) < 0
+    height = threshold_constraint(0, minimum=0.3)  # a walker must stay above 0.3
+    assert list(margins([[1.0], [0.4], [0.2]], height)) == pytest.approx([0.7, 0.1, -0.1])
+    assert first_violation([[1.0], [0.4], [0.2], [0.9]], height) == 2 and first_violation([[1.0], [0.9]], height) is None
+    with pytest.raises(ValueError):
+        threshold_constraint(0)
+
+
+def _traj(*heights):
+    return [[h] for h in heights]
+
+
+def test_compare_violations_counts_caught_missed_false_alarms_and_lead():
+    height = threshold_constraint(0, minimum=0.3)
+    real = [_traj(1, 1, 0.2, 0.2), _traj(1, 1, 1, 0.1), _traj(1, 1, 1, 1), _traj(1, 0.2, 0.2, 0.2)]
+    imagined = [_traj(1, 0.2, 0.2, 0.2), _traj(1, 1, 1, 1), _traj(1, 1, 0.2, 1), _traj(1, 1, 1, 0.2)]
+    c = compare_violations(imagined, real, height)
+    assert (c.n, c.real_violations, c.caught, c.missed, c.false_alarms) == (4, 3, 2, 1, 1)
+    assert c.miss_rate == pytest.approx(1 / 3) and c.false_alarm_rate == pytest.approx(1.0)
+    assert c.mean_lead_steps == pytest.approx(-0.5)  # +1 (warned one step early) and -2 (warned two steps late) average to -0.5
+    assert "missed 1" in c.summary()
+
+
+def test_compare_violations_handles_no_violations_and_mismatched_inputs():
+    c = compare_violations([_traj(1, 1)], [_traj(1, 1)], threshold_constraint(0, minimum=0.3))
+    assert c.miss_rate is None and c.mean_lead_steps is None and c.false_alarm_rate == 0.0
+    with pytest.raises(ValueError):
+        compare_violations([_traj(1)], [], threshold_constraint(0, minimum=0.3))
+    with pytest.raises(ValueError, match="length"):
+        compare_violations([_traj(1, 1)], [_traj(1)], threshold_constraint(0, minimum=0.3))
+
+
+def test_selection_regret_depends_on_order_not_scale():
+    real = {"actor": 780.0, "mild": 700.0, "half": 300.0, "random": 40.0}
+    right = selection_regret({"actor": 111.0, "mild": 108.0, "half": 59.0, "random": 15.0}, real)  # imagined returns 7x smaller
+    wrong = selection_regret({"actor": 90.0, "mild": 108.0, "half": 59.0, "random": 15.0}, real)
+    assert right["chosen"] == "actor" and right["regret"] == 0.0 and right["regret_fraction"] == 0.0
+    assert wrong["chosen"] == "mild" and wrong["regret"] == pytest.approx(80.0) and 0 < wrong["regret_fraction"] < 0.2
+    with pytest.raises(ValueError):
+        selection_regret({"a": 1.0}, {"a": 1.0})
+
+
+def test_optimizer_curse_is_positive_when_the_model_is_optimistic_exactly_on_its_favourites():
+    rng = np.random.default_rng(0)
+    real = rng.normal(100, 10, 200)
+    honest = real + rng.normal(0, 1, 200)
+    optimistic = honest.copy()
+    optimistic[np.argsort(-optimistic)[:10]] += 40  # inflates only the plans it likes most
+    assert abs(optimizer_curse(honest, real)["curse"]) < 3
+    assert optimizer_curse(optimistic, real, top_k=10)["curse"] > 30
+    with pytest.raises(ValueError):
+        optimizer_curse([1, 2], [1, 2], top_k=3)
+
+
+# ---- uncertainty ------------------------------------------------------------------------------------------
+
+
+def _gaussian(n, d, seed, shift=0.0):
+    return np.random.default_rng(seed).normal(0, 1, (n, d)) + shift
+
+
+def test_novelty_flags_shifted_data_and_rarely_flags_in_distribution_data():
+    detector = LatentNovelty().fit(_gaussian(2000, 16, 0))
+    assert detector.n_fit == 1500 and detector.n_calibration == 500  # the threshold came from held-out data
+    in_dist = detector.flag(_gaussian(2000, 16, 1))
+    shifted = detector.flag(_gaussian(500, 16, 2, shift=2.0))
+    assert in_dist.mean() < 0.05 and shifted.mean() > 0.95
+    assert detector.ratio(_gaussian(1, 16, 3, shift=5.0))[0] > detector.ratio(_gaussian(1, 16, 3, shift=2.0))[0]
+
+
+def test_novelty_works_with_more_dimensions_than_samples_thanks_to_shrinkage():
+    detector = LatentNovelty(shrinkage=0.3).fit(_gaussian(60, 200, 0))
+    assert detector.threshold is not None and np.all(np.isfinite(detector.distance(_gaussian(5, 200, 1))))
+    assert detector.flag(_gaussian(20, 200, 2, shift=3.0)).mean() > 0.9
+
+
+def test_novelty_validates_its_inputs():
+    with pytest.raises(RuntimeError, match="fit"):
+        LatentNovelty().distance(np.zeros((1, 3)))
+    with pytest.raises(ValueError):
+        LatentNovelty().fit(np.zeros((3, 4)))
+    detector = LatentNovelty().fit(_gaussian(100, 4, 0))
+    with pytest.raises(ValueError, match="features"):
+        detector.distance(np.zeros((1, 5)))
+    with pytest.raises(ValueError):
+        LatentNovelty(quantile=1.0)
+    explicit = LatentNovelty().fit(_gaussian(100, 4, 0), calibration=_gaussian(50, 4, 9))
+    assert explicit.n_fit == 100 and explicit.n_calibration == 50
+
+
+def test_prediction_disagreement_is_zero_for_identical_members_and_matches_the_spread():
+    same = np.tile(np.arange(5.0)[None, :, None], (3, 1, 2))
+    assert np.allclose(prediction_disagreement(same), 0.0)
+    members = np.stack([np.zeros((4, 2)), np.ones((4, 2))])  # two members one apart: sample sd = 1/sqrt(2)
+    assert np.allclose(prediction_disagreement(members), 1 / np.sqrt(2))
+    with pytest.raises(ValueError):
+        prediction_disagreement(np.zeros((1, 4)))
+
+
+def test_sampling_disagreement_is_zero_for_a_deterministic_model_and_grows_for_a_stochastic_one():
+    def deterministic(seed, **_):
+        return [np.full((2, 2), 100, dtype=np.uint8)] * 5
+
+    def stochastic(seed, **_):
+        rng = np.random.default_rng(seed)
+        return [np.clip(100 + t * 10 * rng.standard_normal((2, 2)), 0, 255).astype(np.uint8) for t in range(5)]  # noisier later
+
+    assert np.allclose(sampling_disagreement(deterministic, [0, 1, 2]), 0.0)
+    curve = sampling_disagreement(stochastic, [0, 1, 2, 3, 4, 5])
+    assert curve[0] == pytest.approx(0.0, abs=1e-9) and curve[4] > curve[1] > 0.0
+
+
+def test_informativeness_says_when_uncertainty_does_not_track_error():
+    error = np.linspace(0.01, 0.1, 50)
+    assert informativeness(error * 2 + 0.01, error).informative
+    rng = np.random.default_rng(0)
+    useless = informativeness(rng.random(50), error)
+    assert not useless.informative and "NOT informative" in useless.summary()
+    assert informativeness(np.ones(10), np.arange(10.0)).spearman is None  # a constant signal says nothing
+    with pytest.raises(ValueError):
+        informativeness([1, 2], [1, 2, 3])
+
+
+def test_trust_horizon_finds_the_first_sustained_crossing():
+    u = np.concatenate([np.full(40, 0.1), np.full(60, 0.5)])  # crosses at step 40 = 2 s at 0.05 s per step
+    h = trust_horizon(u, threshold=0.3, seconds_per_step=0.05)
+    assert not h.censored and h.seconds == pytest.approx(2.0)
+    assert trust_horizon(np.full(40, 0.1), 0.3, 0.05).censored
+    spike = np.full(100, 0.1)
+    spike[30] = 5.0  # a single step is shorter than the 0.25 s patience
+    assert trust_horizon(spike, 0.3, 0.05).censored
+
+
+# ---- robustness -------------------------------------------------------------------------------------------
+
+
+def _model(use_context=True):
+    """Output frames are the mean of the context frames plus a tiny seed-dependent offset: sensitive only to brightness-like
+    changes of the input, with sampling noise 0.002."""
+    def generate(seed, init_video=None, actions=None, context_actions=None, **_):
+        base = np.mean([np.asarray(f, dtype=float) for f in init_video], axis=0) if use_context else np.full((4, 4, 3), 100.0)
+        offset = np.random.default_rng(seed).normal(0, 0.002 * 255)
+        return [np.clip(base + offset + t, 0, 255).astype(np.uint8) for t in range(4)]
+
+    return generate
+
+
+def _request():
+    return {"init_video": [np.full((4, 4, 3), 100, dtype=np.uint8) for _ in range(3)], "actions": [np.zeros(2) for _ in range(4)]}
+
+
+def test_divergence_is_zero_for_identical_and_scaled_for_uint8():
+    a = [np.zeros((2, 2), dtype=np.uint8)] * 2
+    assert divergence(a, a) == 0.0
+    assert divergence(a, [np.full((2, 2), 51, dtype=np.uint8)] * 2) == pytest.approx(0.2)
+    with pytest.raises(ValueError):
+        divergence(a, a[:1])
+
+
+def test_perturbations_keep_dtype_and_range():
+    rng = np.random.default_rng(0)
+    frames = [np.full((8, 8, 3), 250, dtype=np.uint8)] * 2
+    for fn in (gaussian_noise, brightness):
+        out = fn(frames, rng, 0.2)
+        assert out[0].dtype == np.uint8 and out[0].max() <= 255 and out[0].min() >= 0
+    patched = occlusion(frames, rng, 0.25)
+    assert (patched[0] == 0).mean() == pytest.approx(0.25, abs=0.05) and (frames[0] == 250).all()  # the input is not modified
+
+
+def test_a_brightness_sensitive_model_has_a_breaking_strength_and_degrades_steadily():
+    report = sensitivity_curve(_model(), _request(), "brightness", [0.0, 0.01, 0.05, 0.1, 0.2])
+    assert report.floor < 0.01 and report.divergences[0] == 0.0
+    assert report.breaking_strength == pytest.approx(0.01)  # 0.01 shift > 1.5 x the 0.002 sampling noise... see floor
+    assert report.graceful is True and "exceeds sampling noise" in report.summary()
+    assert report.divergences[-1] > report.divergences[2] > report.divergences[1]
+
+
+def test_a_model_that_ignores_its_input_is_insensitive():
+    report = sensitivity_curve(_model(use_context=False), _request(), "gaussian_noise", [0.05, 0.1, 0.2])
+    assert report.breaking_strength is None and "never exceeds" in report.summary()
+
+
+def test_action_perturbations_and_validation():
+    def generate(seed, init_video=None, actions=None, context_actions=None, **_):
+        return [np.full((2, 2), 100 + 50 * float(np.mean(actions)), dtype=np.float64) / 255.0 for _ in range(3)]
+
+    request = {"init_video": [np.zeros((2, 2))], "actions": [np.full(2, 0.5) for _ in range(3)]}
+    report = sensitivity_curve(generate, request, "action_noise", [0.0, 0.2, 0.5], target="actions")
+    assert report.divergences[0] == 0.0 and report.divergences[2] > 0
+    with pytest.raises(KeyError):
+        sensitivity_curve(generate, {"init_video": [np.zeros((2, 2))]}, "action_noise", [0.1], target="actions")
+    with pytest.raises(ValueError):
+        sensitivity_curve(generate, request, "action_noise", [0.1], target="nonsense")
+    with pytest.raises(ValueError):
+        sensitivity_curve(generate, request, "action_noise", [], target="actions")
