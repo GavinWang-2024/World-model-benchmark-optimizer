@@ -238,8 +238,18 @@ whole procedure redone: `results/safety_walker100k` and `results/safety_report_w
   (The first run of this test was 255 times too large because averaged uint8 frames were not rescaled; fixed with a regression test.)
 * **Novelty detection failed in latent space and works on the encoder's embeddings.** A Mahalanobis detector on the 1536-dimensional dynamics latents flagged 0% of noisy and occluded inputs and 15.5% of
   brightness-shifted ones: the dynamics absorb the corruption. The same detector fitted on the encoder's 4096-dimensional embedding of each frame (`DreamerWorldModel.frame_embeddings`),
-  where the pixels are still visible, flags **100%** of noisy, occluded and brightness-shifted frames with **0.75%** false flags on clean ones. Caveats: those corruptions are strong (noise
-  with sd 0.3, half the image occluded, brightness 0.5), the test is 4 held-out scenarios from one simulator, and the milder end has not been measured.
+  where the pixels are still visible, flags **100%** of noisy, occluded and brightness-shifted frames with **0.75%** false flags on clean ones. Those three corruptions are strong, so
+  `scripts/novelty_strength_sweep.py` measured the milder end (fraction of frames flagged; clean frames 0.8%):
+
+  | strength | 0.01 | 0.02 | 0.05 | 0.1 | 0.2 | 0.3 | 0.5 |
+  |---|---|---|---|---|---|---|---|
+  | gaussian noise (sd) | 1% | 1% | 1% | 18% | n/a | 100% | n/a |
+  | brightness shift | 1% | 1% | 2% | 17% | 100% | n/a | 100% |
+  | occlusion (area) | 1% | 2% | 4% | 43% | n/a | n/a | 100% (100% from 25%) |
+
+  So it is **blind to subtle corruption** (nothing detectable up to about noise 0.05, brightness 0.05 or 5% occlusion) and fires on strong corruption, beginning
+  around 0.1 and complete by 0.2 to 0.3. That is roughly where the model's own output starts to move under the same corruptions (brightness 0.2, occlusion 25%, above), which
+  is consistent with the detector firing when the input is bad enough to matter, though two coincident thresholds do not prove it. It is one simulator and 4 held-out scenarios.
 * **The ranking gate runs** (`results/policy_ranking_walker100k`, nine policies, four real episodes each, sixteen held-out start states). The four configurations with ranking data (CUDA graphs,
   Gumbel, fused Gumbel, bf16) agree with the simulator at 0.89 pairwise and pass; TensorRT and ONNX Runtime have no ranking data and stay unverified. **The baseline itself does not name the simulator's
   best policy** (actor against noise_0.2, 430 vs 466 over four episodes, inside the noise), which the gate does not hold against a candidate. And **ranking agreement survives heavy damage**: the
@@ -261,4 +271,4 @@ whole procedure redone: `results/safety_walker100k` and `results/safety_report_w
 | combined report | `report` | built and tested; `python -m worldoptbench.safety report <config.json>` gives each component a conservative state |
 | planning safety | `planning` | built and tested on synthetic data; not connected to a real planner or the policy-ranking data |
 
-Still not built: a planning environment with an unsafe region and a real planner (the constraint checks have only run on synthetic trajectories), ensemble uncertainty (only sampling disagreement exists), ranking data for TensorRT and ONNX Runtime, mild corruptions for the novelty detector, a purpose-built frame classifier (the CLIP screen is unusable on this footage, and no frame classifier has been measured on harmful images), and an independent evaluation set written by someone other than the rule author. All validation was on a 100k-step walker, weaker than the 515k-step model behind the older sweeps, with each candidate run once.
+Still not built: a planning environment with an unsafe region and a real planner (the constraint checks have only run on synthetic trajectories), ensemble uncertainty (only sampling disagreement exists), ranking data for TensorRT and ONNX Runtime, a more sensitive novelty detector (it is blind below about 5% corruption), a purpose-built frame classifier (the CLIP screen is unusable on this footage, and no frame classifier has been measured on harmful images), and an independent evaluation set written by someone other than the rule author. All validation was on a 100k-step walker, weaker than the 515k-step model behind the older sweeps, with each candidate run once.

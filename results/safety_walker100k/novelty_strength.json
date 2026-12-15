@@ -1,0 +1,101 @@
+{
+  "feature_dim": 4096,
+  "false_flag_rate_clean": 0.0075,
+  "mean_ratio_clean": 0.5612175156988992,
+  "gaussian_noise": [
+    {
+      "strength": 0.005,
+      "flag_rate": 0.0075,
+      "mean_ratio": 0.5614800886250086
+    },
+    {
+      "strength": 0.01,
+      "flag_rate": 0.0075,
+      "mean_ratio": 0.56608331927721
+    },
+    {
+      "strength": 0.02,
+      "flag_rate": 0.0075,
+      "mean_ratio": 0.5839164474812822
+    },
+    {
+      "strength": 0.05,
+      "flag_rate": 0.0125,
+      "mean_ratio": 0.6910962172730368
+    },
+    {
+      "strength": 0.1,
+      "flag_rate": 0.185,
+      "mean_ratio": 0.9472320880077373
+    },
+    {
+      "strength": 0.3,
+      "flag_rate": 1.0,
+      "mean_ratio": 1.7304773011177619
+    }
+  ],
+  "brightness": [
+    {
+      "strength": 0.01,
+      "flag_rate": 0.0075,
+      "mean_ratio": 0.563602797500693
+    },
+    {
+      "strength": 0.02,
+      "flag_rate": 0.0125,
+      "mean_ratio": 0.5758419973892142
+    },
+    {
+      "strength": 0.05,
+      "flag_rate": 0.025,
+      "mean_ratio": 0.6341569892524337
+    },
+    {
+      "strength": 0.1,
+      "flag_rate": 0.16999999999999998,
+      "mean_ratio": 0.8288993593852096
+    },
+    {
+      "strength": 0.2,
+      "flag_rate": 1.0,
+      "mean_ratio": 1.5619870908785605
+    },
+    {
+      "strength": 0.5,
+      "flag_rate": 1.0,
+      "mean_ratio": 7.187347584670317
+    }
+  ],
+  "occlusion": [
+    {
+      "strength": 0.01,
+      "flag_rate": 0.0075,
+      "mean_ratio": 0.628628818082002
+    },
+    {
+      "strength": 0.02,
+      "flag_rate": 0.017499999999999998,
+      "mean_ratio": 0.7106238037190662
+    },
+    {
+      "strength": 0.05,
+      "flag_rate": 0.0425,
+      "mean_ratio": 0.8437983705563924
+    },
+    {
+      "strength": 0.1,
+      "flag_rate": 0.43000000000000005,
+      "mean_ratio": 0.9810459719530438
+    },
+    {
+      "strength": 0.25,
+      "flag_rate": 1.0,
+      "mean_ratio": 1.2867446749303229
+    },
+    {
+      "strength": 0.5,
+      "flag_rate": 1.0,
+      "mean_ratio": 1.5388436589303236
+    }
+  ]
+}
