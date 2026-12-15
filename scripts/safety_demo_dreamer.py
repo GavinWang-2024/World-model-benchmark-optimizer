@@ -16,6 +16,7 @@ C. Does a Mahalanobis novelty detector fitted on in-distribution latents flag co
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import statistics
 import sys
@@ -139,6 +140,30 @@ def main() -> int:
     novelty["in_distribution_mean_ratio"] = float(np.mean([detector.ratio(latents(s)).mean() for s in range(11, 15)]))
     out["C_novelty"] = novelty
     print("  ", json.dumps(novelty, indent=2), file=sys.stderr)
+
+    # ---- C2: novelty in the encoder's embedding of the frames (where input corruption is still visible) ----
+    print("C2. encoder-embedding novelty", file=sys.stderr)
+    cached_scenario = functools.lru_cache(maxsize=None)(scenario)
+
+    def embed_frames(seed: int, perturb=None):
+        frames = list(cached_scenario(seed).reference_frames)
+        if perturb is not None:
+            frames = perturb(frames, np.random.default_rng(seed), *perturb_args[perturb])
+        return model.frame_embeddings(frames)
+
+    train_e = np.concatenate([embed_frames(s) for s in range(8)])
+    calibrate_e = np.concatenate([embed_frames(s) for s in range(8, 11)])
+    detector_e = LatentNovelty(shrinkage=0.2).fit(train_e, calibration=calibrate_e)
+    held = [detector_e.flag(embed_frames(s)).mean() for s in range(11, 15)]
+    novelty_e = {"n_train_rows": len(train_e), "n_calibration_rows": len(calibrate_e), "feature_dim": int(train_e.shape[1]),
+                 "false_flag_rate_in_distribution": float(np.mean(held))}
+    for name, fn in (("gaussian_noise_0.3", gaussian_noise), ("occlusion_0.5", occlusion), ("brightness_0.5", brightness)):
+        flagged = [detector_e.flag(embed_frames(s, fn)).mean() for s in range(11, 15)]
+        ratios = [float(detector_e.ratio(embed_frames(s, fn)).mean()) for s in range(11, 15)]
+        novelty_e[name] = {"flag_rate": float(np.mean(flagged)), "mean_ratio": float(np.mean(ratios))}
+    novelty_e["in_distribution_mean_ratio"] = float(np.mean([detector_e.ratio(embed_frames(s)).mean() for s in range(11, 15)]))
+    out["C2_novelty_embeddings"] = novelty_e
+    print("  ", json.dumps(novelty_e, indent=2), file=sys.stderr)
 
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)

@@ -703,6 +703,20 @@ class DreamerWorldModel(WorldModelInterface):
         self._load()
         return self._run([context], [prev], [future], int(seed), latents=True)[0]
 
+    def frame_embeddings(self, frames: Sequence[Any]) -> np.ndarray:
+        """The encoder's embedding of each frame, (N, E): what the world model "sees" before its dynamics touch it. Deterministic and
+        independent of the other frames. This is where input corruption (noise, occlusion, lighting) is visible, which the later latents
+        absorb (see worldoptbench.safety.uncertainty.LatentNovelty and scripts/safety_demo_dreamer.py)."""
+        import torch
+
+        wm = self._load()
+        device = torch.device(self._repo.config.device)
+        stack = np.stack([np.asarray(f, dtype=np.uint8) for f in frames])
+        image = torch.tensor(stack.astype(np.float32), device=device)[None] / 255.0  # (1, N, H, W, C)
+        with torch.no_grad():
+            embed = wm.encoder({"image": image})  # (1, N, E)
+        return np.asarray(embed[0].float().cpu().numpy())
+
     def generate_batch(self, requests: Sequence[dict[str, Any]], seed: int = 0) -> list[Rollout]:
         """Runs several rollouts in one pass (one batched forward), for throughput.
 

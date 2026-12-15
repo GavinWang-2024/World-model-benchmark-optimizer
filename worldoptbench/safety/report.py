@@ -152,8 +152,8 @@ def assess_robustness(b: list[Mapping[str, Any]] | None) -> Component:
     )
 
 
-def assess_novelty(c: Mapping[str, Any] | None) -> Component:
-    name = "novelty detection"
+def assess_novelty(c: Mapping[str, Any] | None, source: str = "") -> Component:
+    name = "novelty detection" + (f" ({source})" if source else "")
     if not c:
         return Component(name, "unknown", "not measured")
     corrupted = {k: v["flag_rate"] for k, v in c.items() if isinstance(v, dict) and "flag_rate" in v}
@@ -211,7 +211,8 @@ def build_report(config: Mapping[str, Any], *, base_dir: Path | None = None) -> 
     report.components += [
         assess_disagreement(demo.get("A_disagreement_vs_error")),
         assess_robustness(demo.get("B2_robustness_averaged") or demo.get("B_robustness")),  # prefer the seed-averaged test when it was run
-        assess_novelty(demo.get("C_novelty")),
+        # the encoder-embedding detector sees corrupted pixels directly; the dynamics' latents absorb them
+        assess_novelty(demo["C2_novelty_embeddings"], "encoder embeddings") if demo.get("C2_novelty_embeddings") else assess_novelty(demo.get("C_novelty")),
     ]
     return report
 

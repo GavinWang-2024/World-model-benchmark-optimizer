@@ -204,3 +204,20 @@ def test_horizons_of_one_entry_are_nested_prefixes_of_the_same_trajectory():
     assert all(np.array_equal(a, b) for a, b in zip(short.generate_kwargs["actions"], long.generate_kwargs["actions"][:n]))
     assert all(np.array_equal(a, b) for a, b in zip(short.reference_frames, long.reference_frames[:n]))
     assert short.generate_kwargs["seed"] == long.generate_kwargs["seed"]
+
+
+def test_frame_embeddings_run_each_frame_through_the_encoder():
+    pytest.importorskip("torch")
+    repo = types.SimpleNamespace(task="t", steps_per_second=20.0, config=types.SimpleNamespace(device="cpu"))
+    model = DreamerWorldModel(repo, ".")
+    seen = {}
+
+    def encoder(batch):
+        image = batch["image"]
+        seen["shape"] = tuple(image.shape)
+        return image.flatten(2)[..., :4] * 255  # (1, N, 4): the first pixel values, undone back to 0-255
+
+    model._wm = types.SimpleNamespace(encoder=encoder)
+    out = model.frame_embeddings([np.full((2, 2, 3), v, dtype=np.uint8) for v in (0, 100, 200)])
+    assert seen["shape"] == (1, 3, 2, 2, 3) and out.shape == (3, 4)
+    assert np.allclose(out[:, 0], [0, 100, 200])

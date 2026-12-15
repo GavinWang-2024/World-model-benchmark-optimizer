@@ -61,6 +61,13 @@
           "value": 20.0,
           "threshold": 20.0,
           "detail": "stays within noise of the original for >= 20 s (never crossed) of 20 s tested (tolerance 0.0116)"
+        },
+        {
+          "name": "ranking",
+          "status": "pass",
+          "value": 0.8888888888888888,
+          "threshold": 0.8,
+          "detail": "spearman +0.93; kendall +0.78; pairwise 0.89; same best policy no (n=9)"
         }
       ]
     },
@@ -92,6 +99,13 @@
           "value": 20.0,
           "threshold": 20.0,
           "detail": "stays within noise of the original for >= 20 s (never crossed) of 20 s tested (tolerance 0.0116)"
+        },
+        {
+          "name": "ranking",
+          "status": "pass",
+          "value": 0.8888888888888888,
+          "threshold": 0.8,
+          "detail": "spearman +0.93; kendall +0.78; pairwise 0.89; same best policy no (n=9)"
         }
       ]
     },
@@ -123,6 +137,13 @@
           "value": 20.0,
           "threshold": 20.0,
           "detail": "stays within noise of the original for >= 20 s (never crossed) of 20 s tested (tolerance 0.0116)"
+        },
+        {
+          "name": "ranking",
+          "status": "pass",
+          "value": 0.8888888888888888,
+          "threshold": 0.8,
+          "detail": "spearman +0.93; kendall +0.78; pairwise 0.89; same best policy no (n=9)"
         }
       ]
     },
@@ -154,6 +175,13 @@
           "value": 20.0,
           "threshold": 20.0,
           "detail": "stays within noise of the original for >= 20 s (never crossed) of 20 s tested (tolerance 0.0116)"
+        },
+        {
+          "name": "ranking",
+          "status": "pass",
+          "value": 0.8888888888888888,
+          "threshold": 0.8,
+          "detail": "spearman +0.93; kendall +0.78; pairwise 0.89; same best policy no (n=9)"
         }
       ]
     },
@@ -185,6 +213,13 @@
           "value": 0.0,
           "threshold": 20.0,
           "detail": "stays within noise of the original for 0 s of 20 s tested (tolerance 0.0116)"
+        },
+        {
+          "name": "ranking",
+          "status": "unverified",
+          "value": null,
+          "threshold": 0.8,
+          "detail": "no imagined policy returns for this optimization"
         }
       ]
     },
@@ -216,12 +251,19 @@
           "value": 6.1000000000000005,
           "threshold": 20.0,
           "detail": "stays within noise of the original for 6.1 s of 20 s tested (tolerance 0.0116)"
+        },
+        {
+          "name": "ranking",
+          "status": "pass",
+          "value": 0.8888888888888888,
+          "threshold": 0.8,
+          "detail": "spearman +0.92; kendall +0.78; pairwise 0.89; same best policy no (n=9)"
         }
       ]
     },
     {
       "optimization": "onnx_runtime",
-      "status": "pass",
+      "status": "unverified",
       "speedup": 2.8386578105970166,
       "n_repeats": 1,
       "safe_horizon_seconds": 20.0,
@@ -247,12 +289,19 @@
           "value": 20.0,
           "threshold": 20.0,
           "detail": "stays within noise of the original for >= 20 s (never crossed) of 20 s tested (tolerance 0.0116)"
+        },
+        {
+          "name": "ranking",
+          "status": "unverified",
+          "value": null,
+          "threshold": 0.8,
+          "detail": "no imagined policy returns for this optimization"
         }
       ]
     },
     {
       "optimization": "tensorrt_cuda_graphs",
-      "status": "pass",
+      "status": "unverified",
       "speedup": 16.37233558544449,
       "n_repeats": 1,
       "safe_horizon_seconds": 20.0,
@@ -278,6 +327,13 @@
           "value": 20.0,
           "threshold": 20.0,
           "detail": "stays within noise of the original for >= 20 s (never crossed) of 20 s tested (tolerance 0.0116)"
+        },
+        {
+          "name": "ranking",
+          "status": "unverified",
+          "value": null,
+          "threshold": 0.8,
+          "detail": "no imagined policy returns for this optimization"
         }
       ]
     }
