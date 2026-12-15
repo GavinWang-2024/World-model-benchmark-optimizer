@@ -28,6 +28,24 @@ class GumbelSamplingModule(OptimizationModule):
     summary = "Pure-PyTorch Gumbel-max RSSM step: ~1.6x eager, ~1.2x with graphs; reference for tensorrt."
     supported_architectures: tuple[Architecture, ...] = ("autoregressive",)
 
+    def __init__(self, fused: bool = False):
+        """`fused=True` runs the sampling tail of each step (softmax, unimix, log, noise, argmax, one-hot) as one
+        Triton kernel (worldoptbench/kernels/gumbel_sample.py): same samples, fewer launches. Needs Triton and CUDA."""
+        self.fused = fused
+
+    @property
+    def label(self) -> str:
+        return f"{self.name}_fused" if self.fused else self.name
+
+    def incompatibility(self, model: WorldModelInterface) -> str | None:
+        reason = super().incompatibility(model)
+        if reason is None and self.fused:
+            from worldoptbench.kernels import available
+
+            if not available():
+                return f"{self.name}(fused=True) needs Triton and a CUDA device"
+        return reason
+
     def apply(self, model: WorldModelInterface) -> WorldModelInterface:
         if not hasattr(model, "imagine_backend"):
             raise TypeError(
@@ -36,7 +54,7 @@ class GumbelSamplingModule(OptimizationModule):
             )
         from worldoptbench.models.dreamer_step import TorchGumbelImagination
 
-        backend = TorchGumbelImagination()
+        backend = TorchGumbelImagination(fused_sampling=self.fused)
         # Keep a noise scale a previous module (latent_noise) already set.
         backend.noise_scale = getattr(getattr(model, "imagine_backend", None), "noise_scale", 1.0)
         model.imagine_backend = backend

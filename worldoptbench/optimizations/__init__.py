@@ -41,6 +41,7 @@ from worldoptbench.optimizations.latent_noise import LatentNoiseModule
 from worldoptbench.optimizations.lean_scan import LeanScanModule
 from worldoptbench.optimizations.low_rank import LowRankModule
 from worldoptbench.optimizations.no_dist_validation import NoDistValidationModule
+from worldoptbench.optimizations.onnx_runtime import OnnxRuntimeModule
 from worldoptbench.optimizations.precision import PrecisionModule
 from worldoptbench.optimizations.quantization import QuantizationModule
 from worldoptbench.optimizations.sparse_decode import SparseDecodeModule
@@ -71,6 +72,7 @@ __all__ = [
     "MagCacheModule",
     "ModuleReport",
     "NoDistValidationModule",
+    "OnnxRuntimeModule",
     "OptimizationModule",
     "PrecisionModule",
     "PyramidAttentionBroadcastModule",

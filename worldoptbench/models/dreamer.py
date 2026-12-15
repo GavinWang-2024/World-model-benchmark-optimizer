@@ -260,6 +260,22 @@ def _own(frame: Any) -> np.ndarray:
     return np.array(frame, dtype=np.uint8, copy=True, order="C")
 
 
+def with_sampling_seed_offset(scenario_fn: Any, offset: int) -> Any:
+    """Wrap a scenario function so each rollout's *latent sampling* seed is shifted by `offset` while the scenario
+    itself (start state, actions, reference frames) is unchanged. Runs with different offsets share scenarios and differ
+    only in the random draws, so they measure the model's sampling noise, which a repeat with the same seed cannot
+    (it replays the same draws and agrees to ~1e-7). Offset 0 returns the function unchanged."""
+    if offset == 0:
+        return scenario_fn
+
+    def shifted(entry: dict[str, Any], horizon: float) -> Any:
+        scenario = scenario_fn(entry, horizon)
+        scenario.generate_kwargs["seed"] = int(scenario.generate_kwargs.get("seed", 0)) + int(offset)
+        return scenario
+
+    return shifted
+
+
 def _close(env: Any) -> None:
     try:
         env.close()

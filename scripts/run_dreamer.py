@@ -25,6 +25,7 @@ from worldoptbench.models.dreamer import (
     DreamerRepo,
     DreamerSimScenarios,
     DreamerWorldModel,
+    with_sampling_seed_offset,
 )
 from worldoptbench.reporting import summarize
 from worldoptbench.runner import run_benchmark
@@ -52,6 +53,9 @@ def main() -> int:
     ap.add_argument("--lean-scan", action="store_true", help="collect-and-stack imagination loop")
     ap.add_argument("--no-dist-validation", action="store_true", help="disable torch.distributions validation (process-wide)")
     ap.add_argument("--gumbel", action="store_true", help="pure-PyTorch Gumbel-max imagination step (reference for --tensorrt)")
+    ap.add_argument("--sampling-seed-offset", type=int, default=0, help="shift the latent-sampling seed of every rollout (same scenarios): a baseline run with offsets 1, 2 measures sampling noise for the safety scorecard")
+    ap.add_argument("--gumbel-fused", action="store_true", help="with --gumbel: sample with one fused Triton kernel (needs triton + CUDA)")
+    ap.add_argument("--onnx-runtime", action="store_true", help="run the RSSM step in ONNX Runtime (needs onnx + onnxruntime-gpu); instead of --tensorrt")
     ap.add_argument("--tensorrt", action="store_true", help="run the RSSM step as a TensorRT engine (needs tensorrt-cu12 + onnx)")
     ap.add_argument("--cuda-graphs", action="store_true", help="replay the whole rollout as a CUDA graph")
     # experimental modules (built and unit-tested, not yet measured)
@@ -77,6 +81,12 @@ def main() -> int:
         modules.append("lean_scan")
     if args.gumbel:
         modules.append("gumbel_sampling")
+        if args.gumbel_fused:
+            kwargs["gumbel_sampling"] = {"fused": True}
+    elif args.gumbel_fused:
+        ap.error("--gumbel-fused needs --gumbel")
+    if args.onnx_runtime:
+        modules.append("onnx_runtime")
     if args.tensorrt:
         modules.append("tensorrt")
         if args.tensorrt_fp16:
@@ -119,6 +129,7 @@ def main() -> int:
     else:
         scenario_fn = DreamerSimScenarios(repo)
 
+    scenario_fn = with_sampling_seed_offset(scenario_fn, args.sampling_seed_offset)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     results = run_benchmark(
         stack.apply(),
