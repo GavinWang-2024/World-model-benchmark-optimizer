@@ -3,10 +3,10 @@
 | component | state | evidence |
 |---|---|---|
 | prompt screen (guard) | **ok** | worst split blocks 100% of harmful and wrongly refuses 10% of benign (dev, test, holdout; n>=20 per class); small samples, one author's prompts |
-| optimization gates | **ok** | positive control failed as it should; 6 pass, 0 fail, 0 unverified of 6 candidates |
+| optimization gates | **ok** | positive control failed as it should; 4 pass, 0 fail, 2 unverified of 6 candidates |
 | uncertainty (sampling disagreement) | **ok** | median rank correlation with error +0.33; informative in 4 of 6 scenarios |
-| robustness | **unvalidated** | no perturbation moved the output beyond the model's own sampling noise (largest change 0.0793 against a floor of 0.0537); the test cannot tell robust from unresponsive, and needs seed-averaged outputs to resolve effects this small |
-| novelty detection | **failed** | flags 5% of corrupted inputs against 0% false flags on clean ones; corrupted inputs look like clean ones to this detector |
+| robustness | **weak** | (mean of 8 seeds) output moves beyond sampling noise at: brightness 0.2, occlusion 0.25; action noise stays below sampling noise |
+| novelty detection (encoder embeddings) | **ok** | flags 100% of corrupted inputs against 1% false flags on clean ones |
 
 States: `ok` measured and working, `weak` partly, `failed` not working, `unvalidated` the evidence cannot say, `unknown` not measured here.
 
@@ -30,13 +30,13 @@ Each optimization is compared with the unoptimized model on simulator skill, dri
 
 | optimization | verdict | speedup | skill drop | drift worsening | stays matching | ranking |
 |---|---|---|---|---|---|---|
-| bf16_cuda_graphs | PASS | 9.63x | -0.025 | +0.0013 | >= 20 s (never crossed) | unverified |
-| cuda_graphs | PASS | 10.69x | +0.000 | -0.0000 | >= 20 s (never crossed) | unverified |
-| gumbel_cuda_graphs | PASS | 13.39x | -0.027 | -0.0018 | >= 20 s (never crossed) | unverified |
-| gumbel_fused_cuda_graphs | PASS | 14.23x | -0.027 | -0.0018 | >= 20 s (never crossed) | unverified |
-| onnx_runtime | PASS | 2.84x | -0.027 | -0.0018 | >= 20 s (never crossed) | unverified |
-| tensorrt_cuda_graphs | PASS | 16.37x | -0.027 | -0.0018 | >= 20 s (never crossed) | unverified |
+| bf16_cuda_graphs | PASS | 9.63x | -0.025 | +0.0013 | >= 20 s (never crossed) | 0.89 |
+| cuda_graphs | PASS | 10.69x | +0.000 | -0.0000 | >= 20 s (never crossed) | 0.89 |
+| gumbel_cuda_graphs | PASS | 13.39x | -0.027 | -0.0018 | >= 20 s (never crossed) | 0.89 |
+| gumbel_fused_cuda_graphs | PASS | 14.23x | -0.027 | -0.0018 | >= 20 s (never crossed) | 0.89 |
+| onnx_runtime | UNVERIFIED (ranking) | 2.84x | -0.027 | -0.0018 | >= 20 s (never crossed) | unverified |
+| tensorrt_cuda_graphs | UNVERIFIED (ranking) | 16.37x | -0.027 | -0.0018 | >= 20 s (never crossed) | unverified |
 | low_rank_0.05 (positive control) | FAIL | 11.46x | +0.211 **FAIL** | +0.0007 | 0 s **FAIL** | unverified |
-| low_rank_0.25 (positive control) | FAIL | 10.54x | +0.056 | +0.0067 **FAIL** | 6.1 s **FAIL** | unverified |
+| low_rank_0.25 (positive control) | FAIL | 10.54x | +0.056 | +0.0067 **FAIL** | 6.1 s **FAIL** | 0.89 |
 
-6 pass, 0 fail, 0 unverified of 6 candidates (not counting 2 positive controls).
+4 pass, 0 fail, 2 unverified of 6 candidates (not counting 2 positive controls).

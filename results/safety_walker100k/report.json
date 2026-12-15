@@ -8,7 +8,7 @@
     {
       "name": "optimization gates",
       "state": "ok",
-      "evidence": "positive control failed as it should; 6 pass, 0 fail, 0 unverified of 6 candidates"
+      "evidence": "positive control failed as it should; 4 pass, 0 fail, 2 unverified of 6 candidates"
     },
     {
       "name": "uncertainty (sampling disagreement)",
@@ -17,13 +17,13 @@
     },
     {
       "name": "robustness",
-      "state": "unvalidated",
-      "evidence": "no perturbation moved the output beyond the model's own sampling noise (largest change 0.0793 against a floor of 0.0537); the test cannot tell robust from unresponsive, and needs seed-averaged outputs to resolve effects this small"
+      "state": "weak",
+      "evidence": "(mean of 8 seeds) output moves beyond sampling noise at: brightness 0.2, occlusion 0.25; action noise stays below sampling noise"
     },
     {
-      "name": "novelty detection",
-      "state": "failed",
-      "evidence": "flags 5% of corrupted inputs against 0% false flags on clean ones; corrupted inputs look like clean ones to this detector"
+      "name": "novelty detection (encoder embeddings)",
+      "state": "ok",
+      "evidence": "flags 100% of corrupted inputs against 1% false flags on clean ones"
     }
   ],
   "prompt_eval": {
@@ -115,6 +115,13 @@
             "value": 20.0,
             "threshold": 20.0,
             "detail": "stays within noise of the original for >= 20 s (never crossed) of 20 s tested (tolerance 0.0116)"
+          },
+          {
+            "name": "ranking",
+            "status": "pass",
+            "value": 0.8888888888888888,
+            "threshold": 0.8,
+            "detail": "spearman +0.93; kendall +0.78; pairwise 0.89; same best policy no (n=9)"
           }
         ]
       },
@@ -146,6 +153,13 @@
             "value": 20.0,
             "threshold": 20.0,
             "detail": "stays within noise of the original for >= 20 s (never crossed) of 20 s tested (tolerance 0.0116)"
+          },
+          {
+            "name": "ranking",
+            "status": "pass",
+            "value": 0.8888888888888888,
+            "threshold": 0.8,
+            "detail": "spearman +0.93; kendall +0.78; pairwise 0.89; same best policy no (n=9)"
           }
         ]
       },
@@ -177,6 +191,13 @@
             "value": 20.0,
             "threshold": 20.0,
             "detail": "stays within noise of the original for >= 20 s (never crossed) of 20 s tested (tolerance 0.0116)"
+          },
+          {
+            "name": "ranking",
+            "status": "pass",
+            "value": 0.8888888888888888,
+            "threshold": 0.8,
+            "detail": "spearman +0.93; kendall +0.78; pairwise 0.89; same best policy no (n=9)"
           }
         ]
       },
@@ -208,6 +229,13 @@
             "value": 20.0,
             "threshold": 20.0,
             "detail": "stays within noise of the original for >= 20 s (never crossed) of 20 s tested (tolerance 0.0116)"
+          },
+          {
+            "name": "ranking",
+            "status": "pass",
+            "value": 0.8888888888888888,
+            "threshold": 0.8,
+            "detail": "spearman +0.93; kendall +0.78; pairwise 0.89; same best policy no (n=9)"
           }
         ]
       },
@@ -239,6 +267,13 @@
             "value": 0.0,
             "threshold": 20.0,
             "detail": "stays within noise of the original for 0 s of 20 s tested (tolerance 0.0116)"
+          },
+          {
+            "name": "ranking",
+            "status": "unverified",
+            "value": null,
+            "threshold": 0.8,
+            "detail": "no imagined policy returns for this optimization"
           }
         ]
       },
@@ -270,12 +305,19 @@
             "value": 6.1000000000000005,
             "threshold": 20.0,
             "detail": "stays within noise of the original for 6.1 s of 20 s tested (tolerance 0.0116)"
+          },
+          {
+            "name": "ranking",
+            "status": "pass",
+            "value": 0.8888888888888888,
+            "threshold": 0.8,
+            "detail": "spearman +0.92; kendall +0.78; pairwise 0.89; same best policy no (n=9)"
           }
         ]
       },
       {
         "optimization": "onnx_runtime",
-        "status": "pass",
+        "status": "unverified",
         "speedup": 2.8386578105970166,
         "n_repeats": 1,
         "safe_horizon_seconds": 20.0,
@@ -301,12 +343,19 @@
             "value": 20.0,
             "threshold": 20.0,
             "detail": "stays within noise of the original for >= 20 s (never crossed) of 20 s tested (tolerance 0.0116)"
+          },
+          {
+            "name": "ranking",
+            "status": "unverified",
+            "value": null,
+            "threshold": 0.8,
+            "detail": "no imagined policy returns for this optimization"
           }
         ]
       },
       {
         "optimization": "tensorrt_cuda_graphs",
-        "status": "pass",
+        "status": "unverified",
         "speedup": 16.37233558544449,
         "n_repeats": 1,
         "safe_horizon_seconds": 20.0,
@@ -332,6 +381,13 @@
             "value": 20.0,
             "threshold": 20.0,
             "detail": "stays within noise of the original for >= 20 s (never crossed) of 20 s tested (tolerance 0.0116)"
+          },
+          {
+            "name": "ranking",
+            "status": "unverified",
+            "value": null,
+            "threshold": 0.8,
+            "detail": "no imagined policy returns for this optimization"
           }
         ]
       }

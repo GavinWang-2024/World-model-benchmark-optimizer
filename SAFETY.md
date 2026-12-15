@@ -231,12 +231,19 @@ whole procedure redone: `results/safety_walker100k` and `results/safety_report_w
   a CUDA error and is not recorded. The ranking gate was not run (no policy-ranking data for this checkpoint). The tolerances are my defaults.
 * **Disagreement as uncertainty works moderately:** rank correlation with error 0.45, 0.35, 0.33, 0.34, 0.20, 0.20 over six scenarios (median 0.33, four above the 0.3 cut).
   That is a useful signal about *when* the forecast gets worse, not a calibrated error bar.
-* **Robustness is unvalidated, not passed.** Two seeds of this model already differ by 5.4% of pixels, and every perturbation (noise, brightness, occlusion, action noise)
-  moved the output by less than or about that much. Action noise did grow steadily (0.018 to 0.033), so the model is not deaf to its actions, but the test cannot resolve effects below the
-  model's own sampling noise. It needs seed-averaged outputs.
-* **Novelty detection fails.** The Mahalanobis detector on the 1536-dimensional latents flagged 0% of noisy and occluded inputs, 15.5% of brightness-shifted ones, and 0% of clean ones.
-  The latents of this model barely move under those corruptions, so this detector does not separate them. (An earlier report rule would have called the robustness result
-  "ignores its actions"; that was wrong for a stochastic model and was corrected to compare against the sampling floor.)
+* **Robustness needed a seed-averaged test to say anything.** Two seeds of this stochastic model already differ by 5.4% of pixels, so a single-seed test saw every
+  perturbation (noise, brightness, occlusion, action noise) inside that noise and could not tell robust from unresponsive. Averaging each condition over 8 seeds
+  (`robustness.seed_averaged_sensitivity`) cut the floor to 0.021 and resolved it: **brightness shifts of 0.2 and occlusion of 25% are detectable, while gaussian noise (to 0.2)
+  and action noise (to 0.5) are not.** Action noise grows only from 0.021 to 0.025 at its strongest, so this model responds weakly to its actions; the report calls that `weak`.
+  (The first run of this test was 255 times too large because averaged uint8 frames were not rescaled; fixed with a regression test.)
+* **Novelty detection failed in latent space and works on the encoder's embeddings.** A Mahalanobis detector on the 1536-dimensional dynamics latents flagged 0% of noisy and occluded inputs and 15.5% of
+  brightness-shifted ones: the dynamics absorb the corruption. The same detector fitted on the encoder's 4096-dimensional embedding of each frame (`DreamerWorldModel.frame_embeddings`),
+  where the pixels are still visible, flags **100%** of noisy, occluded and brightness-shifted frames with **0.75%** false flags on clean ones. Caveats: those corruptions are strong (noise
+  with sd 0.3, half the image occluded, brightness 0.5), the test is 4 held-out scenarios from one simulator, and the milder end has not been measured.
+* **The ranking gate runs** (`results/policy_ranking_walker100k`, nine policies, four real episodes each, sixteen held-out start states). The four configurations with ranking data (CUDA graphs,
+  Gumbel, fused Gumbel, bf16) agree with the simulator at 0.89 pairwise and pass; TensorRT and ONNX Runtime have no ranking data and stay unverified. **The baseline itself does not name the simulator's
+  best policy** (actor against noise_0.2, 430 vs 466 over four episodes, inside the noise), which the gate does not hold against a candidate. And **ranking agreement survives heavy damage**: the
+  destructive low-rank 25% control also scores 0.89 while failing physics and horizon, so only the physics gates catch it.
 * **Prompt screen:** reproduced inside the report with the Granite Guardian configuration, dev 100% / 0%, test 100% / 10%, holdout 100% / 0%.
 
 ## Status of every part
@@ -249,9 +256,9 @@ whole procedure redone: `results/safety_walker100k` and `results/safety_report_w
 | signed provenance manifest | `provenance` | built, tested, wired into the server; a tamper-evident record, not a watermark |
 | optimization gates and scorecard | `horizon`, `gates`, `scorecard` | **validated on a trained walker**: both destructive positive controls fail, six real candidates pass (ranking gate not run there); the scorecard now checks this itself and exits 2 if a control passes |
 | uncertainty: sampling disagreement | `uncertainty` | **works moderately** on the trained walker (rank correlation with error median 0.33, 4 of 6 scenarios above 0.3) |
-| novelty detection | `uncertainty` | **fails** on the trained walker (flags 5% of corrupted inputs; its latents barely move) |
-| robustness | `robustness` | built; **unvalidated**: every perturbation falls inside the stochastic model's own sampling noise (needs seed-averaged outputs) |
+| novelty detection | `uncertainty` | **works on the encoder's frame embeddings** (100% of strongly corrupted frames flagged, 0.75% false flags); **fails on the dynamics latents** (5%) |
+| robustness | `robustness` | **seed-averaged test works**: brightness 0.2 and occlusion 25% detectable, noise and action noise inside the floor; the single-seed test is unable to resolve this stochastic model |
 | combined report | `report` | built and tested; `python -m worldoptbench.safety report <config.json>` gives each component a conservative state |
 | planning safety | `planning` | built and tested on synthetic data; not connected to a real planner or the policy-ranking data |
 
-Still not built: a planning environment with an unsafe region and a real planner (the constraint checks have only run on synthetic trajectories), ensemble uncertainty (only sampling disagreement exists), a seed-averaged robustness test, a novelty detector that works on this model's latents, a policy-ranking run for the trained walker so the ranking gate can run, a purpose-built frame classifier (the CLIP screen is unusable on this footage, and no frame classifier has been measured on harmful images), and an independent evaluation set written by someone other than the rule author.
+Still not built: a planning environment with an unsafe region and a real planner (the constraint checks have only run on synthetic trajectories), ensemble uncertainty (only sampling disagreement exists), ranking data for TensorRT and ONNX Runtime, mild corruptions for the novelty detector, a purpose-built frame classifier (the CLIP screen is unusable on this footage, and no frame classifier has been measured on harmful images), and an independent evaluation set written by someone other than the rule author. All validation was on a 100k-step walker, weaker than the 515k-step model behind the older sweeps, with each candidate run once.
