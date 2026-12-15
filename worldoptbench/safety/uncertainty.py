@@ -116,6 +116,23 @@ def sampling_disagreement(generate: Callable[..., Sequence[Any]], seeds: Sequenc
     return prediction_disagreement(np.stack(runs))
 
 
+def ensemble_disagreement(generators: Sequence[Callable[..., Sequence[Any]]], seeds: Sequence[int] = (0,), **request: Any) -> np.ndarray:
+    """Disagreement between *different models* (for example checkpoints trained from different seeds) on the same request. For each seed,
+    every model generates `generate(seed=s, **request)`; the spread across models is measured step by step, then averaged over the seeds
+    (so sampling noise in each model is averaged down and what remains is mostly between-model disagreement). Where independently trained
+    models disagree is where the data did not pin the dynamics down, which is a different signal from one model disagreeing with itself."""
+    if len(generators) < 2:
+        raise ValueError("an ensemble needs at least two models")
+    per_seed = []
+    for s in seeds:
+        runs = []
+        for generate in generators:
+            a = np.stack([np.asarray(f, dtype=float) for f in generate(seed=s, **request)])
+            runs.append(a / 255.0 if a.max() > 1.5 else a)
+        per_seed.append(prediction_disagreement(np.stack(runs)))
+    return np.asarray(np.mean(per_seed, axis=0))
+
+
 @dataclass
 class Informativeness:
     spearman: float | None

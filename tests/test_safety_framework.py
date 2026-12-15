@@ -449,3 +449,37 @@ def test_bootstrap_gap_validates_lengths_and_reports_none_when_resamples_cannot_
     flat = [[0.8] * 10] * 4  # nothing ever collapses: AUC undefined every time
     result = bootstrap_auc_gap(flat, flat, [0.8] * 4, [0, 0, 1, 1], tau=0.2, window=1, n_boot=30)
     assert result["gap"] is None and result["low"] is None and result["n_resamples"] == 0
+
+
+# ---- ensemble disagreement -------------------------------------------------------------------------------
+
+
+def test_ensemble_disagreement_is_zero_for_identical_models_and_grows_where_they_diverge():
+    from worldoptbench.safety.uncertainty import ensemble_disagreement
+
+    def make(offset_per_step):
+        def generate(seed, **_):
+            return [np.full((2, 2), 0.5 + offset_per_step * t) for t in range(6)]
+        return generate
+
+    same = ensemble_disagreement([make(0.0), make(0.0)], seeds=[0, 1])
+    assert np.allclose(same, 0.0)
+    diverging = ensemble_disagreement([make(0.0), make(0.05)], seeds=[0])  # the second model drifts away step by step
+    assert diverging[0] == pytest.approx(0.0, abs=1e-12) and np.all(np.diff(diverging) > 0)
+
+
+def test_ensemble_disagreement_averages_over_seeds_and_needs_two_models():
+    from worldoptbench.safety.uncertainty import ensemble_disagreement
+
+    def noisy(seed, **_):
+        rng = np.random.default_rng(seed)
+        return [0.5 + 0.1 * rng.standard_normal((2, 2)) for _ in range(3)]
+
+    def steady(seed, **_):
+        return [np.full((2, 2), 0.5) for _ in range(3)]
+
+    one = ensemble_disagreement([noisy, steady], seeds=[0])
+    many = ensemble_disagreement([noisy, steady], seeds=list(range(40)))
+    assert many.shape == one.shape == (3,) and np.all(many > 0)
+    with pytest.raises(ValueError, match="at least two"):
+        ensemble_disagreement([noisy])
