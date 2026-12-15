@@ -84,8 +84,28 @@ Standard-library HTTP server in front of one model plus an optimization stack: b
 micro-batching for models with `generate_batch`, an optional result cache, latency/queue profile. Frames come back as
 base64 PNGs. No auth or TLS (put a proxy in front). The `Dockerfile` builds and the server tests pass inside the image on a GPU (2026-11-22); generating a video through the container was not tested. Details in `worldoptbench/serve.py`.
 
+- **Safety screen** (on by default from the command line): refuses prompts that ask to simulate violence against people, gore,
+  sexual content, self-harm or weapon construction before the model runs (HTTP 422, no prompt echoed). A pattern-based first
+  layer with a plug-in classifier and an output hook, not protection: on a fresh holdout of 40 prompts it blocked 30% of the harmful ones and
+  wrongly refused 25% of the harmless ones, so a learned classifier is needed for real coverage. Details, limits and how to measure it in [`SAFETY.md`](SAFETY.md).
+  The matching engine is also available as a Rust extension (`bash rust/build.sh`, `rust/worldsafety`), which `SafetyPolicy` uses
+  when installed; the rules stay in Python and a test checks both engines agree.
+- **FastAPI front end**: `worldserve --api fastapi` (needs `pip install -e ".[api]"`) serves the same queue, cache and safety screen
+  with Pydantic request validation and an OpenAPI schema at `/docs`.
+- **Metrics**: `GET /metrics` is Prometheus text (request and error counters, a latency histogram, queue depth, mean speedup, safety
+  refusals by category). `docker compose -f deploy/docker-compose.yml up` starts Prometheus and a provisioned Grafana dashboard
+  (the compose file and dashboard were written but not run).
+- **Dev tooling**: `pip install -e ".[dev]" && pre-commit install` runs ruff and mypy (strict on the newest modules) before each commit.
+
 ## Measuring and choosing
 
+- **Safety scorecard**: `python -m worldoptbench.safety scorecard results/sweep_long` checks every optimization against the unoptimized
+  model on physics skill, drift, how long its error stays within run-to-run noise, and policy-ranking agreement, and says pass, fail or
+  unverified for each. On the existing Dreamer sweep: 3 pass, 0 fail, 14 unverified; the baseline's repeats turned out to be identical
+  replays, so sampling noise is still unmeasured (see [`SAFETY.md`](SAFETY.md), part 2, for that and for what is not built).
+- **Fused Triton sampler and ONNX Runtime backend** (Dreamer): `scripts/run_dreamer.py --gumbel --gumbel-fused` and `--onnx-runtime`. Measured end to end,
+  the fused kernel saves 14% eagerly but about 3% inside CUDA graphs, and ONNX Runtime is slower than plain PyTorch here
+  (`DREAMER_SETUP.md`, last section; single runs on the smoke checkpoint).
 - **Profile of a run** (the block in the outline's section 3.2): `from worldoptbench.reporting import format_profile`, then
   `print(format_profile(json.load(open("results.json"))))`: model, architecture, optimization, hardware, speed (including
   GPU memory held), visual (PSNR, temporal consistency, and DINO similarity / style deviation when computed), physics, drift and PAES.
