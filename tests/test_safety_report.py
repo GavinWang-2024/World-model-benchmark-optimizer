@@ -76,6 +76,19 @@ def test_effects_below_the_sampling_noise_are_unvalidated_not_failed():
     assert result.state == "unvalidated" and "seed-averaged" in result.evidence and "0.0540" in result.evidence
 
 
+def test_seed_averaged_results_are_labelled_and_preferred(tmp_path):
+    averaged = [{**r, "n_seeds": 8} for r in _rob(action_peak=0.2, gaussian_noise=0.1, action_noise=0.25)]
+    assert assess_robustness(averaged).evidence.startswith("(mean of 8 seeds) ")
+    results = tmp_path / "results"
+    results.mkdir()
+    _control_folder(results, 0.02)
+    demo = {"B_robustness": _rob(action_peak=0.033, floor=0.054), "B2_robustness_averaged": averaged}
+    (tmp_path / "demo.json").write_text(json.dumps(demo), encoding="utf-8")
+    report = build_report({"results_dir": str(results), "demo": str(tmp_path / "demo.json")})
+    robustness = next(c for c in report.components if c.name == "robustness")
+    assert robustness.state == "ok" and robustness.evidence.startswith("(mean of 8 seeds)")  # not the unvalidated single-seed result
+
+
 def test_perturbations_that_beat_the_sampling_noise_are_ok_and_a_deaf_to_actions_split_is_weak():
     ok = assess_robustness(_rob(action_peak=0.2, gaussian_noise=0.1, brightness=0.2, action_noise=0.25))
     assert ok.state == "ok" and "action_noise 0.25" in ok.evidence

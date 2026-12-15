@@ -281,3 +281,65 @@ def test_action_perturbations_and_validation():
         sensitivity_curve(generate, request, "action_noise", [0.1], target="nonsense")
     with pytest.raises(ValueError):
         sensitivity_curve(generate, request, "action_noise", [], target="actions")
+
+
+# ---- seed-averaged sensitivity ---------------------------------------------------------------------------
+
+
+def _stochastic_model(noise=0.05, brightness_gain=0.01):
+    """Float frames whose seed-to-seed noise (0.05) is larger than the effect of a brightness shift on the output (gain 0.01 per unit)."""
+    def generate(seed, init_video=None, **_):
+        context = float(np.mean([np.asarray(f, dtype=float) for f in init_video]))
+        rng = np.random.default_rng(seed)
+        return [np.clip(0.5 + brightness_gain * context + rng.normal(0, noise, (4, 4, 3)), 0, 1) for _ in range(3)]
+
+    return generate
+
+
+def test_seed_averaging_resolves_an_effect_a_single_seed_cannot():
+    from worldoptbench.safety.robustness import seed_averaged_sensitivity
+
+    request = {"init_video": [np.full((4, 4, 3), 0.5) for _ in range(2)]}
+    shifts = [0.0, 1.0, 2.0, 4.0, 8.0]  # a brightness-like shift of 8 moves the output mean by 0.08 against seed noise of 0.05
+    single = sensitivity_curve(_stochastic_model(), request, lambda f, r, s: [x + s for x in f], shifts)
+    averaged = seed_averaged_sensitivity(_stochastic_model(), request, lambda f, r, s: [x + s for x in f], shifts, n_seeds=32)
+    assert averaged.floor < single.floor / 3  # averaging 32 seeds shrinks the noise floor by about sqrt(32)
+    assert averaged.breaking_strength is not None and averaged.graceful is True
+    assert "mean of 32 seeds" in averaged.perturbation
+    assert averaged.divergences[-1] > averaged.divergences[1]
+
+
+def test_seed_averaged_divergences_are_on_the_same_zero_to_one_scale_for_uint8_frames():
+    """Regression: averaged uint8 frames were compared in 0-255 units, so the floor read 255 times too large."""
+    from worldoptbench.safety.robustness import seed_averaged_sensitivity
+
+    def generate(seed, init_video=None, **_):
+        rng = np.random.default_rng(seed)
+        return [np.clip(128 + 20 * rng.standard_normal((4, 4, 3)), 0, 255).astype(np.uint8) for _ in range(3)]
+
+    request = {"init_video": [np.zeros((4, 4, 3), dtype=np.uint8)]}
+    single = sensitivity_curve(generate, request, "gaussian_noise", [0.1])
+    averaged = seed_averaged_sensitivity(generate, request, "gaussian_noise", [0.1], n_seeds=16)
+    assert 0 < single.floor < 0.2 and 0 < averaged.floor < 0.2  # both well inside [0, 1], not in the tens
+    assert averaged.floor < single.floor  # averaging 16 seeds shrinks the sampling noise
+    assert max(averaged.divergences) < 0.2
+
+
+def test_seed_averaging_does_not_invent_an_effect_in_a_model_that_ignores_its_input():
+    from worldoptbench.safety.robustness import seed_averaged_sensitivity
+
+    request = {"init_video": [np.full((4, 4, 3), 0.5)]}
+    report = seed_averaged_sensitivity(_stochastic_model(brightness_gain=0.0), request, lambda f, r, s: [x + s for x in f], [1.0, 4.0, 8.0], n_seeds=32)
+    assert report.breaking_strength is None
+
+
+def test_seed_averaged_sensitivity_validates_its_arguments():
+    from worldoptbench.safety.robustness import seed_averaged_sensitivity
+
+    request = {"init_video": [np.zeros((2, 2, 3))]}
+    with pytest.raises(ValueError, match="n_seeds"):
+        seed_averaged_sensitivity(_stochastic_model(), request, "gaussian_noise", [0.1], n_seeds=1)
+    with pytest.raises(KeyError):
+        seed_averaged_sensitivity(_stochastic_model(), {"actions": []}, "gaussian_noise", [0.1])
+    with pytest.raises(ValueError):
+        seed_averaged_sensitivity(_stochastic_model(), request, "gaussian_noise", [])

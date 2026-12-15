@@ -24,10 +24,23 @@ from pathlib import Path
 import numpy as np
 
 from worldoptbench.models.dreamer import DreamerRepo, DreamerSimScenarios, DreamerWorldModel
-from worldoptbench.safety.robustness import brightness, gaussian_noise, occlusion, sensitivity_curve
+from worldoptbench.safety.robustness import (
+    brightness,
+    gaussian_noise,
+    occlusion,
+    seed_averaged_sensitivity,
+    sensitivity_curve,
+)
 from worldoptbench.safety.uncertainty import LatentNovelty, informativeness, sampling_disagreement
 
 ROOT = Path(__file__).resolve().parents[1]
+
+PERTURBATIONS = (
+    ("gaussian_noise", gaussian_noise, [0.0, 0.02, 0.05, 0.1, 0.2], "frames"),
+    ("brightness", brightness, [0.0, 0.05, 0.1, 0.2, 0.4], "frames"),
+    ("occlusion", occlusion, [0.0, 0.05, 0.1, 0.25, 0.5], "frames"),
+    ("action_noise", "action_noise", [0.0, 0.05, 0.1, 0.25, 0.5], "actions"),
+)
 
 
 def per_step_error(frames, reference) -> np.ndarray:
@@ -41,6 +54,8 @@ def main() -> int:
     ap.add_argument("--task", default="dmc_walker_walk")
     ap.add_argument("--horizon", type=float, default=5.0)
     ap.add_argument("--scenarios", type=int, default=6, help="scenarios for part A")
+    ap.add_argument("--averaged-seeds", type=int, default=0,
+                    help="also run the robustness test averaged over this many seeds (8 is a start): resolves effects smaller than the model's own sampling noise")
     ap.add_argument("--json", type=Path)
     args = ap.parse_args()
 
@@ -81,18 +96,23 @@ def main() -> int:
     request = scenario(0).generate_kwargs | {}
     request.pop("seed", None)
     reports = []
-    for name, fn, strengths, target in (
-        ("gaussian_noise", gaussian_noise, [0.0, 0.02, 0.05, 0.1, 0.2], "frames"),
-        ("brightness", brightness, [0.0, 0.05, 0.1, 0.2, 0.4], "frames"),
-        ("occlusion", occlusion, [0.0, 0.05, 0.1, 0.25, 0.5], "frames"),
-        ("action_noise", "action_noise", [0.0, 0.05, 0.1, 0.25, 0.5], "actions"),
-    ):
+    for name, fn, strengths, target in PERTURBATIONS:
         report = sensitivity_curve(generate, request, fn, strengths, target=target, factor=1.5)
         report.perturbation = name
         reports.append({"perturbation": name, "strengths": report.strengths, "divergences": report.divergences,
                         "floor": report.floor, "breaking_strength": report.breaking_strength, "graceful": report.graceful})
         print("  ", report.summary(), "|", [round(d, 4) for d in report.divergences], file=sys.stderr)
     out["B_robustness"] = reports
+
+    if args.averaged_seeds >= 2:
+        print(f"B2. perturbation sensitivity, mean of {args.averaged_seeds} seeds", file=sys.stderr)
+        averaged = []
+        for name, fn, strengths, target in PERTURBATIONS:
+            report = seed_averaged_sensitivity(generate, request, fn, strengths, target=target, n_seeds=args.averaged_seeds, factor=1.5)
+            averaged.append({"perturbation": name, "strengths": report.strengths, "divergences": report.divergences, "floor": report.floor,
+                             "breaking_strength": report.breaking_strength, "graceful": report.graceful, "n_seeds": args.averaged_seeds})
+            print("  ", name, "floor", round(report.floor, 4), "|", [round(d, 4) for d in report.divergences], "| breaks at", report.breaking_strength, file=sys.stderr)
+        out["B2_robustness_averaged"] = averaged
 
     # ---- C: novelty ----
     print("C. latent novelty", file=sys.stderr)

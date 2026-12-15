@@ -130,22 +130,24 @@ def assess_robustness(b: list[Mapping[str, Any]] | None) -> Component:
     name = "robustness"
     if not b:
         return Component(name, "unknown", "not measured")
+    n_seeds = max((r.get("n_seeds") or 1 for r in b), default=1)
+    prefix = f"(mean of {n_seeds} seeds) " if n_seeds > 1 else ""
     floor = max((r.get("floor") or 0.0 for r in b), default=0.0)
     peak = {r["perturbation"]: max(r.get("divergences") or [0.0]) for r in b}
     action = peak.get("action_noise")
     # a world model must respond to its actions: output that barely moves under heavy action noise is deaf, not robust
     if action is not None and floor > 0 and action < 0.1 * floor:
-        return Component(name, "failed", f"the output barely responds to its actions (largest change {action:.4f} against a sampling floor of {floor:.4f}): insensitive, not robust")
+        return Component(name, "failed", prefix + f"the output barely responds to its actions (largest change {action:.4f} against a sampling floor of {floor:.4f}): insensitive, not robust")
     broke = {r["perturbation"]: r["breaking_strength"] for r in b if r.get("breaking_strength") is not None}
     if broke:
-        ev = "output moves beyond sampling noise at: " + ", ".join(f"{k} {v:g}" for k, v in broke.items())
+        ev = prefix + "output moves beyond sampling noise at: " + ", ".join(f"{k} {v:g}" for k, v in broke.items())
         if action is not None and "action_noise" not in broke:
             return Component(name, "weak", ev + "; action noise stays below sampling noise")
         return Component(name, "ok", ev)
     worst = max(peak.values(), default=0.0)
     return Component(
         name, "unvalidated",
-        f"no perturbation moved the output beyond the model's own sampling noise (largest change {worst:.4f} against a floor of {floor:.4f}); the test cannot tell robust from "
+        prefix + f"no perturbation moved the output beyond the model's own sampling noise (largest change {worst:.4f} against a floor of {floor:.4f}); the test cannot tell robust from "
         "unresponsive, and needs seed-averaged outputs to resolve effects this small",
     )
 
@@ -208,7 +210,7 @@ def build_report(config: Mapping[str, Any], *, base_dir: Path | None = None) -> 
     demo = json.loads(resolve(config["demo"]).read_text(encoding="utf-8")) if config.get("demo") else {}
     report.components += [
         assess_disagreement(demo.get("A_disagreement_vs_error")),
-        assess_robustness(demo.get("B_robustness")),
+        assess_robustness(demo.get("B2_robustness_averaged") or demo.get("B_robustness")),  # prefer the seed-averaged test when it was run
         assess_novelty(demo.get("C_novelty")),
     ]
     return report

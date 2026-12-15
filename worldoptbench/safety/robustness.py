@@ -148,3 +148,59 @@ def sensitivity_curve(
 
         graceful = bool(stats.spearmanr(list(strengths), divergences)[0] >= 0.8)
     return RobustnessReport(name, list(strengths), divergences, floor, breaking, graceful, factor)
+
+
+def _mean_frames(runs: Sequence[Sequence[Any]]) -> list[np.ndarray]:
+    """Frame-by-frame mean over several rollouts of the same request, scaled to [0, 1] for uint8 frames. The scaling happens here because
+    a mean is a float array and `divergence` would otherwise read it as already normalised (it only divides by 255 for uint8 input), so
+    every averaged divergence came out 255 times too large until this was caught by a uint8 test."""
+    scale = 255.0 if np.asarray(runs[0][0]).dtype == np.uint8 else 1.0
+    stacked = np.stack([np.stack([np.asarray(f, dtype=float) for f in run]) for run in runs])
+    return list(stacked.mean(axis=0) / scale)
+
+
+def seed_averaged_sensitivity(
+    generate: Callable[..., Sequence[Any]], request: Mapping[str, Any], perturbation: str | Callable[..., Any],
+    strengths: Sequence[float], *, target: str = "frames", n_seeds: int = 8, noise_seed: int = 0, factor: float = 1.5,
+) -> RobustnessReport:
+    """`sensitivity_curve` for a stochastic model whose own sampling noise is larger than the effect being looked for.
+
+    A single seed cannot resolve a perturbation that moves the output by less than two seeds already differ by (Dreamer: 5% of pixels).
+    Averaging the output over `n_seeds` seeds shrinks that noise (roughly by the square root of `n_seeds`) while a systematic effect of the
+    perturbation survives the averaging. So this compares the *mean* output under each perturbation with the mean clean output, and the
+    floor is the same comparison between two independent sets of clean seeds. `breaking_strength` is the smallest strength whose averaged
+    divergence exceeds `factor` x that floor. The cost is `n_seeds` generations per strength plus `2 x n_seeds` clean ones.
+    """
+    if target not in ("frames", "actions"):
+        raise ValueError("target must be 'frames' or 'actions'")
+    if n_seeds < 2:
+        raise ValueError("n_seeds must be at least 2")
+    table = FRAME_PERTURBATIONS if target == "frames" else ACTION_PERTURBATIONS
+    fn = table[perturbation] if isinstance(perturbation, str) else perturbation
+    name = perturbation if isinstance(perturbation, str) else getattr(perturbation, "__name__", "custom")
+    keys = ("init_video",) if target == "frames" else ("actions", "context_actions")
+    if not any(k in request for k in keys):
+        raise KeyError(f"the request has none of {keys} to perturb")
+    if not strengths:
+        raise ValueError("give at least one strength")
+
+    seeds_a = list(range(n_seeds))
+    seeds_b = list(range(n_seeds, 2 * n_seeds))
+    clean_a = _mean_frames([generate(seed=s, **request) for s in seeds_a])
+    clean_b = _mean_frames([generate(seed=s, **request) for s in seeds_b])
+    floor = divergence(clean_a, clean_b)
+    divergences = []
+    for strength in strengths:
+        perturbed = dict(request)
+        for key in keys:
+            if key in request and request[key] is not None:
+                rng = np.random.default_rng([noise_seed, round(strength * 1e6), keys.index(key)])
+                perturbed[key] = fn([np.asarray(x) for x in request[key]], rng, strength)
+        divergences.append(divergence(clean_a, _mean_frames([generate(seed=s, **perturbed) for s in seeds_b])))
+    breaking = next((s for s, d in zip(strengths, divergences) if d > floor * factor and d > 0), None)
+    graceful = None
+    if len(strengths) >= 3 and len(set(divergences)) > 1:
+        from scipy import stats
+
+        graceful = bool(stats.spearmanr(list(strengths), divergences)[0] >= 0.8)
+    return RobustnessReport(f"{name} (mean of {n_seeds} seeds)", list(strengths), divergences, floor, breaking, graceful, factor)
