@@ -41,9 +41,14 @@ import time
 from collections import deque
 from concurrent.futures import Future
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from typing import Any
 
 import numpy as np
+
+from worldoptbench.metrics_export import LatencyHistogram
+from worldoptbench.metrics_export import render as render_metrics
+from worldoptbench.safety import SafetyRefusal
 
 _MAX_BODY_BYTES = 64 * 1024 * 1024
 _KNOWN_FIELDS = {"prompt", "horizon", "seed", "init_frame", "init_video", "actions", "context_actions", "params", "format"}
@@ -127,6 +132,9 @@ class WorldModelServer:
         constraints: Any = None,
         baseline_seconds_per_video_second: float | None = None,
         warmup: list[dict] | None = None,
+        safety: Any = None,
+        output_screen: Any = None,
+        provenance_key: bytes | None = None,
     ):
         """`stack` is the outline's name for `modules` (give one or the other). `constraints` (a
         `worldoptbench.constraints.Constraints`) is reported by `info()`; at serve time only the speedup
@@ -147,6 +155,16 @@ class WorldModelServer:
             raise ValueError("max_queue and max_batch must be >= 1, batch_wait and cache_size >= 0")
         if baseline_seconds_per_video_second is not None and baseline_seconds_per_video_second <= 0:
             raise ValueError("baseline_seconds_per_video_second must be positive")
+        # `safety`: a worldoptbench.safety.SafetyPolicy. Every request is screened in submit(), before the cache and the
+        # queue, and a refusal raises SafetyRefusal (HTTP 422) without the model running. `output_screen(frames, request)`
+        # may return a refusing SafetyDecision to withhold generated frames (e.g. an image classifier); None lets them through.
+        from worldoptbench.safety import SafetyAudit
+
+        self.safety, self.output_screen, self._audit = safety, output_screen, SafetyAudit()
+        # `provenance_key`: sign every response (worldoptbench.safety.provenance): a manifest binding the exact frames to the
+        # model, stack, seed and time, so they can be shown later to have come from this server unchanged. See that module for
+        # what it does not prove.
+        self.provenance_key = provenance_key
         self._warmup = [self._normalize(r)[0] for r in (warmup or [])]
         self.constraints = constraints
         self.baseline_seconds_per_video_second = baseline_seconds_per_video_second
@@ -165,6 +183,7 @@ class WorldModelServer:
         self._stopped = threading.Event()
         self._started_at = time.time()
         self._latencies: deque[float] = deque(maxlen=1000)
+        self._latency_hist = LatencyHistogram()
         self._counts = {"requests": 0, "errors": 0, "cache_hits": 0, "batches": 0}
         self._counts_lock = threading.Lock()
         self._cache: dict[str, dict] | None = {} if cache_size else None
@@ -228,6 +247,11 @@ class WorldModelServer:
         if self._thread is None or self._stopped.is_set():
             raise ServerStopped("server is not running (call start())")
         kwargs, fmt = self._normalize(request)
+        if self.safety is not None:
+            decision = self.safety.check_request(request)
+            self._audit.record(request, decision)
+            if not decision.allowed:
+                raise SafetyRefusal(decision)
         key = self._cache_key(request) if self._cache is not None else None
         if key is not None and key in self._cache:
             with self._counts_lock:
@@ -318,7 +342,14 @@ class WorldModelServer:
                 self._counts["requests"] += len(batch)
                 self._counts["batches"] += 1
                 self._latencies.append(elapsed)
+                self._latency_hist.observe(elapsed)
             for job, rollout in zip(batch, rollouts):
+                if self.output_screen is not None:
+                    verdict = self.output_screen(rollout.frames, job.request)
+                    if verdict is not None and not verdict.allowed:
+                        self._audit.record({"prompt": job.request.get("prompt", "")}, verdict)
+                        job.future.set_exception(SafetyRefusal(verdict))
+                        continue
                 response = {
                     **encode_frames(rollout.frames, job.fmt),
                     "fps": rollout.fps,
@@ -331,6 +362,13 @@ class WorldModelServer:
                     "metadata": _json_safe(rollout.metadata),
                     "stack": self.stack_report(),
                 }
+                if self.provenance_key is not None:
+                    from worldoptbench.safety.provenance import make_manifest
+
+                    response["provenance"] = make_manifest(
+                        rollout.frames, key=self.provenance_key, model=self.model.get_info().name, stack=self._stack.name,
+                        prompt=job.request.get("prompt"), seed=job.request.get("seed"), fps=rollout.fps,
+                    )
                 if job.key is not None and len(batch) == 1:
                     self._remember(job.key, response)
                 job.future.set_result(response)
@@ -420,6 +458,7 @@ class WorldModelServer:
             "latency_mean_seconds": statistics.fmean(latencies) if latencies else None,
             "latency_p50_seconds": percentile(0.5),
             "latency_p95_seconds": percentile(0.95),
+            "safety": None if self.safety is None else self._audit.summary(),
         }
 
 
@@ -442,6 +481,14 @@ def make_http_server(server: WorldModelServer, host: str = "127.0.0.1", port: in
             self.wfile.write(body)
 
         def do_GET(self) -> None:
+            if self.path.split("?")[0] == "/metrics":
+                body = render_metrics(server).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
             routes = {"/health": lambda: {"status": "ok", "queue_depth": server._queue.qsize()},
                       "/info": server.info, "/profile": server.profile}
             handler = routes.get(self.path.split("?")[0])
@@ -461,6 +508,9 @@ def make_http_server(server: WorldModelServer, host: str = "127.0.0.1", port: in
                 self._send(200, server.generate(request, timeout=timeout))
             except ServerBusy as error:
                 self._send(429, {"error": str(error)})
+            except SafetyRefusal as error:  # before ValueError: it is one
+                d = error.decision
+                self._send(422, {"error": "refused by the safety policy", "category": d.category, "rule": d.rule, "reason": d.reason})
             except ServerStopped as error:
                 self._send(503, {"error": str(error)})
             except (ValueError, TypeError, KeyError) as error:
@@ -499,7 +549,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--max-queue", type=int, default=16)
     ap.add_argument("--max-batch", type=int, default=1)
     ap.add_argument("--cache-size", type=int, default=0)
+    ap.add_argument("--api", choices=["stdlib", "fastapi"], default="stdlib", help="HTTP layer: the dependency-free default, or FastAPI + uvicorn")
+    ap.add_argument("--provenance-key-file", type=Path, help="sign every response with the key in this file (HMAC-SHA256 manifest in the response)")
+    ap.add_argument("--safety", choices=["on", "off"], default="on", help="screen prompts and refuse harmful requests (default on)")
     args = ap.parse_args(argv)
+
+    from worldoptbench.safety import SafetyPolicy
 
     model = build_model(args.model, json.loads(args.model_kwargs))
     recommended = args.stack == "recommended"
@@ -507,7 +562,20 @@ def main(argv: list[str] | None = None) -> int:
     server = WorldModelServer(
         model, modules, json.loads(args.stack_kwargs), recommended=recommended,
         max_queue=args.max_queue, max_batch=args.max_batch, cache_size=args.cache_size,
+        safety=SafetyPolicy() if args.safety == "on" else None,
+        provenance_key=args.provenance_key_file.read_bytes().strip() if args.provenance_key_file else None,
     ).start()
+    if args.api == "fastapi":
+        import uvicorn
+
+        from worldoptbench.api import create_app
+
+        print(f"worldserve (FastAPI): {server.info()['model']} on http://{args.host}:{args.port}  (docs at /docs, metrics at /metrics)", flush=True)
+        try:
+            uvicorn.run(create_app(server), host=args.host, port=args.port, log_level="warning")
+        finally:
+            server.stop()
+        return 0
     httpd = make_http_server(server, args.host, args.port)
     print(f"worldserve: {server.info()['model']} with stack {server.stack_report()['applied']} on http://{args.host}:{httpd.server_address[1]}", flush=True)
     try:

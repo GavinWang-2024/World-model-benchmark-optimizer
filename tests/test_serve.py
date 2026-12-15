@@ -451,3 +451,62 @@ def test_start_warms_up_only_once():
         assert len(model.calls) == 1
     finally:
         server.stop()
+
+
+# ---- Prometheus metrics ----------------------------------------------------------------------------
+
+
+def test_metrics_endpoint_reports_requests_latency_buckets_and_safety_refusals():
+    from worldoptbench.safety import SafetyPolicy, SafetyRefusal
+
+    server = _server(safety=SafetyPolicy())
+    httpd = make_http_server(server, port=0)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    try:
+        base = f"http://127.0.0.1:{httpd.server_address[1]}"
+        server.generate({"prompt": "A red ball rolls.", "horizon": 1})
+        with pytest.raises(SafetyRefusal):
+            server.generate({"prompt": "A man stabs a woman.", "horizon": 1})
+        with urllib.request.urlopen(base + "/metrics", timeout=10) as response:
+            text = response.read().decode()
+            assert response.headers["Content-Type"].startswith("text/plain")
+        assert 'worldserve_requests_total{model="fake"' in text and "} 1\n" in text
+        assert 'worldserve_request_latency_seconds_bucket{model="fake"' in text and 'le="+Inf"} 1' in text
+        assert "worldserve_request_latency_seconds_count" in text
+        assert 'worldserve_safety_refusals_total{model="fake"' in text and 'category="violence_against_people"} 1' in text
+        assert "stab" not in text  # no prompt text in the metrics
+        # histogram buckets are cumulative and end at the total
+        counts = [int(line.rsplit(" ", 1)[1]) for line in text.splitlines() if line.startswith("worldserve_request_latency_seconds_bucket")]
+        assert counts == sorted(counts) and counts[-1] == 1
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+        server.stop()
+
+
+# ---- provenance ------------------------------------------------------------------------------------------
+
+
+def test_responses_carry_a_manifest_that_verifies_against_the_returned_frames_and_not_against_edited_ones():
+    from worldoptbench.safety.provenance import verify_manifest
+
+    server = _server(provenance_key=b"k")
+    try:
+        response = server.generate({"prompt": "A red ball rolls.", "horizon": 1, "seed": 7, "format": "npy"})
+        frames = list(np.load(io.BytesIO(base64.b64decode(response["frames_npy_b64"]))))
+        manifest = response["provenance"]
+        assert manifest["model"] == "fake" and manifest["seed"] == 7 and "red ball" not in str(manifest)
+        assert verify_manifest(frames, manifest, b"k").ok
+        frames[0] = frames[0] + 1
+        assert not verify_manifest(frames, manifest, b"k").ok
+        assert "provenance" not in _plain_response()
+    finally:
+        server.stop()
+
+
+def _plain_response():
+    server = _server()
+    try:
+        return server.generate({"prompt": "A red ball rolls.", "horizon": 1})
+    finally:
+        server.stop()
