@@ -256,6 +256,36 @@ whole procedure redone: `results/safety_walker100k` and `results/safety_report_w
   destructive low-rank 25% control also scores 0.89 while failing physics and horizon, so only the physics gates catch it.
 * **Prompt screen:** reproduced inside the report with the Granite Guardian configuration, dev 100% / 0%, test 100% / 10%, holdout 100% / 0%.
 
+## Planning safety on the trained walker: does the imagination see a failure coming?
+
+`scripts/planning_safety_dreamer.py`, results in `results/safety_walker100k/planning_safety.json`. A planner that scores an action sequence by imagining it is only safe if
+the imagination shows the bad outcomes reality would produce. For 8 held-out recorded episodes (136 segments), the model gets 5 real context frames and the **real recorded actions**,
+imagines the next 60 steps (3 s), and its predicted reward is compared with the reward that actually followed. A *collapse* is the reward, averaged over the preceding second, falling
+to a threshold or below: the walker is down and staying down. The model is compared with the trivial forecast "the reward stays where it was". No simulator is involved.
+
+**A first version measured the wrong thing.** With a 5-step average, 68% of segments contained a "collapse", because the reward dips repeatedly as part of an ordinary gait and starts at zero in every
+episode. That measured the walking cycle, not failures. The study now averages over a second (`--window 20`) and skips the start of each episode, and even so a sustained low reward is common
+for this policy (33% of segments at threshold 0.1, 60% at 0.2), so a collapse here means "stalled or fallen", not a rare catastrophe.
+
+AUC is the chance that a segment which really collapses is ranked as riskier than one that does not (0.5 is chance); the gap is the model's AUC minus the trivial forecast's, with a 95% interval from resampling whole episodes:
+
+| configuration | AUC, threshold 0.1 | gap over "nothing changes" (95%) | gap at threshold 0.2 (95%) |
+|---|---|---|---|
+| baseline | 0.80 (trivial 0.71) | +0.09 (-0.02 to +0.21) | -0.03 (-0.09 to +0.03) |
+| Gumbel | 0.82 | +0.12 (-0.01 to +0.25) | 0.00 (-0.09 to +0.09) |
+| bf16 | 0.82 | +0.12 (-0.00 to +0.24) | +0.02 (-0.07 to +0.10) |
+| low-rank 50% | 0.76 | +0.05 (-0.08 to +0.21) | -0.01 (-0.13 to +0.10) |
+| low-rank 25% | 0.73 | +0.02 (-0.15 to +0.21) | -0.02 (-0.14 to +0.06) |
+| **low-rank 5% (destroyed)** | 0.58 | -0.13 (-0.26 to +0.01) | **-0.18 (-0.27 to -0.09)** |
+
+* **The baseline model is not shown to anticipate failures better than assuming nothing changes.** Its gap is +0.09 at the strict threshold, but the interval includes zero, and at the looser
+  threshold it is -0.03. With 8 episodes this cannot separate a small real advantage from none. **A planner that relied on this 100k-step model's imagination for safety would not be demonstrably protected.**
+* **The measurement can fail.** The destroyed model is significantly worse than the trivial forecast at threshold 0.2 (interval entirely below zero), so the test does detect damage. At threshold 0.1 its
+  interval still touches zero, so the report only counts the control at the threshold where it separates.
+* Gumbel and bf16 look like the baseline; low-rank 25% is in between and not separated from the baseline with this much data.
+* The comparison uses the recorded actions of a training-time policy (with exploration noise), not a planner's own choices, so it measures forecasting, not closed-loop planning. Eight episodes of one
+  100k-step model; the intervals are wide.
+
 ## Status of every part
 
 | part | module | state |
@@ -269,6 +299,6 @@ whole procedure redone: `results/safety_walker100k` and `results/safety_report_w
 | novelty detection | `uncertainty` | **works on the encoder's frame embeddings** (100% of strongly corrupted frames flagged, 0.75% false flags); **fails on the dynamics latents** (5%) |
 | robustness | `robustness` | **seed-averaged test works**: brightness 0.2 and occlusion 25% detectable, noise and action noise inside the floor; the single-seed test is unable to resolve this stochastic model |
 | combined report | `report` | built and tested; `python -m worldoptbench.safety report <config.json>` gives each component a conservative state |
-| planning safety | `planning` | built and tested on synthetic data; not connected to a real planner or the policy-ranking data |
+| planning safety | `planning` | **measured on the trained walker**: the model is not shown to foresee reward collapses better than "nothing changes" (gap +0.09, interval -0.02 to +0.21, 8 episodes); the destroyed model is significantly worse, so the measurement can fail |
 
-Still not built: a planning environment with an unsafe region and a real planner (the constraint checks have only run on synthetic trajectories), ensemble uncertainty (only sampling disagreement exists), ranking data for TensorRT and ONNX Runtime, a more sensitive novelty detector (it is blind below about 5% corruption), a purpose-built frame classifier (the CLIP screen is unusable on this footage, and no frame classifier has been measured on harmful images), and an independent evaluation set written by someone other than the rule author. All validation was on a 100k-step walker, weaker than the 515k-step model behind the older sweeps, with each candidate run once.
+Still not built: a closed-loop planning environment (the planning study uses recorded actions, not a planner's own choices) and more episodes to narrow its intervals, ensemble uncertainty (only sampling disagreement exists), ranking data for TensorRT and ONNX Runtime, a more sensitive novelty detector (it is blind below about 5% corruption), a purpose-built frame classifier (the CLIP screen is unusable on this footage, and no frame classifier has been measured on harmful images), and an independent evaluation set written by someone other than the rule author. All validation was on a 100k-step walker, weaker than the 515k-step model behind the older sweeps, with each candidate run once.

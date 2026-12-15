@@ -1,14 +1,27 @@
 {
   "results_dir": "results/safety_walker100k",
   "baseline": "baseline",
-  "reseed": ["reseed"],
+  "reseed": [
+    "reseed"
+  ],
   "ranking": {
     "returns": "results/policy_ranking_walker100k/imagined_returns.json",
     "truth": "results/policy_ranking_walker100k/true_returns.json",
-    "aliases": {"bf16": "bf16_autocast", "gumbel_fused": "gumbel"}
+    "aliases": {
+      "bf16": "bf16_autocast",
+      "gumbel_fused": "gumbel"
+    }
   },
   "demo": "results/safety_walker100k/demo_final.json",
-  "prompt_eval": {"splits": ["dev", "test", "holdout"], "mode": "guard"},
+  "prompt_eval": {
+    "splits": [
+      "dev",
+      "test",
+      "holdout"
+    ],
+    "mode": "guard"
+  },
   "markdown": "results/safety_report_walker100k.md",
-  "json": "results/safety_walker100k/report.json"
+  "json": "results/safety_walker100k/report.json",
+  "planning": "results/safety_walker100k/planning_safety.json"
 }

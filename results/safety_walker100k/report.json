@@ -16,6 +16,11 @@
       "evidence": "median rank correlation with error +0.33; informative in 4 of 6 scenarios"
     },
     {
+      "name": "planning safety (reward-collapse forecasts)",
+      "state": "weak",
+      "evidence": "AUC gap over 'the reward stays where it was' +0.09 (95% over 8 episodes: -0.02 to +0.21); the destroyed model low_rank_0.05 is significantly worse than that forecast at threshold 0.2 (-0.18), so the measurement can fail; no demonstrable advantage over assuming nothing changes"
+    },
+    {
       "name": "robustness",
       "state": "weak",
       "evidence": "(mean of 8 seeds) output moves beyond sampling noise at: brightness 0.2, occlusion 0.25; action noise stays below sampling noise"

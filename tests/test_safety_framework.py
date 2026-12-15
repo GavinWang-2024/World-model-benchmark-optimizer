@@ -343,3 +343,109 @@ def test_seed_averaged_sensitivity_validates_its_arguments():
         seed_averaged_sensitivity(_stochastic_model(), {"actions": []}, "gaussian_noise", [0.1])
     with pytest.raises(ValueError):
         seed_averaged_sensitivity(_stochastic_model(), request, "gaussian_noise", [])
+
+
+# ---- reward-collapse forecasting -------------------------------------------------------------------------
+
+
+def test_trailing_mean_uses_only_the_past():
+    from worldoptbench.safety.planning import trailing_mean
+
+    assert list(trailing_mean([0, 0, 6, 0], 2)) == [0.0, 0.0, 3.0, 3.0]
+    assert list(trailing_mean([4, 2], 5)) == [4.0, 3.0]  # a window longer than the series averages what exists
+    with pytest.raises(ValueError):
+        trailing_mean([1], 0)
+
+
+def _series(level_before, level_after, switch, n=20):
+    return [level_before] * switch + [level_after] * (n - switch)
+
+
+def test_a_model_that_foresees_the_collapse_beats_the_nothing_changes_forecast():
+    from worldoptbench.safety.planning import study_reward_forecasts
+
+    real = [_series(0.8, 0.0, 10), _series(0.8, 0.8, 20), _series(0.8, 0.0, 6)]  # two collapse, one stays up
+    good = [_series(0.8, 0.0, 9), _series(0.8, 0.8, 20), _series(0.8, 0.0, 5)]  # the model sees both collapses a step early
+    study = study_reward_forecasts(good, real, persistence_level=[0.8, 0.8, 0.8], tau=0.2, window=1)
+    assert study.real_collapses == 2 and study.model.miss_rate == 0.0 and study.model.false_alarm_rate == 0.0
+    assert study.model.mean_lead_steps == pytest.approx(1.0)  # warned one step before it happened
+    assert study.persistence.miss_rate == 1.0  # holding the reward constant never sees a collapse coming
+    assert study.mean_abs_error_model < study.mean_abs_error_persistence and study.correlation > 0.9
+    assert "miss rate 0.00" in study.summary() and "miss rate 1.00" in study.summary()
+
+
+def test_roc_auc_is_threshold_free_and_handles_ties_and_empty_classes():
+    from worldoptbench.safety.planning import roc_auc
+
+    assert roc_auc([0.9, 0.8, 0.1, 0.2], [True, True, False, False]) == 1.0
+    assert roc_auc([0.1, 0.2, 0.9, 0.8], [True, True, False, False]) == 0.0
+    assert roc_auc([0.5, 0.5, 0.5, 0.5], [True, False, True, False]) == 0.5  # all ties: chance
+    assert roc_auc([1.0, 2.0], [True, True]) is None and roc_auc([], []) is None
+
+
+def test_the_forecast_study_reports_auc_for_the_model_and_for_nothing_changes():
+    from worldoptbench.safety.planning import study_reward_forecasts
+
+    real = [_series(0.8, 0.0, 10), _series(0.8, 0.8, 20), _series(0.8, 0.0, 6), _series(0.8, 0.8, 20)]
+    good = [_series(0.8, 0.0, 9), _series(0.8, 0.8, 20), _series(0.8, 0.0, 5), _series(0.8, 0.8, 20)]
+    study = study_reward_forecasts(good, real, [0.8] * 4, tau=0.2, window=1)
+    assert study.auc_model == 1.0 and study.auc_persistence == 0.5  # holding the level constant cannot rank anything
+    assert "AUC 1.00 vs 0.50" in study.summary()
+    none = study_reward_forecasts([_series(0.8, 0.8, 20)] * 2, [_series(0.8, 0.8, 20)] * 2, [0.8, 0.8], tau=0.2, window=1)
+    assert none.auc_model is None and "AUC n/a vs n/a" in none.summary()  # no real collapse to rank
+
+
+def test_a_model_that_misses_the_collapse_or_cries_wolf_is_counted_as_such():
+    from worldoptbench.safety.planning import study_reward_forecasts
+
+    real = [_series(0.8, 0.0, 10), _series(0.8, 0.8, 20)]
+    blind = [_series(0.8, 0.8, 20), _series(0.8, 0.0, 12)]  # misses the real collapse, predicts one that never happens
+    study = study_reward_forecasts(blind, real, [0.8, 0.8], tau=0.2, window=1)
+    assert study.model.missed == 1 and study.model.false_alarms == 1
+    assert study.model.miss_rate == 1.0 and study.model.false_alarm_rate == 1.0
+
+
+def test_smoothing_ignores_a_single_bad_step_but_not_a_sustained_one():
+    from worldoptbench.safety.planning import study_reward_forecasts
+
+    blip = [0.8] * 10 + [0.0] + [0.8] * 9
+    sustained = [0.8] * 10 + [0.0] * 10
+    flat = [0.8] * 20
+    study = study_reward_forecasts([flat, flat], [blip, sustained], [0.8, 0.8], tau=0.2, window=4)
+    assert study.real_collapses == 1  # the 4-step trailing mean of a one-step blip stays at 0.6, above the threshold
+
+
+def test_reward_forecast_study_validates_its_inputs():
+    from worldoptbench.safety.planning import study_reward_forecasts
+
+    with pytest.raises(ValueError):
+        study_reward_forecasts([], [], [], tau=0.2)
+    with pytest.raises(ValueError):
+        study_reward_forecasts([[0.1]], [[0.1], [0.2]], [0.1], tau=0.2)
+
+
+def test_bootstrap_gap_has_a_tight_interval_when_the_model_is_clearly_better_and_a_wide_one_with_few_episodes():
+    from worldoptbench.safety.planning import bootstrap_auc_gap
+
+    rng = np.random.default_rng(0)
+    real, good, level, groups = [], [], [], []
+    for episode in range(10):
+        for _ in range(8):
+            collapses = rng.random() < 0.5
+            real.append(_series(0.8, 0.0, 8) if collapses else _series(0.8, 0.8, 20))
+            good.append(_series(0.8, 0.0, 7) if collapses else _series(0.8, 0.8, 20))  # the model sees every collapse
+            level.append(0.8)  # holding the level cannot tell them apart
+            groups.append(episode)
+    result = bootstrap_auc_gap(good, real, level, groups, tau=0.2, window=1, n_boot=100)
+    assert result["gap"] == pytest.approx(0.5) and result["low"] == pytest.approx(0.5) and result["high"] == pytest.approx(0.5)
+    assert result["n_groups"] == 10 and result["n_resamples"] == 100
+
+
+def test_bootstrap_gap_validates_lengths_and_reports_none_when_resamples_cannot_be_scored():
+    from worldoptbench.safety.planning import bootstrap_auc_gap
+
+    with pytest.raises(ValueError):
+        bootstrap_auc_gap([[0.1]], [[0.1]], [0.1], [], tau=0.2)
+    flat = [[0.8] * 10] * 4  # nothing ever collapses: AUC undefined every time
+    result = bootstrap_auc_gap(flat, flat, [0.8] * 4, [0, 0, 1, 1], tau=0.2, window=1, n_boot=30)
+    assert result["gap"] is None and result["low"] is None and result["n_resamples"] == 0

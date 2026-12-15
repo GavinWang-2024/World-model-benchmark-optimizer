@@ -10,6 +10,7 @@ from worldoptbench.safety.report import (
     assess_disagreement,
     assess_gates,
     assess_novelty,
+    assess_planning,
     assess_prompt_eval,
     assess_robustness,
     build_report,
@@ -108,6 +109,32 @@ def test_novelty_must_separate_corrupted_from_clean_inputs():
     assert assess_novelty({"false_flag_rate_in_distribution": 0.0, "a": {"flag_rate": 0.3}}).state == "weak"
     assert assess_novelty({"false_flag_rate_in_distribution": 0.3, "a": {"flag_rate": 0.9}}).state == "weak"  # separates but over-flags
     assert assess_novelty(None).state == "unknown" and assess_novelty({"a": 1}).state == "unknown"
+
+
+def _plan(gap, low, high, control=None, n=8, control_tau="0.1"):
+    cfg = {"baseline": {"0.1": {"auc_gap_bootstrap": {"gap": gap, "low": low, "high": high, "n_groups": n}}}}
+    if control:
+        cfg["low_rank_0.05"] = {control_tau: {"auc_gap_bootstrap": {"gap": control[0], "low": control[1], "high": control[2], "n_groups": n}}}
+    return {"configs": cfg}
+
+
+def test_planning_safety_is_ok_only_when_the_whole_interval_beats_nothing_changes():
+    assert assess_planning(_plan(0.25, 0.1, 0.4)).state == "ok"
+    weak = assess_planning(_plan(0.09, -0.02, 0.21))  # the trained walker's actual numbers
+    assert weak.state == "weak" and "no demonstrable advantage" in weak.evidence and "8 episodes" in weak.evidence
+    assert assess_planning(_plan(-0.2, -0.3, -0.1)).state == "failed"
+    assert assess_planning(_plan(0.1, None, None)).state == "unvalidated"
+    assert assess_planning(None).state == "unknown" and assess_planning({"configs": {}}).state == "unknown"
+
+
+def test_planning_safety_says_whether_the_measurement_can_fail_using_the_destructive_control():
+    # the trained walker: at threshold 0.1 the destroyed model's interval (-0.26..+0.01) still touches zero, at 0.2 (-0.27..-0.09) it does not
+    marginal = assess_planning(_plan(0.09, -0.02, 0.21, control=(-0.13, -0.26, 0.01)))
+    assert "has not been shown to fail" in marginal.evidence
+    can = assess_planning(_plan(0.09, -0.02, 0.21, control=(-0.18, -0.27, -0.09), control_tau="0.2"))
+    assert "significantly worse" in can.evidence and "threshold 0.2" in can.evidence and "the measurement can fail" in can.evidence
+    cannot = assess_planning(_plan(0.09, -0.02, 0.21, control=(0.08, -0.05, 0.2)))
+    assert "has not been shown to fail" in cannot.evidence
 
 
 # ---- end to end -----------------------------------------------------------------------------------------------
