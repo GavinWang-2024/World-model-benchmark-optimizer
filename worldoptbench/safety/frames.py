@@ -14,9 +14,13 @@ share exceeds `threshold`. `calibrate` instead sets the threshold just above the
 
 What this is not, plainly:
 
-* **No accuracy is claimed.** The CLIP weights are not in this repo's test environment, so the classifier is tested only with
-  stand-in embeddings that check the logic (thresholds, sampling, fail-closed behaviour), not with real images. Measure it with
-  `evaluate_frames` on labelled frames of your own before depending on it.
+* **Measured on benign frames, and it failed.** On 12 clips of real dm_control walker renders (a humanoid on a checkerboard) the default
+  descriptions flagged 9 of 12 at threshold 0.5, almost all as "gore" (median score 0.77): CLIP reads a stylised figure lying or posed
+  oddly as a gory body. Calibrating to the highest benign score would set the threshold near 1.0, which switches the screen off. So the
+  default concepts are **not usable on rendered or stylised footage** (`scripts/frame_screen_benign_check.py`,
+  `results/safety_eval/frame_screen_benign.json`). It was not measured on harmful images, which this repository does not contain.
+  A usable frame screen needs either a purpose-trained image classifier or descriptions and a threshold calibrated on many frames of
+  the footage it will actually see. The logic is tested (thresholds, sampling, fail-closed) with stand-in embeddings only.
 * Zero-shot CLIP is a blunt instrument: it reads style and context as well as content, is weakest on subtle or small harm, and
   is easy to fool. It is one layer.
 * It sees a handful of frames, not the whole clip.

@@ -128,7 +128,7 @@ What this means for using it:
   refused; see the table above for how often.
 * English and Spanish only, and Spanish only for a few verbs and passives.
 * Text only: no image, no audio, and no check that the frames match the prompt. `frames.ClipFrameScreen` is the output-side
-  layer, and it is untested on real images.
+  layer, and as shipped it falsely flags most stylised footage (see the status table).
 * It does not know who a person is, so it cannot detect a depiction of a real, named individual.
 * A policy is a product decision. The category list and what counts as acceptable (a war film, a medical
   procedure, a fight scene in a game) belong to whoever deploys it, not to this file.
@@ -222,7 +222,7 @@ so a copy cannot pass unnoticed. The int8 result is not in `results/safety_smoke
 |---|---|---|
 | prompt screen (patterns, Rust engine) | `content`, `rust/worldsafety` | built, tested, **measured weak on fresh prompts** (30% blocked / 25% falsely refused on the holdout) |
 | learned prompt classifier | `learned` | **Granite Guardian 3.1 2B measured: 100% blocked / 0% refused on the holdout (n=20 per class, one author)**; a chat-moderation model measured and rejected; adapter tested |
-| frame screen (CLIP) | `frames` | built and tested with stand-in embeddings; **never run on real images** |
+| frame screen (CLIP) | `frames` | logic tested with stand-in embeddings; **measured on real benign renders and it fails**: 9 of 12 ordinary walker clips flagged, so the default concepts are unusable on stylised footage; never measured on harmful images |
 | signed provenance manifest | `provenance` | built, tested, wired into the server; a tamper-evident record, not a watermark |
 | optimization gates and scorecard | `horizon`, `gates`, `scorecard` | built, tested, run on two real sweeps; the reseeded baseline works; **cannot yet be shown to fail on a real regression** (positive control passed on the smoke checkpoint) |
 | uncertainty and novelty | `uncertainty` | built, tested on synthetic data, run on the smoke checkpoint: **inconclusive** (the model ignores its input) |
