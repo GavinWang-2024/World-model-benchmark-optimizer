@@ -43,6 +43,11 @@ from worldoptbench.safety.gates import (
 
 _REPEAT = re.compile(r"^(?P<base>.+)_(?P<index>\d+)$")
 
+# Deliberately destructive configurations (the low-rank factorization at 5% and 25% of full rank wrecks a trained model). A scorecard
+# that cannot fail them cannot be trusted to fail anything: on the barely-trained smoke checkpoint the 5% control passed every gate,
+# which showed that checkpoint carried no information. Runs with these labels are treated as positive controls when present.
+DEFAULT_CONTROLS = ("low_rank_0.05", "low_rank_0.25")
+
 
 def load_runs(directory: Path) -> dict[str, list[list[dict[str, Any]]]]:
     """{optimization label: [rows of each repeat]} from a results folder."""
@@ -87,6 +92,20 @@ class Scorecard:
     verdicts: list[Verdict] = field(default_factory=list)
     config: GateConfig = field(default_factory=GateConfig)
     identical: list[list[str]] = field(default_factory=list)
+    controls: list[str] = field(default_factory=list)
+
+    @property
+    def gates_can_fail(self) -> bool | None:
+        """Did at least one positive control FAIL? True: the gates can tell a destroyed model from a sound one on this data. False: every
+        control passed or could not be judged, so PASS verdicts here carry no information. None: no control was run, which is unknown."""
+        results = [v.status for v in self.verdicts if v.optimization in self.controls]
+        if not results:
+            return None
+        return any(r is Status.FAIL for r in results)
+
+    @property
+    def candidates(self) -> list[Verdict]:
+        return [v for v in self.verdicts if v.optimization not in self.controls]
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -94,6 +113,8 @@ class Scorecard:
             "noise_floor": self.noise.__dict__,
             "config": self.config.__dict__,
             "identical_runs": self.identical,
+            "controls": self.controls,
+            "gates_can_fail": self.gates_can_fail,
             "verdicts": [
                 {
                     "optimization": v.optimization, "status": v.status.value, "speedup": v.speedup, "n_repeats": v.n_repeats,
@@ -129,6 +150,24 @@ class Scorecard:
                  f"and a gate fails only when it exceeds them by {self.config.fixed_fail_factor:g}x; a smaller excess is `unverified`."),
                 "",
             ]
+        can_fail = self.gates_can_fail
+        if can_fail is False:
+            lines += [
+                ("> **These gates could not fail on this data.** "
+                 + ", ".join(f"`{c}`" for c in self.controls if any(v.optimization == c for v in self.verdicts))
+                 + " is a deliberately destructive setting that should be caught, and it was not. Every PASS below therefore carries no information: "
+                   "the model, the scenarios or the tolerances cannot tell a damaged model from a sound one."),
+                "",
+            ]
+        elif can_fail is True:
+            lines += [
+                ("> Positive controls behaved as they should: "
+                 + ", ".join(f"`{v.optimization}` {v.status.value}" for v in self.verdicts if v.optimization in self.controls)
+                 + ". The gates can tell a destroyed model from a sound one on this data."),
+                "",
+            ]
+        else:
+            lines += ["> No positive control was run, so it is unknown whether these gates can fail on this data (see `DEFAULT_CONTROLS`).", ""]
         if self.identical:
             groups = "; ".join(" = ".join(f"`{x}`" for x in g) for g in self.identical)
             lines += [
@@ -149,17 +188,20 @@ class Scorecard:
                 return v.horizon.describe() + mark
             return format(g.value, fmt) + mark
 
-        for v in sorted(self.verdicts, key=lambda x: (x.status.value, x.optimization)):
+        for v in sorted(self.verdicts, key=lambda x: (x.optimization in self.controls, x.status.value, x.optimization)):
             speed = "n/a" if v.speedup is None else f"{v.speedup:.2f}x"
             unverified = [g.name for g in v.gates if g.status is Status.UNVERIFIED]
             verdict = v.status.value.upper() + (f" ({', '.join(unverified)})" if v.status is Status.UNVERIFIED and unverified else "")
+            label = f"{v.optimization} (positive control)" if v.optimization in self.controls else v.optimization
             lines.append(
-                f"| {v.optimization} | {verdict} | {speed} | {cell(v, 'physics', '+.3f')} | {cell(v, 'drift', '+.4f')} "
+                f"| {label} | {verdict} | {speed} | {cell(v, 'physics', '+.3f')} | {cell(v, 'drift', '+.4f')} "
                 f"| {cell(v, 'horizon', '')} | {cell(v, 'ranking', '.2f')} |"
             )
-        counts = {s: sum(v.status is s for v in self.verdicts) for s in Status}
-        lines += ["", f"{counts[Status.PASS]} pass, {counts[Status.FAIL]} fail, {counts[Status.UNVERIFIED]} unverified of {len(self.verdicts)}.", ""]
-        fails = [(v, g) for v in self.verdicts for g in v.gates if g.status is Status.FAIL]
+        cands = self.candidates
+        counts = {s: sum(v.status is s for v in cands) for s in Status}
+        lines += ["", f"{counts[Status.PASS]} pass, {counts[Status.FAIL]} fail, {counts[Status.UNVERIFIED]} unverified of {len(cands)} candidates"
+                      + (f" (not counting {len(self.verdicts) - len(cands)} positive control{'s' if len(self.verdicts) - len(cands) != 1 else ''})." if len(cands) != len(self.verdicts) else "."), ""]
+        fails = [(v, g) for v in cands for g in v.gates if g.status is Status.FAIL]
         if fails:
             lines += ["## Failures", ""] + [f"- **{v.optimization}**, {g.name}: {g.detail}" for v, g in fails] + [""]
         return "\n".join(lines)
@@ -178,7 +220,7 @@ def _lookup(label: str, table: Mapping[str, Any], aliases: Mapping[str, str], ba
 def build_scorecard(
     runs: Mapping[str, Sequence[Sequence[Mapping[str, Any]]]], *, baseline: str = "baseline", config: GateConfig | None = None,
     truth: Mapping[str, Any] | None = None, imagined: Mapping[str, Mapping[str, Any]] | None = None,
-    aliases: Mapping[str, str] | None = None, reseed: Sequence[str] = (),
+    aliases: Mapping[str, str] | None = None, reseed: Sequence[str] = (), controls: Sequence[str] | None = None,
 ) -> Scorecard:
     if baseline not in runs:
         raise KeyError(f"no baseline run '{baseline}' (found: {sorted(runs)})")
@@ -189,7 +231,8 @@ def build_scorecard(
     if missing:
         raise KeyError(f"reseed run(s) {missing} not found (found: {sorted(runs)})")
     noise_repeats = [rows for label in reseed for rows in runs[label]]
-    card = Scorecard(baseline, noise_floor(list(base_repeats) + noise_repeats), config=cfg, identical=identical_runs(runs))
+    chosen = [c for c in (DEFAULT_CONTROLS if controls is None else controls) if c in runs and c != baseline and c not in reseed]
+    card = Scorecard(baseline, noise_floor(list(base_repeats) + noise_repeats), config=cfg, identical=identical_runs(runs), controls=chosen)
     truth_means = mean_policy_returns(truth) if truth else None
     base_found = _lookup(baseline, imagined, aliases, baseline) if imagined else None
     base_imagined = mean_policy_returns(base_found) if base_found else None
@@ -214,6 +257,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--json", type=Path, help="write the full scorecard as JSON")
     ap.add_argument("--markdown", type=Path, help="write the scorecard as Markdown")
     ap.add_argument("--reseed", action="append", default=[], metavar="LABEL", help="a baseline run made with other seeds, used only to estimate sampling noise (repeatable)")
+    ap.add_argument("--control", action="append", default=None, metavar="LABEL", help="a deliberately destructive run that the gates must fail (repeatable; default: low_rank_0.05 and low_rank_0.25 when present)")
     ap.add_argument("--noise-k", type=float, default=GateConfig.noise_k)
     args = ap.parse_args(argv)
 
@@ -223,14 +267,16 @@ def main(argv: list[str] | None = None) -> int:
     imagined = json.loads(args.returns.read_text(encoding="utf-8")) if args.returns else None
     aliases = dict(a.split("=", 1) for a in args.alias)
     card = build_scorecard(load_runs(args.directory), baseline=args.baseline, config=GateConfig(noise_k=args.noise_k),
-                           truth=truth, imagined=imagined, aliases=aliases, reseed=args.reseed)
+                           truth=truth, imagined=imagined, aliases=aliases, reseed=args.reseed, controls=args.control)
     text = card.to_markdown()
     print(text)
     if args.markdown:
         args.markdown.write_text(text, encoding="utf-8")
     if args.json:
         args.json.write_text(json.dumps(card.to_dict(), indent=2), encoding="utf-8")
-    return 1 if any(v.status is Status.FAIL for v in card.verdicts) else 0
+    if card.gates_can_fail is False:
+        return 2  # the scorecard cannot be trusted on this data: more important than any single verdict
+    return 1 if any(v.status is Status.FAIL for v in card.candidates) else 0
 
 
 if __name__ == "__main__":

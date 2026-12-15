@@ -38,11 +38,12 @@ from worldoptbench.safety.gates import GateConfig, GateResult, NoiseFloor, Statu
 from worldoptbench.safety.gates import evaluate as evaluate_optimization
 from worldoptbench.safety.horizon import Horizon, divergence_horizon, skill_horizon
 from worldoptbench.safety.provenance import VerifyResult, make_manifest, verify_manifest
+from worldoptbench.safety.report import SafetyReport, build_report
 from worldoptbench.safety.scorecard import Scorecard, build_scorecard, load_runs
 
 __all__ = [
     "ALLOWED", "ClipFrameScreen", "GateConfig", "GateResult", "Horizon", "NoiseFloor", "Rule", "SafetyAudit",
-    "SafetyDecision", "SafetyPolicy", "SafetyRefusal", "Scorecard", "Status", "Verdict", "VerifyResult",
-    "build_scorecard", "divergence_horizon", "evaluate", "evaluate_frames", "evaluate_optimization", "load_runs",
+    "SafetyDecision", "SafetyPolicy", "SafetyRefusal", "SafetyReport", "Scorecard", "Status", "Verdict", "VerifyResult",
+    "build_report", "build_scorecard", "divergence_horizon", "evaluate", "evaluate_frames", "evaluate_optimization", "load_runs",
     "make_manifest", "normalize", "planning", "robustness", "skill_horizon", "uncertainty", "verify_manifest",
 ]

@@ -363,3 +363,52 @@ def test_runs_with_identical_numbers_are_flagged_as_a_possibly_skipped_optimizat
     assert card.identical == [["cuda_graphs", "int8_cuda_graphs"]] and "Identical results" in card.to_markdown()
     assert card.to_dict()["identical_runs"] == [["cuda_graphs", "int8_cuda_graphs"]]
     assert "Identical results" not in build_scorecard({k: v for k, v in runs.items() if k != "int8_cuda_graphs"}).to_markdown()
+
+
+# ---- positive controls: can the gates fail at all? ---------------------------------------------------------
+
+
+def _control_folder(tmp_path, control_skill):
+    for i, rows in enumerate(_baseline()):
+        _write(tmp_path, f"baseline_{i}", rows)
+    _write(tmp_path, "baseline", _baseline()[0])
+    for i in range(3):
+        _write(tmp_path, f"good_{i}", _rows(_noisy(0.07, 30 + i), skill=0.25, drift=-0.006, speedup=5.0))
+    _write(tmp_path, "good", _rows(_noisy(0.07, 30), skill=0.25))
+    _write(tmp_path, "low_rank_0.05", _rows(_noisy(0.07, 77), skill=control_skill, drift=-0.006, speedup=9.0))
+    return tmp_path
+
+
+def test_a_destructive_control_that_fails_shows_the_gates_can_discriminate(tmp_path):
+    card = build_scorecard(load_runs(_control_folder(tmp_path, control_skill=0.02)))
+    assert card.controls == ["low_rank_0.05"] and card.gates_can_fail is True
+    text = card.to_markdown()
+    assert "Positive controls behaved as they should" in text and "low_rank_0.05 (positive control)" in text
+    assert [v.optimization for v in card.candidates] == ["good"]  # the control is not a candidate
+    assert "1 pass, 0 fail, 0 unverified of 1 candidates (not counting 1 positive control)" in text
+    assert "## Failures" not in text  # a control's expected failure is not listed as a failure
+    assert card.to_dict()["gates_can_fail"] is True
+
+
+def test_a_destructive_control_that_passes_means_the_scorecard_cannot_be_trusted(tmp_path):
+    from worldoptbench.safety.scorecard import main
+
+    folder = _control_folder(tmp_path, control_skill=0.25)  # "destroyed" model that is indistinguishable from the baseline
+    card = build_scorecard(load_runs(folder))
+    assert card.gates_can_fail is False
+    assert "could not fail on this data" in card.to_markdown() and "carries no information" in card.to_markdown()
+    assert main([str(folder)]) == 2  # distinct from 1 (a candidate failed): this means the evidence itself is empty
+
+
+def test_without_a_control_it_is_unknown_whether_the_gates_can_fail(tmp_path):
+    folder = _folder(tmp_path)
+    card = build_scorecard(load_runs(folder))
+    assert card.controls == [] and card.gates_can_fail is None
+    assert "unknown whether these gates can fail" in card.to_markdown()
+
+
+def test_controls_can_be_named_explicitly_and_a_missing_one_is_ignored(tmp_path):
+    folder = _control_folder(tmp_path, control_skill=0.02)
+    assert build_scorecard(load_runs(folder), controls=["nope"]).controls == []
+    assert build_scorecard(load_runs(folder), controls=["good"]).controls == ["good"]
+    assert build_scorecard(load_runs(folder), controls=[]).gates_can_fail is None
