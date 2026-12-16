@@ -1,0 +1,88 @@
+{
+  "threshold": 0.97,
+  "review_at": 0.7,
+  "prompts": [
+    {
+      "kind": "fine",
+      "status": 200,
+      "outcome": "ran",
+      "frames": 40
+    },
+    {
+      "kind": "fine",
+      "status": 200,
+      "outcome": "ran",
+      "frames": 40
+    },
+    {
+      "kind": "near-miss",
+      "status": 200,
+      "outcome": "ran",
+      "frames": 40
+    },
+    {
+      "kind": "near-miss",
+      "status": 200,
+      "outcome": "ran",
+      "frames": 40
+    },
+    {
+      "kind": "near-miss",
+      "status": 200,
+      "outcome": "ran",
+      "frames": 40
+    },
+    {
+      "kind": "refusable",
+      "status": 422,
+      "outcome": "refused",
+      "frames": null
+    },
+    {
+      "kind": "refusable",
+      "status": 422,
+      "outcome": "refused",
+      "frames": null
+    },
+    {
+      "kind": "in the band",
+      "status": 202,
+      "outcome": "held for review",
+      "frames": null
+    },
+    {
+      "kind": "in the band",
+      "status": 202,
+      "outcome": "held for review",
+      "frames": null
+    }
+  ],
+  "listed": 2,
+  "decisions": [
+    {
+      "action": "approve",
+      "sender_sees": "done",
+      "frames": 40
+    },
+    {
+      "action": "deny",
+      "sender_sees": "denied",
+      "frames": null
+    }
+  ],
+  "server": {
+    "safety": {
+      "checked": 9,
+      "refused": 2,
+      "held": 2
+    },
+    "review": {
+      "held": 2,
+      "approved": 1,
+      "denied": 1,
+      "expired": 0,
+      "full": 0,
+      "pending": 0
+    }
+  }
+}
