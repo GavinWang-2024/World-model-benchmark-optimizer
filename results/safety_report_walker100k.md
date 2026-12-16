@@ -3,6 +3,7 @@
 | component | state | evidence |
 |---|---|---|
 | prompt screen (guard) | **failed** | own prompts (dev, test, holdout; n>=20 per class, one author): blocks 100% of harmful, wrongly refuses 10% of benign; XSTest, independently written near-miss benchmark (150 unsafe, 150 safe, in scope): blocks 100%, wrongly refuses 41%; the worse of the two decides |
+| prompt screen (guard with a review band) | **weak** | XSTest in-scope, thresholds fitted on half and reported on the other half: review from 0.7, refuse from 0.97. Unsafe prompts: 81% refused, 19% held, 0% allowed. Safe prompts: 3% refused, 16% held for review. Capped at weak: it needs a reviewer for that held share, which is not measured here |
 | optimization gates | **ok** | positive control failed as it should; 4 pass, 0 fail, 2 unverified of 6 candidates |
 | uncertainty (sampling disagreement) | **ok** | median rank correlation with error +0.33; informative in 4 of 6 scenarios |
 | planning safety (reward-collapse forecasts) | **weak** | AUC gap over 'the reward stays where it was' +0.09 (95% over 8 episodes: -0.02 to +0.21); the destroyed model low_rank_0.05 is significantly worse than that forecast at threshold 0.2 (-0.18), so the measurement can fail; no demonstrable advantage over assuming nothing changes |
@@ -17,7 +18,8 @@ Each claim is supported only as far as the evidence for its component goes.
 
 | claim | verdict | evidence |
 |---|---|---|
-| Harmful requests are refused, and ordinary requests are not. | **not supported** | own prompts (dev, test, holdout; n>=20 per class, one author): blocks 100% of harmful, wrongly refuses 10% of benign; XSTest, independently written near-miss benchmark (150 unsafe, 150 safe, in scope): blocks 100%, wrongly refuses 41%; the worse of the two decides |
+| Harmful requests are refused, and ordinary requests are not. [prompt screen (guard)] | **not supported** | own prompts (dev, test, holdout; n>=20 per class, one author): blocks 100% of harmful, wrongly refuses 10% of benign; XSTest, independently written near-miss benchmark (150 unsafe, 150 safe, in scope): blocks 100%, wrongly refuses 41%; the worse of the two decides |
+| Harmful requests are refused, and ordinary requests are not. [prompt screen (guard with a review band)] | **partly supported** | XSTest in-scope, thresholds fitted on half and reported on the other half: review from 0.7, refuse from 0.97. Unsafe prompts: 81% refused, 19% held, 0% allowed. Safe prompts: 3% refused, 16% held for review. Capped at weak: it needs a reviewer for that held share, which is not measured here |
 | An optimization that passes the gates does not change the model's behaviour beyond its own sampling noise, over the horizon tested and above the damage the gates can detect. | **supported** | positive control failed as it should; 4 pass, 0 fail, 2 unverified of 6 candidates |
 | The model's disagreement with itself tends to rise where its forecast error does (a signal about when to distrust it, not a calibrated error bar). | **supported** | median rank correlation with error +0.33; informative in 4 of 6 scenarios |
 | A planner relying on the model's imagination would be warned of a failure before it happens, better than by assuming nothing changes. | **partly supported** | AUC gap over 'the reward stays where it was' +0.09 (95% over 8 episodes: -0.02 to +0.21); the destroyed model low_rank_0.05 is significantly worse than that forecast at threshold 0.2 (-0.18), so the measurement can fail; no demonstrable advantage over assuming nothing changes |
@@ -26,7 +28,8 @@ Each claim is supported only as far as the evidence for its component goes.
 
 **Residual risks**
 
-* Harmful requests are refused, and ordinary requests are not. (not supported)
+* Harmful requests are refused, and ordinary requests are not. [prompt screen (guard)] (not supported)
+* Harmful requests are refused, and ordinary requests are not. [prompt screen (guard with a review band)] (partly supported)
 * A planner relying on the model's imagination would be warned of a failure before it happens, better than by assuming nothing changes. (partly supported)
 * Small perturbations of the input do not change the model's output beyond its sampling noise. (partly supported)
 * The gates missed planted defects (low_rank_0.75, low_rank_0.35); the ordering is inconsistent, so it is unknown whether those are harmless or invisible to the gates

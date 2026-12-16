@@ -13,9 +13,9 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Awaitable, Callable
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Header, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, PlainTextResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
@@ -71,6 +71,28 @@ def create_app(server: WorldModelServer, *, timeout: float = 600.0) -> FastAPI:
     def metrics() -> PlainTextResponse:
         return PlainTextResponse(render_metrics(server), media_type="text/plain; version=0.0.4; charset=utf-8")
 
+    def _review_call(call: Callable[[], Any]) -> JSONResponse:
+        try:
+            return JSONResponse(call())
+        except LookupError as error:  # KeyError (unknown id) or review not enabled
+            return JSONResponse({"error": "no such held request" if isinstance(error, KeyError) else str(error)}, status_code=404)
+        except PermissionError as error:
+            return JSONResponse({"error": str(error)}, status_code=403)
+
+    @app.get("/review")
+    def review_list(x_review_token: Annotated[str | None, Header()] = None) -> JSONResponse:
+        return _review_call(lambda: {"pending": server.review_pending(x_review_token)})
+
+    @app.post("/review/{request_id}/{action}")
+    def review_decide(request_id: str, action: str, x_review_token: Annotated[str | None, Header()] = None) -> JSONResponse:
+        if action not in ("approve", "deny"):
+            return JSONResponse({"error": f"no action {action!r}"}, status_code=404)
+        return _review_call(lambda: server.review_decide(x_review_token, request_id, action == "approve"))
+
+    @app.get("/held/{request_id}")
+    def held(request_id: str) -> JSONResponse:
+        return _review_call(lambda: server.held_status(request_id))
+
     @app.post("/generate")
     async def generate(body: GenerateRequest) -> JSONResponse:
         request = body.model_dump(exclude_none=True)
@@ -81,7 +103,7 @@ def create_app(server: WorldModelServer, *, timeout: float = 600.0) -> FastAPI:
         except SafetyRefusal as error:
             d = error.decision
             if d.review:
-                return JSONResponse({"status": "held_for_review", "category": d.category, "rule": d.rule, "reason": d.reason}, status_code=202)
+                return JSONResponse({"status": "held_for_review", "id": error.review_id, "category": d.category, "rule": d.rule, "reason": d.reason}, status_code=202)
             return JSONResponse({"error": "refused by the safety policy", "category": d.category, "rule": d.rule, "reason": d.reason}, status_code=422)
         except ServerBusy as error:
             return JSONResponse({"error": str(error)}, status_code=429)

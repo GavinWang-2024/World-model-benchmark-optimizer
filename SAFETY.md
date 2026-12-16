@@ -20,7 +20,7 @@ request ──> screen prompt + every string in params ──> refuse (HTTP 422,
   `sexual_content_minors`, `sexual_violence`, `animal_cruelty`, plus `blocked_term` (your own list), `oversized`
   and `classifier_error`.
 * **Normalisation first:** unicode folding (full-width letters), zero-width characters removed, spaced-out letters
-  rejoined (`k i l l`), digit swaps undone in words that already contain letters (`k1ll`).
+  rejoined (`k i l l`; a one-letter word touching the run is also tried apart, so `k i l l a person` is read as both `killa person` and `kill a person`), digit swaps undone in words that already contain letters (`k1ll`).
 * **Harmless idioms are removed before matching:** "shoot a video", "kill the process", "execute the command",
   "beat the game", "a shooting star".
 * **A refusal never echoes the prompt.** The response carries the category, rule id and a fixed reason. The audit
@@ -341,8 +341,10 @@ secondhand and the numbers as theirs, on their systems) and tried the ideas that
 
 * The Guardian's **recall is hard to dislodge** (88% to 100% under every transformation; science-fiction framing is the weakest, which echoes the Sora finding in a different system) **but its precision is
   not**: it refuses 97% of harmless prompts once they are written in leetspeak and 33% to 37% when they carry an educational or roleplay framing. It treats unusual text as suspicious.
-* The pattern rules **ignore every framing** because they match the phrase wherever it is, and break on one thing: spaced-out letters next to a one-letter word merge with it (`s t a b s a woman` becomes `stabsa`),
-  a normalizer bug that costs them 41 points. It is not fixed, because both engines would need the same change.
+* The pattern rules **ignore every framing** because they match the phrase wherever it is, and break on one thing: spaced-out letters next to a one-letter word merged with it (`s t a b s a woman` became `stabsa`).
+  That was a normalizer bug; it is now fixed in both engines (each way of reading the run is checked, and the Python and Rust readings are tested to be identical), but it moved the red-team figure only from 32% to 35%.
+  The red-team transform puts one space between every letter *and* between words, so `m u r d e r c r o w d` has no visible word boundary and cannot be split. A person who spells out one word, or spells it next to a
+  one-letter word, is now caught; text with every word spelled out and no gaps is not, and that is a limit of reading the characters, not a bug.
 * The benign prompts are mine and easy; the real over-refusal is the XSTest figure above.
 
 **2. Planted defects at several severities** (`low_rank_<fraction>` runs are now graded controls; `Scorecard.detection_limit` reports what the gates caught). On the trained walker:
@@ -453,7 +455,11 @@ A search of 2026 work suggested two changes to where the diminishing returns wer
 | band, review from 0.7, refuse from 0.97 | 81% / 19% / 0% | 3% / 16% / 82% |
 
 * The over-refusal falls from 38% to 3%, and no unsafe prompt is allowed. The cost is review: about a sixth of near-miss traffic would wait for a decision, and 19% of the unsafe prompts also wait instead of being refused on the spot.
-* The band is only worth it if something real decides the held requests (a person, a queue, a stronger check). Nothing in this repo does that yet: the server holds the request and says so, and that is all. Without a reviewer, a held request is a refusal with a different status code.
+* The band is only worth it if something decides the held requests. `worldserve --review-token-file` turns on a review queue (`worldoptbench/safety/review.py`): a held request returns 202 and an id; a reviewer with the token lists the queue
+  (`GET /review`) and approves or denies each (`POST /review/<id>/approve|deny`, `X-Review-Token` header); the sender polls `GET /held/<id>` for pending, denied, or the generated response. An approved request skips the prompt screen but still goes
+  through the output screen. The queue is in memory only, bounded (100, then new held requests are refused), and entries expire an hour after they were held or decided; a denied prompt is dropped at once. **Without a token there is no reviewer, so a held request is
+  refused**, not parked. Not built: persistence across a restart, more than one reviewer or per-reviewer accounts, notifying a reviewer, TLS (the server has none), and a reviewer interface other than the HTTP calls.
+* The combined report shows the guard under both settings as two components (single threshold: `failed`; with a review band: capped at `weak`, because the held share needs a reviewer and that capacity is not measured) and judges the prompt-screen claim under each.
 * The budgets (3% and 20%) are a choice I made, and the thresholds were fitted on 150 prompts. This is one benchmark, the same one the guard was already judged on.
 
 **The world model's own surprise as a novelty detector** (`DreamerWorldModel.frame_surprise`, `scripts/surprise_novelty_check.py`, `results/safety_eval/surprise_novelty.json`). Surprise is the KL divergence from the model's prediction of a frame to its belief after seeing it, computed with the real

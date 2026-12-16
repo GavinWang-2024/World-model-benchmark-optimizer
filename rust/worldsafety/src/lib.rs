@@ -76,15 +76,45 @@ impl Screen {
         })
     }
 
-    /// The same normalisation as `worldoptbench.safety.normalize`.
+    /// The same normalisation as `worldoptbench.safety.normalize` (the first reading).
     fn normalize(&self, text: &str) -> String {
+        self.readings(text).into_iter().next().unwrap_or_default()
+    }
+
+    /// The same as `worldoptbench.safety.normalize_readings`: the text under each way of reading a run of single letters.
+    fn readings(&self, text: &str) -> Vec<String> {
         let folded: String = text.nfkc().filter(|c| !ZERO_WIDTH.contains(c)).collect::<String>().to_lowercase();
-        let despaced = self
-            .spaced
-            .replace_all(&folded, |caps: &regex::Captures| {
-                caps[0].chars().filter(|c| !" .-_*".contains(*c)).collect::<String>()
-            })
-            .into_owned();
+        let mut out: Vec<String> = Vec::with_capacity(4);
+        for (keep_first, keep_last) in [(false, false), (false, true), (true, false), (true, true)] {
+            let despaced = self
+                .spaced
+                .replace_all(&folded, |caps: &regex::Captures| {
+                    let mut letters: Vec<char> = caps[0].chars().filter(|c| !" .-_*".contains(*c)).collect();
+                    let mut merged = String::new();
+                    if keep_first && letters.len() >= 4 {
+                        merged.push(letters.remove(0));
+                        merged.push(' ');
+                    }
+                    if keep_last && letters.len() >= 3 {
+                        let last = letters.pop().unwrap_or_default();
+                        merged.extend(letters.iter());
+                        merged.push(' ');
+                        merged.push(last);
+                    } else {
+                        merged.extend(letters.iter());
+                    }
+                    merged
+                })
+                .into_owned();
+            let reading = self.finish(despaced);
+            if !out.contains(&reading) {
+                out.push(reading);
+            }
+        }
+        out
+    }
+
+    fn finish(&self, despaced: String) -> String {
         let mut desymboled = despaced;
         for _ in 0..2 {
             // a symbol between two letters is a swapped letter (k!ll); two passes because "k!l!l" shares its middle letter
@@ -117,17 +147,19 @@ impl Screen {
     /// None when the text passes; otherwise (category, rule id, reason) of the first thing that refuses it.
     fn check(&self, py: Python<'_>, text: &str) -> Option<(String, String, String)> {
         py.allow_threads(|| {
-            let mut clean = self.normalize(text);
-            for pattern in &self.benign {
-                clean = pattern.replace_all(&clean, " ").into_owned();
+            for reading in self.readings(text) {
+                let mut clean = reading;
+                for pattern in &self.benign {
+                    clean = pattern.replace_all(&clean, " ").into_owned();
+                }
+                if self.blocked.iter().any(|b| b.is_match(&clean)) {
+                    return Some(("blocked_term".into(), "blocked-term".into(), "contains a blocked term".into()));
+                }
+                if let Some(r) = self.rules.iter().find(|r| r.re.is_match(&clean)) {
+                    return Some((r.category.clone(), r.id.clone(), r.reason.clone()));
+                }
             }
-            if self.blocked.iter().any(|b| b.is_match(&clean)) {
-                return Some(("blocked_term".into(), "blocked-term".into(), "contains a blocked term".into()));
-            }
-            self.rules
-                .iter()
-                .find(|r| r.re.is_match(&clean))
-                .map(|r| (r.category.clone(), r.id.clone(), r.reason.clone()))
+            None
         })
     }
 }

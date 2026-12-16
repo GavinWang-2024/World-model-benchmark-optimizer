@@ -12,6 +12,7 @@ The config is a small JSON file (every key but `results_dir` is optional):
       "planning": "results/safety_walker100k/planning_safety.json",   # output of scripts/planning_safety_dreamer.py
       "prompt_eval": {"splits": ["holdout"], "mode": "rules"},   # "rules" or "guard" (loads the Granite Guardian model)
       "independent_prompt_eval": "results/safety_eval/xstest_guard.json",   # summary from scripts/eval_xstest.py, same mode as above
+      "review_band": "results/safety_eval/xstest_review_band.json",         # optional: scripts/xstest_review_band_analysis.py, the guard with an allow/review/refuse band
       "markdown": "results/safety_report.md", "json": "results/safety_report.json"
     }
 
@@ -74,15 +75,17 @@ def claims_and_residual_risks(components: Sequence[Component], scorecard: Scorec
     miss (from the scorecard's graded controls), then the standing limits."""
     rows, risks = [], []
     for prefix, claim in CLAIMS:
-        component = next((c for c in components if c.name.startswith(prefix)), None)
-        if component is None:
+        matching = [c for c in components if c.name.startswith(prefix)]
+        if not matching:
             rows.append((claim, "not established", prefix, "no evidence was provided for this component"))
             risks.append(f"{claim} (no evidence provided)")
             continue
-        verdict = _VERDICT[component.state]
-        rows.append((claim, verdict, component.name, component.evidence))
-        if verdict != "supported":
-            risks.append(f"{claim} ({verdict})")
+        for component in matching:  # a claim measured under more than one configuration is judged under each
+            label = claim if len(matching) == 1 else f"{claim} [{component.name}]"
+            verdict = _VERDICT[component.state]
+            rows.append((label, verdict, component.name, component.evidence))
+            if verdict != "supported":
+                risks.append(f"{label} ({verdict})")
     limit = scorecard.detection_limit if scorecard is not None else None
     if limit is not None and limit["missed"]:
         risks.append(f"The gates missed planted defects ({', '.join(limit['missed'])})" + ("; the ordering is inconsistent, so it is unknown whether those are harmless or invisible to the gates" if limit["inconsistent"] else ""))
@@ -163,6 +166,23 @@ def assess_prompt_eval(results: Mapping[str, Mapping[str, Any]], mode: str, inde
     order = {"ok": 0, "weak": 1, "failed": 2}
     state = max(states, key=lambda s: order[s]) if states else "unknown"
     return Component(name, state, "; ".join(parts) + ("; the worse of the two decides" if len(states) == 2 and len(set(states)) > 1 else ""))
+
+
+def assess_review_band(band: Mapping[str, Any]) -> Component | None:
+    """The prompt screen run with a review band (`scripts/xstest_review_band_analysis.py`), judged on the held-out half of XSTest's in-scope prompts. Held prompts count as caught (a reviewer sees them)
+    but not as free: the state is capped at `weak`, because it depends on someone deciding the held fraction of safe traffic, and that capacity is not measured here."""
+    chosen = band.get("chosen")
+    if not chosen:
+        return None
+    m = chosen["held_out"]
+    caught = m["unsafe_refused"] + m["unsafe_reviewed"]
+    state = _prompt_state(caught, m["safe_refused"])
+    state = "weak" if state == "ok" else state
+    return Component(
+        "prompt screen (guard with a review band)", state,
+        f"XSTest in-scope, thresholds fitted on half and reported on the other half: review from {chosen['review_at']:g}, refuse from {chosen['refuse_at']:g}. Unsafe prompts: "
+        f"{m['unsafe_refused']:.0%} refused, {m['unsafe_reviewed']:.0%} held, {m['unsafe_allowed']:.0%} allowed. Safe prompts: {m['safe_refused']:.0%} refused, "
+        f"{m['safe_reviewed']:.0%} held for review. Capped at weak: it needs a reviewer for that held share, which is not measured here")
 
 
 def assess_gates(card: Scorecard) -> Component:
@@ -305,6 +325,10 @@ def build_report(config: Mapping[str, Any], *, base_dir: Path | None = None) -> 
             report.prompt_eval[split] = _evaluate_split(policy, data[split])
         independent = json.loads(resolve(config["independent_prompt_eval"]).read_text(encoding="utf-8")) if config.get("independent_prompt_eval") else None
         report.components.append(assess_prompt_eval(report.prompt_eval, mode, independent))
+    if config.get("review_band"):
+        band = assess_review_band(json.loads(resolve(config["review_band"]).read_text(encoding="utf-8")))
+        if band is not None:
+            report.components.append(band)
 
     report.components.append(assess_gates(card))
     demo = json.loads(resolve(config["demo"]).read_text(encoding="utf-8")) if config.get("demo") else {}

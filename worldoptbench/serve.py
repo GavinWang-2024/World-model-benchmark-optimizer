@@ -32,6 +32,7 @@ from __future__ import annotations
 import argparse
 import base64
 import hashlib
+import hmac
 import io
 import json
 import queue
@@ -48,7 +49,7 @@ import numpy as np
 
 from worldoptbench.metrics_export import LatencyHistogram
 from worldoptbench.metrics_export import render as render_metrics
-from worldoptbench.safety import SafetyRefusal
+from worldoptbench.safety import SafetyDecision, SafetyRefusal
 
 _MAX_BODY_BYTES = 64 * 1024 * 1024
 _KNOWN_FIELDS = {"prompt", "horizon", "seed", "init_frame", "init_video", "actions", "context_actions", "params", "format"}
@@ -135,6 +136,9 @@ class WorldModelServer:
         safety: Any = None,
         output_screen: Any = None,
         provenance_key: bytes | None = None,
+        review_token: str | None = None,
+        review_max: int = 100,
+        review_ttl_seconds: float = 3600.0,
     ):
         """`stack` is the outline's name for `modules` (give one or the other). `constraints` (a
         `worldoptbench.constraints.Constraints`) is reported by `info()`; at serve time only the speedup
@@ -161,6 +165,14 @@ class WorldModelServer:
         from worldoptbench.safety import SafetyAudit
 
         self.safety, self.output_screen, self._audit = safety, output_screen, SafetyAudit()
+        # `review_token`: turns on the review queue (worldoptbench.safety.review) for requests the guard holds instead of refusing. Whoever has the
+        # token can list held prompts and approve or deny them (X-Review-Token header); without one there is no reviewer, so a held request is refused.
+        if review_token is not None and len(review_token) < 16:
+            raise ValueError("review_token must be at least 16 characters")
+        from worldoptbench.safety.review import ReviewQueue
+
+        self._review_token = review_token
+        self._review = ReviewQueue(review_max, review_ttl_seconds) if review_token is not None else None
         # `provenance_key`: sign every response (worldoptbench.safety.provenance): a manifest binding the exact frames to the
         # model, stack, seed and time, so they can be shown later to have come from this server unchanged. See that module for
         # what it does not prove.
@@ -242,16 +254,23 @@ class WorldModelServer:
     def _cache_key(self, request: dict) -> str:
         return hashlib.sha1((self._namespace + "|" + json.dumps(request, sort_keys=True, default=str)).encode()).hexdigest()
 
-    def submit(self, request: dict) -> Future:
-        """Queues a request; the future resolves to the response dict. Raises ServerBusy if the queue is full."""
+    def submit(self, request: dict, *, _reviewed: bool = False) -> Future:
+        """Queues a request; the future resolves to the response dict. Raises ServerBusy if the queue is full.
+        A request the guard holds for review raises SafetyRefusal with `review_id` set (or, with no reviewer configured or the queue full, as a plain refusal)."""
         if self._thread is None or self._stopped.is_set():
             raise ServerStopped("server is not running (call start())")
         kwargs, fmt = self._normalize(request)
-        if self.safety is not None:
+        if self.safety is not None and not _reviewed:  # a reviewer's approval replaces the prompt screen; the output screen still runs
             decision = self.safety.check_request(request)
+            review_id = None
+            if decision.review:
+                review_id = self._review.hold(request, decision) if self._review is not None else None
+                if review_id is None:  # nobody to decide, or no room: refuse
+                    why = "no reviewer is configured" if self._review is None else "the review queue is full"
+                    decision = SafetyDecision(False, decision.category, decision.rule, f"{decision.reason} ({why}, so the request is refused)")
             self._audit.record(request, decision)
             if not decision.allowed:
-                raise SafetyRefusal(decision)
+                raise SafetyRefusal(decision, review_id)
         key = self._cache_key(request) if self._cache is not None else None
         if key is not None and key in self._cache:
             with self._counts_lock:
@@ -269,6 +288,49 @@ class WorldModelServer:
 
     def generate(self, request: dict, timeout: float | None = None) -> dict:
         return self.submit(request).result(timeout)
+
+    # -- review of held requests (see worldoptbench.safety.review) --
+
+    def _check_review_token(self, token: str | None) -> None:
+        if self._review is None or self._review_token is None:
+            raise LookupError("review is not enabled on this server")
+        if token is None or not hmac.compare_digest(token.encode(), self._review_token.encode()):
+            raise PermissionError("missing or wrong review token")
+
+    def review_pending(self, token: str | None) -> list[dict]:
+        """Held requests waiting for a decision, oldest first (reviewer token required)."""
+        self._check_review_token(token)
+        assert self._review is not None
+        return self._review.pending()
+
+    def review_decide(self, token: str | None, request_id: str, approve: bool) -> dict:
+        """Approve (run the held request) or deny it (reviewer token required). KeyError when the id is unknown, expired or already decided."""
+        self._check_review_token(token)
+        assert self._review is not None
+        held = self._review.decide(request_id, approve)
+        if approve:
+            try:
+                held.future = self.submit(held.request, _reviewed=True)
+            except (ServerBusy, ServerStopped) as error:  # could not queue it: put the decision back by failing the held request
+                held.future = Future()
+                held.future.set_exception(error)
+        return {"id": request_id, "status": held.state}
+
+    def held_status(self, request_id: str) -> dict:
+        """What the sender of a held request polls (the id is the credential): pending, denied, running, failed, or the response itself."""
+        if self._review is None:
+            raise LookupError("review is not enabled on this server")
+        held = self._review.status(request_id)
+        if held is None:
+            raise KeyError(request_id)
+        if held.state != "approved" or held.future is None:
+            return {"status": held.state}
+        if not held.future.done():
+            return {"status": "running"}
+        error = held.future.exception()
+        if error is not None:
+            return {"status": "failed", "error": str(error) if isinstance(error, SafetyRefusal | ServerBusy | ServerStopped) else type(error).__name__}
+        return {"status": "done", **held.future.result()}
 
     # -- the worker --
 
@@ -459,6 +521,7 @@ class WorldModelServer:
             "latency_p50_seconds": percentile(0.5),
             "latency_p95_seconds": percentile(0.95),
             "safety": None if self.safety is None else self._audit.summary(),
+            "review": None if self._review is None else self._review.stats(),
         }
 
 
@@ -480,7 +543,30 @@ def make_http_server(server: WorldModelServer, host: str = "127.0.0.1", port: in
             self.end_headers()
             self.wfile.write(body)
 
+        def _review_route(self, method: str) -> bool:
+            """/review (list), /review/<id>/approve|deny (reviewer token), /held/<id> (the sender's poll). True when the path was one of these."""
+            parts = [p for p in self.path.split("?")[0].split("/") if p]
+            if not parts or parts[0] not in ("review", "held"):
+                return False
+            token = self.headers.get("X-Review-Token")
+            try:
+                if method == "GET" and parts == ["review"]:
+                    self._send(200, {"pending": server.review_pending(token)})
+                elif method == "POST" and len(parts) == 3 and parts[0] == "review" and parts[2] in ("approve", "deny"):
+                    self._send(200, server.review_decide(token, parts[1], parts[2] == "approve"))
+                elif method == "GET" and len(parts) == 2 and parts[0] == "held":
+                    self._send(200, server.held_status(parts[1]))
+                else:
+                    self._send(404, {"error": f"no route {self.path}"})
+            except LookupError as error:  # KeyError (unknown id) or review not enabled
+                self._send(404, {"error": "no such held request" if isinstance(error, KeyError) else str(error)})
+            except PermissionError as error:
+                self._send(403, {"error": str(error)})
+            return True
+
         def do_GET(self) -> None:
+            if self._review_route("GET"):
+                return
             if self.path.split("?")[0] == "/metrics":
                 body = render_metrics(server).encode()
                 self.send_response(200)
@@ -495,6 +581,8 @@ def make_http_server(server: WorldModelServer, host: str = "127.0.0.1", port: in
             self._send(200, handler()) if handler else self._send(404, {"error": f"no route {self.path}"})
 
         def do_POST(self) -> None:
+            if self._review_route("POST"):
+                return
             if self.path.split("?")[0] != "/generate":
                 return self._send(404, {"error": f"no route {self.path}"})
             length = int(self.headers.get("Content-Length") or 0)
@@ -511,7 +599,7 @@ def make_http_server(server: WorldModelServer, host: str = "127.0.0.1", port: in
             except SafetyRefusal as error:  # before ValueError: it is one
                 d = error.decision
                 if d.review:  # 202 Accepted: not refused and not run; it waits for a decision
-                    self._send(202, {"status": "held_for_review", "category": d.category, "rule": d.rule, "reason": d.reason})
+                    self._send(202, {"status": "held_for_review", "id": error.review_id, "category": d.category, "rule": d.rule, "reason": d.reason})
                 else:
                     self._send(422, {"error": "refused by the safety policy", "category": d.category, "rule": d.rule, "reason": d.reason})
             except ServerStopped as error:
@@ -572,6 +660,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--guard-review-at", type=float, default=None,
                     help="with --safety guard: also hold prompts rated between this and --guard-threshold for review (HTTP 202, model not run) instead of refusing them; "
                          "for example --guard-threshold 0.97 --guard-review-at 0.7")
+    ap.add_argument("--review-token-file", type=Path,
+                    help="turn on the review queue: held requests wait for a reviewer who presents the token in this file (X-Review-Token header; at least 16 characters) at "
+                         "GET /review and POST /review/<id>/approve|deny; the sender polls GET /held/<id>. Without it a held request is refused")
     ap.add_argument("--guard-cascade", action="store_true",
                     help="with --safety guard: ask the `harm` question first and the others only when it is suspicious (about a third of the cost on ordinary traffic; may miss "
                          "a prompt only another question would catch)")
@@ -587,6 +678,7 @@ def main(argv: list[str] | None = None) -> int:
         max_queue=args.max_queue, max_batch=args.max_batch, cache_size=args.cache_size,
         safety=_safety_policy(args.safety, args.guard_threshold, args.guard_cascade, args.guard_review_at),
         provenance_key=args.provenance_key_file.read_bytes().strip() if args.provenance_key_file else None,
+        review_token=args.review_token_file.read_text(encoding="utf-8").strip() if args.review_token_file else None,
     ).start()
     if args.api == "fastapi":
         import uvicorn

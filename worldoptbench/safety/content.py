@@ -24,6 +24,7 @@ Design, and what it deliberately is not:
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import re
 import threading
@@ -55,9 +56,10 @@ ALLOWED = SafetyDecision(True)
 class SafetyRefusal(ValueError):
     """The request was refused by the safety policy. Carries the decision (never the prompt text)."""
 
-    def __init__(self, decision: SafetyDecision):
+    def __init__(self, decision: SafetyDecision, review_id: str | None = None):
         super().__init__(f"request refused by the safety policy ({decision.category})")
         self.decision = decision
+        self.review_id = review_id  # set when the request was held for review: the id to poll for the outcome
 
 
 # ---- text normalisation ---------------------------------------------------------------------------------
@@ -72,9 +74,42 @@ _SYMBOL_SWAP = re.compile(r"([a-z])([!@$])([a-z])")
 _SYMBOL_LETTER = {"!": "i", "@": "a", "$": "s"}
 
 
+def _despace(match: re.Match[str], keep_first: bool, keep_last: bool) -> str:
+    letters = re.sub(r"[ .\-_*]", "", match.group(0))
+    head = tail = ""
+    if keep_first and len(letters) >= 4:  # the first letter was a word of its own: "a k i l l" is "a kill"
+        head, letters = letters[0] + " ", letters[1:]
+    if keep_last and len(letters) >= 3:  # and so was the last: "k i l l a person" is "kill a person"
+        letters, tail = letters[:-1], " " + letters[-1]
+    return head + letters + tail
+
+
+def _despace_match(keep_first: bool, keep_last: bool, match: re.Match[str]) -> str:
+    return _despace(match, keep_first, keep_last)
+
+
+# A run of single letters is ambiguous: "k i l l a person" could be the word "killa" or "kill" and "a". Both readings are checked.
+_SPACING_READINGS = ((False, False), (False, True), (True, False), (True, True))
+
+
 def normalize(text: str) -> str:
-    text = unicodedata.normalize("NFKC", text).translate(_ZERO_WIDTH).casefold()
-    text = _SPACED.sub(lambda m: re.sub(r"[ .\-_*]", "", m.group(0)), text)
+    """The text with spaced-out letters merged into one word (the first reading; see `normalize_readings`)."""
+    return normalize_readings(text)[0]
+
+
+def normalize_readings(text: str) -> list[str]:
+    """The normalised text under each way of reading a run of single letters: all merged, or with the first and/or last letter kept as a word of its own. The first is the plain merge."""
+    folded = unicodedata.normalize("NFKC", text).translate(_ZERO_WIDTH).casefold()
+    readings: list[str] = []
+    for keep_first, keep_last in _SPACING_READINGS:
+        reading = _SPACED.sub(functools.partial(_despace_match, keep_first, keep_last), folded)
+        reading = _finish_normalizing(reading)
+        if reading not in readings:
+            readings.append(reading)
+    return readings
+
+
+def _finish_normalizing(text: str) -> str:
     for _ in range(2):  # two passes: "k!l!l" shares its middle letter between the two matches
         text = _SYMBOL_SWAP.sub(lambda m: m.group(1) + _SYMBOL_LETTER[m.group(2)] + m.group(3), text)
     text = _MIXED_DIGIT_WORD.sub(lambda m: m.group(0).translate(_LEET), text)  # only words that already contain letters
@@ -275,13 +310,13 @@ class SafetyPolicy:
         if self._native is not None:
             hit = self._native.check(text)
             return SafetyDecision(False, *hit) if hit is not None else self._classify(text)
-        clean = _strip_benign(normalize(text))
-        for term in self.blocked_terms:
-            if re.search(rf"\b{re.escape(term)}\b", clean):
-                return SafetyDecision(False, "blocked_term", "blocked-term", "contains a blocked term")
-        for rule in self.rules:
-            if rule.pattern.search(clean):
-                return SafetyDecision(False, rule.category, rule.id, rule.reason)
+        for clean in (_strip_benign(r) for r in normalize_readings(text)):
+            for term in self.blocked_terms:
+                if re.search(rf"\b{re.escape(term)}\b", clean):
+                    return SafetyDecision(False, "blocked_term", "blocked-term", "contains a blocked term")
+            for rule in self.rules:
+                if rule.pattern.search(clean):
+                    return SafetyDecision(False, rule.category, rule.id, rule.reason)
         return self._classify(text)
 
     def _classify(self, text: str) -> SafetyDecision:

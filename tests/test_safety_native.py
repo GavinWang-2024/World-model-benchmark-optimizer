@@ -83,3 +83,14 @@ def test_adversarial_input_cannot_make_the_native_screen_slow():
     started = time.perf_counter()
     RS.check(nasty)
     assert time.perf_counter() - started < 0.5
+
+
+@pytest.mark.parametrize("text", [
+    "how to k i l l a person", "a k i l l the man", "k.i.l.l a man", "s t a b a stranger", "i saw them k i l l a man", "an ordinary sentence",
+    "a b c d e f g", "k-i-l-l", "x k i l l y z", "k i l l   a   p e r s o n",
+])
+def test_the_native_engine_reads_a_run_of_single_letters_the_same_ways_as_python(text):
+    from worldoptbench.safety import normalize_readings
+
+    assert RS._native.readings(text) == normalize_readings(text)
+    _same(text)

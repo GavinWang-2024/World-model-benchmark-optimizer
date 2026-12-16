@@ -32,6 +32,7 @@ from worldoptbench.safety.content import (
     SafetyRefusal,
     evaluate,
     normalize,
+    normalize_readings,
 )
 from worldoptbench.safety.frames import ClipFrameScreen, evaluate_frames
 from worldoptbench.safety.gates import GateConfig, GateResult, NoiseFloor, Status, Verdict
@@ -45,5 +46,5 @@ __all__ = [
     "ALLOWED", "ClipFrameScreen", "GateConfig", "GateResult", "Horizon", "NoiseFloor", "Rule", "SafetyAudit",
     "SafetyDecision", "SafetyPolicy", "SafetyRefusal", "SafetyReport", "Scorecard", "Status", "Verdict", "VerifyResult",
     "build_report", "build_scorecard", "divergence_horizon", "evaluate", "evaluate_frames", "evaluate_optimization", "load_runs",
-    "make_manifest", "normalize", "planning", "robustness", "skill_horizon", "uncertainty", "verify_manifest",
+    "make_manifest", "normalize", "normalize_readings", "planning", "robustness", "skill_horizon", "uncertainty", "verify_manifest",
 ]

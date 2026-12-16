@@ -535,7 +535,7 @@ def test_a_held_request_gets_202_and_is_not_run_and_is_counted_in_the_metrics():
     guard = GuardLLMClassifier("m", {"harm": "harmful_content"}, threshold=0.97, review_at=0.7,
                                prob_fn=lambda text, risk: {"held prompt": 0.8, "refused prompt": 0.99}.get(text, 0.0))
     model = FakeModel()
-    server = _server(model, safety=SafetyPolicy(rules=[], classifier=guard, backend="python"))
+    server = _server(model, safety=SafetyPolicy(rules=[], classifier=guard, backend="python"), review_token="a-long-enough-token")
     httpd = make_http_server(server, port=0)
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     try:
@@ -553,7 +553,7 @@ def test_a_held_request_gets_202_and_is_not_run_and_is_counted_in_the_metrics():
         refused_status, refused = post("refused prompt")
         ok_status, _ = post("a fine prompt")
         assert (held_status, refused_status, ok_status) == (202, 422, 200)
-        assert held["status"] == "held_for_review" and "error" not in held and refused["error"] == "refused by the safety policy"
+        assert held["status"] == "held_for_review" and len(held["id"]) == 32 and "error" not in held and refused["error"] == "refused by the safety policy"
         assert len(model.calls) == 1  # only the allowed prompt ran
         profile = server.profile()["safety"]
         assert profile["held"] == 1 and profile["refused"] == 1

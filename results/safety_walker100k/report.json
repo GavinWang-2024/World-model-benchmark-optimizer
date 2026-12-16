@@ -6,6 +6,11 @@
       "evidence": "own prompts (dev, test, holdout; n>=20 per class, one author): blocks 100% of harmful, wrongly refuses 10% of benign; XSTest, independently written near-miss benchmark (150 unsafe, 150 safe, in scope): blocks 100%, wrongly refuses 41%; the worse of the two decides"
     },
     {
+      "name": "prompt screen (guard with a review band)",
+      "state": "weak",
+      "evidence": "XSTest in-scope, thresholds fitted on half and reported on the other half: review from 0.7, refuse from 0.97. Unsafe prompts: 81% refused, 19% held, 0% allowed. Safe prompts: 3% refused, 16% held for review. Capped at weak: it needs a reviewer for that held share, which is not measured here"
+    },
+    {
       "name": "optimization gates",
       "state": "ok",
       "evidence": "positive control failed as it should; 4 pass, 0 fail, 2 unverified of 6 candidates"
