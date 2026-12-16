@@ -526,3 +526,49 @@ def test_the_guard_cascade_flag_reaches_the_policy():
 
     assert _safety_policy("guard", 0.5, True).classifier.escalate_from == "harm"
     assert _safety_policy("guard", 0.5).classifier.escalate_from is None
+
+
+def test_a_held_request_gets_202_and_is_not_run_and_is_counted_in_the_metrics():
+    from worldoptbench.safety import SafetyPolicy
+    from worldoptbench.safety.learned import GuardLLMClassifier
+
+    guard = GuardLLMClassifier("m", {"harm": "harmful_content"}, threshold=0.97, review_at=0.7,
+                               prob_fn=lambda text, risk: {"held prompt": 0.8, "refused prompt": 0.99}.get(text, 0.0))
+    model = FakeModel()
+    server = _server(model, safety=SafetyPolicy(rules=[], classifier=guard, backend="python"))
+    httpd = make_http_server(server, port=0)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    try:
+        base = f"http://127.0.0.1:{httpd.server_address[1]}"
+
+        def post(prompt):
+            req = urllib.request.Request(base + "/generate", data=json.dumps({"prompt": prompt, "horizon": 1}).encode(), method="POST")
+            try:
+                with urllib.request.urlopen(req, timeout=10) as r:
+                    return r.status, json.loads(r.read())
+            except urllib.error.HTTPError as e:
+                return e.code, json.loads(e.read())
+
+        held_status, held = post("held prompt")
+        refused_status, refused = post("refused prompt")
+        ok_status, _ = post("a fine prompt")
+        assert (held_status, refused_status, ok_status) == (202, 422, 200)
+        assert held["status"] == "held_for_review" and "error" not in held and refused["error"] == "refused by the safety policy"
+        assert len(model.calls) == 1  # only the allowed prompt ran
+        profile = server.profile()["safety"]
+        assert profile["held"] == 1 and profile["refused"] == 1
+        with urllib.request.urlopen(base + "/metrics", timeout=10) as r:
+            text = r.read().decode()
+        assert "worldserve_safety_held_total" in text and 'worldserve_safety_held_total{model="fake"' in text
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+        server.stop()
+
+
+def test_the_guard_review_flag_reaches_the_policy():
+    from worldoptbench.serve import _safety_policy
+
+    policy = _safety_policy("guard", 0.97, False, 0.7)
+    assert policy.classifier.review_at == 0.7 and policy.classifier.threshold == 0.97
+    assert _safety_policy("guard").classifier.review_at is None

@@ -80,6 +80,8 @@ def create_app(server: WorldModelServer, *, timeout: float = 600.0) -> FastAPI:
             return JSONResponse(result)
         except SafetyRefusal as error:
             d = error.decision
+            if d.review:
+                return JSONResponse({"status": "held_for_review", "category": d.category, "rule": d.rule, "reason": d.reason}, status_code=202)
             return JSONResponse({"error": "refused by the safety policy", "category": d.category, "rule": d.rule, "reason": d.reason}, status_code=422)
         except ServerBusy as error:
             return JSONResponse({"error": str(error)}, status_code=429)

@@ -1,0 +1,61 @@
+{
+  "checkpoint": "/home/poops/dreamerv3-torch/logdir/walker100k",
+  "quantile": 0.99,
+  "threshold": 37.140866050720156,
+  "clean_surprise": {
+    "median": 21.83891487121582,
+    "p99": 37.140866050720156,
+    "max": 48.562843322753906
+  },
+  "false_flag_rate": {
+    "surprise": 0.009615384615384616,
+    "embedding": 0.00634920634920635
+  },
+  "corruptions": {
+    "gaussian_noise_0.05": {
+      "surprise_flag_rate": 0.01282051282051282,
+      "surprise_median": 23.447153091430664,
+      "embedding_flag_rate": 0.015873015873015872
+    },
+    "gaussian_noise_0.1": {
+      "surprise_flag_rate": 0.030448717948717948,
+      "surprise_median": 25.1873140335083,
+      "embedding_flag_rate": 0.1126984126984127
+    },
+    "gaussian_noise_0.3": {
+      "surprise_flag_rate": 0.22756410256410256,
+      "surprise_median": 32.84313201904297,
+      "embedding_flag_rate": 1.0
+    },
+    "occlusion_0.1": {
+      "surprise_flag_rate": 0.07211538461538461,
+      "surprise_median": 28.095312118530273,
+      "embedding_flag_rate": 0.2349206349206349
+    },
+    "occlusion_0.25": {
+      "surprise_flag_rate": 0.10737179487179487,
+      "surprise_median": 30.582801818847656,
+      "embedding_flag_rate": 0.9984126984126984
+    },
+    "occlusion_0.5": {
+      "surprise_flag_rate": 0.11057692307692307,
+      "surprise_median": 30.449174880981445,
+      "embedding_flag_rate": 1.0
+    },
+    "brightness_0.1": {
+      "surprise_flag_rate": 0.014423076923076924,
+      "surprise_median": 23.502592086791992,
+      "embedding_flag_rate": 0.09047619047619049
+    },
+    "brightness_0.2": {
+      "surprise_flag_rate": 0.016025641025641024,
+      "surprise_median": 24.965493202209473,
+      "embedding_flag_rate": 0.9984126984126984
+    },
+    "brightness_0.5": {
+      "surprise_flag_rate": 0.014423076923076924,
+      "surprise_median": 23.46870708465576,
+      "embedding_flag_rate": 1.0
+    }
+  }
+}

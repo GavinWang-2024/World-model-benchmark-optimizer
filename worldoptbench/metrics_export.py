@@ -85,4 +85,5 @@ def render(server: Any) -> str:
         metric("worldserve_safety_checked_total", "counter", "Requests screened by the safety policy.", [(own, safety["checked"])])
         refusals = [(_labels(**base, category=c), n) for c, n in sorted(safety["by_category"].items())] or [(_labels(**base, category="none"), 0)]
         metric("worldserve_safety_refusals_total", "counter", "Requests refused by the safety policy, by category.", refusals)
+        metric("worldserve_safety_held_total", "counter", "Requests held for review by the safety policy (not refused, not run).", [(own, safety.get("held", 0))])
     return "\n".join(lines) + "\n"

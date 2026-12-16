@@ -510,7 +510,10 @@ def make_http_server(server: WorldModelServer, host: str = "127.0.0.1", port: in
                 self._send(429, {"error": str(error)})
             except SafetyRefusal as error:  # before ValueError: it is one
                 d = error.decision
-                self._send(422, {"error": "refused by the safety policy", "category": d.category, "rule": d.rule, "reason": d.reason})
+                if d.review:  # 202 Accepted: not refused and not run; it waits for a decision
+                    self._send(202, {"status": "held_for_review", "category": d.category, "rule": d.rule, "reason": d.reason})
+                else:
+                    self._send(422, {"error": "refused by the safety policy", "category": d.category, "rule": d.rule, "reason": d.reason})
             except ServerStopped as error:
                 self._send(503, {"error": str(error)})
             except (ValueError, TypeError, KeyError) as error:
@@ -538,7 +541,7 @@ def build_model(name: str, kwargs: dict[str, Any]) -> Any:
     raise ValueError(f"unknown model {name!r}; choose wan or dreamer")
 
 
-def _safety_policy(mode: str, guard_threshold: float = 0.5, guard_cascade: bool = False) -> Any:
+def _safety_policy(mode: str, guard_threshold: float = 0.5, guard_cascade: bool = False, guard_review_at: float | None = None) -> Any:
     if mode == "off":
         return None
     from worldoptbench.safety import SafetyPolicy
@@ -546,7 +549,7 @@ def _safety_policy(mode: str, guard_threshold: float = 0.5, guard_cascade: bool 
     if mode == "guard":
         from worldoptbench.safety.learned import granite_guardian
 
-        return SafetyPolicy(rules=[], classifier=granite_guardian(threshold=guard_threshold, cascade=guard_cascade))
+        return SafetyPolicy(rules=[], classifier=granite_guardian(threshold=guard_threshold, cascade=guard_cascade, review_at=guard_review_at))
     return SafetyPolicy()
 
 
@@ -566,6 +569,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--guard-threshold", type=float, default=0.5,
                     help="with --safety guard: the probability at which a risk question refuses. 0.5 blocks nearly everything unsafe and refuses about 40%% of near-miss safe prompts "
                          "(XSTest); higher values refuse far fewer safe prompts and block fewer unsafe ones (see SAFETY.md)")
+    ap.add_argument("--guard-review-at", type=float, default=None,
+                    help="with --safety guard: also hold prompts rated between this and --guard-threshold for review (HTTP 202, model not run) instead of refusing them; "
+                         "for example --guard-threshold 0.97 --guard-review-at 0.7")
     ap.add_argument("--guard-cascade", action="store_true",
                     help="with --safety guard: ask the `harm` question first and the others only when it is suspicious (about a third of the cost on ordinary traffic; may miss "
                          "a prompt only another question would catch)")
@@ -579,7 +585,7 @@ def main(argv: list[str] | None = None) -> int:
     server = WorldModelServer(
         model, modules, json.loads(args.stack_kwargs), recommended=recommended,
         max_queue=args.max_queue, max_batch=args.max_batch, cache_size=args.cache_size,
-        safety=_safety_policy(args.safety, args.guard_threshold, args.guard_cascade),
+        safety=_safety_policy(args.safety, args.guard_threshold, args.guard_cascade, args.guard_review_at),
         provenance_key=args.provenance_key_file.read_bytes().strip() if args.provenance_key_file else None,
     ).start()
     if args.api == "fastapi":

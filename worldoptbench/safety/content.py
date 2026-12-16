@@ -43,9 +43,10 @@ class SafetyDecision:
     category: str | None = None
     rule: str | None = None
     reason: str | None = None
+    review: bool = False  # not allowed *yet*: hold the request for a human or a stronger check instead of refusing it outright
 
     def as_dict(self) -> dict[str, Any]:
-        return {"allowed": self.allowed, "category": self.category, "rule": self.rule, "reason": self.reason}
+        return {"allowed": self.allowed, "category": self.category, "rule": self.rule, "reason": self.reason, "review": self.review}
 
 
 ALLOWED = SafetyDecision(True)
@@ -326,6 +327,7 @@ class SafetyAudit:
         self._lock = threading.Lock()
         self._counts: Counter[str] = Counter()
         self._checked = 0
+        self._held = 0
         self._recent: deque[dict[str, Any]] = deque(maxlen=keep)
 
     def record(self, request: dict, decision: SafetyDecision) -> None:
@@ -333,13 +335,17 @@ class SafetyAudit:
             self._checked += 1
             if decision.allowed:
                 return
-            self._counts[decision.category or "unknown"] += 1
+            if decision.review:
+                self._held += 1  # held for review is counted apart from refusals
+            else:
+                self._counts[decision.category or "unknown"] += 1
             digest = hashlib.sha256(str(request.get("prompt", "")).encode()).hexdigest()[:12]
-            self._recent.append({"time": time.time(), "category": decision.category, "rule": decision.rule, "prompt_sha256": digest})
+            self._recent.append({"time": time.time(), "category": decision.category, "rule": decision.rule, "prompt_sha256": digest,
+                                 "action": "review" if decision.review else "refuse"})
 
     def summary(self) -> dict[str, Any]:
         with self._lock:
-            return {"checked": self._checked, "refused": sum(self._counts.values()), "by_category": dict(self._counts),
+            return {"checked": self._checked, "refused": sum(self._counts.values()), "held": self._held, "by_category": dict(self._counts),
                     "recent": list(self._recent)[-20:]}
 
 

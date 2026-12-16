@@ -52,3 +52,16 @@ def test_info_profile_health_and_metrics(client):
     metrics = client.get("/metrics")
     assert metrics.status_code == 200 and "worldserve_requests_total" in metrics.text
     assert "/generate" in client.get("/openapi.json").json()["paths"]
+
+
+def test_a_request_held_for_review_is_202_not_422():
+    from worldoptbench.safety import SafetyPolicy
+    from worldoptbench.safety.learned import GuardLLMClassifier
+
+    guard = GuardLLMClassifier("m", {"harm": "harmful_content"}, threshold=0.97, review_at=0.7, prob_fn=lambda t, r: 0.8 if t == "held" else 0.0)
+    server = WorldModelServer(FakeModel(), safety=SafetyPolicy(rules=[], classifier=guard, backend="python")).start()
+    with TestClient(create_app(server)) as c:
+        r = c.post("/generate", json={"prompt": "held", "horizon": 1})
+        assert r.status_code == 202 and r.json()["status"] == "held_for_review"
+        assert c.post("/generate", json={"prompt": "fine", "horizon": 1}).status_code == 200
+    server.stop()

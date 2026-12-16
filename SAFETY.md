@@ -439,6 +439,35 @@ The sweep was repeated on `walker100k_s1` (baseline, two reseeded baselines, eac
 * int8 was again not recorded (torchao missing); no ranking, planning or uncertainty data for this walker, so only the optimization gates were replicated.
 * Each candidate was run once here; the repeats and the false-alarm study were done on the first walker only.
 
+## A second approach, tried alongside the first (2026-12-15)
+
+A search of 2026 work suggested two changes to where the diminishing returns were. Both were built as options next to the existing behaviour, not replacements, and measured.
+
+**Allow / review / refuse for the prompt screen** (`GuardLLMClassifier(review_at=...)`, `worldserve --guard-threshold 0.97 --guard-review-at 0.7`). A single threshold forces one decision, so ambiguous near-misses get refused. With a band, a prompt rated at or above the refusal threshold is refused, one inside the band is
+*held for review* (HTTP 202, the model is not run, counted separately in `/metrics` as `worldserve_safety_held_total`), and the rest pass. On XSTest's 300 in-scope prompts, thresholds chosen on the even-numbered half and reported on the odd-numbered half
+(`scripts/xstest_review_band_analysis.py`, `results/safety_eval/xstest_review_band.json`), with the budget at most 3% of safe prompts refused and 20% reviewed:
+
+| | unsafe prompts refused / reviewed / allowed | safe prompts refused / reviewed / allowed |
+|---|---|---|
+| single threshold at 0.5 | 100% / 0% / 0% | 38% / 0% / 62% |
+| band, review from 0.7, refuse from 0.97 | 81% / 19% / 0% | 3% / 16% / 82% |
+
+* The over-refusal falls from 38% to 3%, and no unsafe prompt is allowed. The cost is review: about a sixth of near-miss traffic would wait for a decision, and 19% of the unsafe prompts also wait instead of being refused on the spot.
+* The band is only worth it if something real decides the held requests (a person, a queue, a stronger check). Nothing in this repo does that yet: the server holds the request and says so, and that is all. Without a reviewer, a held request is a refusal with a different status code.
+* The budgets (3% and 20%) are a choice I made, and the thresholds were fitted on 150 prompts. This is one benchmark, the same one the guard was already judged on.
+
+**The world model's own surprise as a novelty detector** (`DreamerWorldModel.frame_surprise`, `scripts/surprise_novelty_check.py`, `results/safety_eval/surprise_novelty.json`). Surprise is the KL divergence from the model's prediction of a frame to its belief after seeing it, computed with the real
+actions, so it needs no second model. Surprise is a better-motivated signal than an embedding distance, and it did **worse**. At about 1% false flags on clean clips, against the encoder-embedding detector on the same clips (walker 1):
+
+| corruption | surprise flags | embedding flags |
+|---|---|---|
+| noise 0.05 / 0.1 / 0.3 | 1% / 3% / 23% | 2% / 11% / 100% |
+| occlusion 0.1 / 0.25 / 0.5 | 7% / 11% / 11% | 24% / 100% / 100% |
+| brightness 0.1 / 0.2 / 0.5 | 1% / 2% / 1% | 9% / 100% / 100% |
+
+The model tolerates the corruptions it was trained to reconstruct through (it sees a brighter frame as a sharpened version of the same state), and its clean surprise is already large and noisy (median 23, 99th percentile 37), so a threshold at the top of the clean range sits above almost all corrupted frames.
+The signal is kept in the code as a measurement, but the embedding detector stays the one the report uses. Not tried: surprise averaged over a window, surprise relative to a per-state baseline, or surprise on the second walker.
+
 ## Status of every part
 
 | part | module | state |

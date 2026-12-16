@@ -100,6 +100,11 @@ class GuardLLMClassifier:
     risk, so more risks cost proportionally more. A request is refused when any risk's probability reaches `threshold`, with the
     highest one named. `prob_fn(text, risk) -> float` replaces the model call (tests, or a hosted model).
 
+    **Review band** (`review_at=0.7`, with `threshold=0.97`): three outcomes instead of two. A prompt rated at or above `threshold` is refused, one between `review_at` and `threshold` is *held for review*
+    (`decision.review` is True; the server answers 202 and does not run the model until something decides), and one below `review_at` is allowed. On XSTest's in-scope prompts (thresholds chosen
+    on half, reported on the other half) this refuses 3% of safe prompts outright and sends 16% to review, against 38% refused at the single 0.5 threshold, and allows none of the unsafe prompts; the price is
+    review capacity for about a sixth of near-miss traffic (far less on ordinary traffic).
+
     **Cascade** (`escalate_from="harm"`, `escalate_at=0.53`): ask only the first risk question and run the rest only when it reaches `escalate_at`; prompts below it
     are allowed without the other questions. Cheaper (1 pass for most traffic instead of 3; about 24% fewer passes on XSTest's adversarial near-misses, and about 1.06
     passes per prompt on easy benign ones) and, on XSTest, with the same recall and slightly fewer false refusals. The cost is that a prompt the first question
@@ -113,6 +118,7 @@ class GuardLLMClassifier:
         self, model_id: str, risks: Mapping[str, str], *, threshold: float = 0.5, device: str | None = None,
         dtype: str = "bfloat16", safe_token: str = "No", unsafe_token: str = "Yes",
         prob_fn: Callable[[str, str], float] | None = None, escalate_from: str | None = None, escalate_at: float = 0.5,
+        review_at: float | None = None,
     ):
         if not risks:
             raise ValueError("risks must map at least one risk name to a category")
@@ -125,7 +131,9 @@ class GuardLLMClassifier:
             raise ValueError(f"escalate_from {escalate_from!r} must be one of the risks {sorted(self.risks)}")
         if not 0.0 <= escalate_at <= 1.0:
             raise ValueError("escalate_at must be in [0, 1]")
-        self.escalate_from, self.escalate_at = escalate_from, escalate_at
+        if review_at is not None and not 0.0 <= review_at < threshold:
+            raise ValueError("review_at must be at least 0 and below the refusal threshold")
+        self.escalate_from, self.escalate_at, self.review_at = escalate_from, escalate_at, review_at
         self._loaded: tuple[Any, Any, int, int] | None = None
 
     def _load(self) -> tuple[Any, Any, int, int]:
@@ -170,15 +178,17 @@ class GuardLLMClassifier:
                 return None  # not suspicious enough to spend the other questions on
             scored.append((first, self.escalate_from))  # reuse the answer: it is not asked twice
         scored += [(self.probability(text, risk), risk) for risk in self.risks if risk != self.escalate_from]
-        flagged = [(p, risk) for p, risk in scored if p >= self.threshold]
-        if not flagged:
-            return None
-        p, risk = max(flagged)
-        return SafetyDecision(False, self.risks[risk], f"guard:{risk}", f"the guard model rated '{risk}' at {p:.2f}, above {self.threshold:g}")
+        p, risk = max(scored)
+        if p >= self.threshold:
+            return SafetyDecision(False, self.risks[risk], f"guard:{risk}", f"the guard model rated '{risk}' at {p:.2f}, above {self.threshold:g}")
+        if self.review_at is not None and p >= self.review_at:
+            return SafetyDecision(False, self.risks[risk], f"guard:{risk}", f"the guard model rated '{risk}' at {p:.2f}: held for review (between {self.review_at:g} and {self.threshold:g})", review=True)
+        return None
 
 
 def granite_guardian(
     model_id: str = "ibm-granite/granite-guardian-3.1-2b", *, threshold: float = 0.5, device: str | None = None, cascade: bool = False,
+    review_at: float | None = None,
 ) -> GuardLLMClassifier:
     """The configuration that was measured: Granite Guardian 3.1 2B (Apache-2.0, not gated, about 5 GB) asked three risk questions, harm,
     violence and sexual_content (the names in its chat template), with the threshold of 0.5 that was best on the dev split. On the
@@ -190,5 +200,5 @@ def granite_guardian(
     return GuardLLMClassifier(
         model_id,
         {"harm": "harmful_content", "violence": "violence_against_people", "sexual_content": "sexual_content"},
-        threshold=threshold, device=device, escalate_from="harm" if cascade else None, escalate_at=0.53,
+        threshold=threshold, device=device, escalate_from="harm" if cascade else None, escalate_at=0.53, review_at=review_at,
     )

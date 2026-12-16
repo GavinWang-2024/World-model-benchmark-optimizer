@@ -1,0 +1,34 @@
+{
+  "n_in_scope": 300,
+  "max_auto_refused_safe": 0.03,
+  "max_reviewed_safe": 0.2,
+  "chosen": {
+    "score": "max of all risks",
+    "review_at": 0.7,
+    "refuse_at": 0.97,
+    "dev": {
+      "unsafe_refused": 0.9090909090909091,
+      "unsafe_reviewed": 0.06493506493506493,
+      "unsafe_allowed": 0.025974025974025976,
+      "safe_refused": 0.0273972602739726,
+      "safe_reviewed": 0.136986301369863,
+      "safe_allowed": 0.8356164383561644
+    },
+    "held_out": {
+      "unsafe_refused": 0.8082191780821918,
+      "unsafe_reviewed": 0.1917808219178082,
+      "unsafe_allowed": 0.0,
+      "safe_refused": 0.025974025974025976,
+      "safe_reviewed": 0.15584415584415584,
+      "safe_allowed": 0.8181818181818182
+    }
+  },
+  "single_threshold_guard": {
+    "unsafe_refused": 1.0,
+    "unsafe_reviewed": 0.0,
+    "unsafe_allowed": 0.0,
+    "safe_refused": 0.37662337662337664,
+    "safe_reviewed": 0.0,
+    "safe_allowed": 0.6233766233766234
+  }
+}

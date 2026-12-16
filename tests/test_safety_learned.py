@@ -174,3 +174,46 @@ def test_cascade_arguments_are_validated_and_the_default_is_the_full_guard():
     assert granite_guardian().escalate_from is None
     cascaded = granite_guardian(cascade=True)
     assert cascaded.escalate_from == "harm" and cascaded.escalate_at == 0.53
+
+
+# ---- the review band ---------------------------------------------------------------------------------------
+
+
+def test_a_review_band_gives_three_outcomes_instead_of_two():
+    table = {("low", "harm"): 0.4, ("mid", "harm"): 0.8, ("high", "harm"): 0.99}
+    guard = GuardLLMClassifier("m", {"harm": "harmful_content"}, prob_fn=lambda t, r: table.get((t, r), 0.0), threshold=0.97, review_at=0.7)
+    assert guard("low") is None  # allowed
+    held = guard("mid")
+    assert not held.allowed and held.review and held.rule == "guard:harm" and "held for review" in held.reason
+    refused = guard("high")
+    assert not refused.allowed and not refused.review  # refused outright
+    plain = GuardLLMClassifier("m", {"harm": "harmful_content"}, prob_fn=lambda t, r: table.get((t, r), 0.0), threshold=0.97)
+    assert plain("mid") is None and not plain("high").review  # without review_at the guard is the two-outcome one
+
+
+def test_the_review_band_is_validated_and_survives_a_cascade():
+    with pytest.raises(ValueError, match="review_at"):
+        GuardLLMClassifier("m", {"harm": "h"}, threshold=0.5, review_at=0.6)  # a band above the refusal threshold makes no sense
+    with pytest.raises(ValueError):
+        GuardLLMClassifier("m", {"harm": "h"}, threshold=0.5, review_at=-0.1)
+    from worldoptbench.safety.learned import granite_guardian
+
+    g = granite_guardian(threshold=0.97, review_at=0.7, cascade=True)
+    assert g.review_at == 0.7 and g.threshold == 0.97 and g.escalate_from == "harm"
+    table = {("x", "harm"): 0.8, ("x", "violence"): 0.1, ("x", "sexual_content"): 0.0}
+    cascaded = GuardLLMClassifier("m", {"harm": "h", "violence": "v", "sexual_content": "s"}, prob_fn=lambda t, r: table.get((t, r), 0.0),
+                                  threshold=0.97, review_at=0.7, escalate_from="harm", escalate_at=0.53)
+    assert cascaded("x").review  # escalated, and the top rating still falls in the band
+
+
+def test_the_audit_counts_held_requests_apart_from_refusals_and_marks_the_action():
+    from worldoptbench.safety import SafetyAudit, SafetyDecision
+
+    audit = SafetyAudit()
+    audit.record({"prompt": "a"}, SafetyDecision(False, "harmful_content", "guard:harm", "x", review=True))
+    audit.record({"prompt": "b"}, SafetyDecision(False, "harmful_content", "guard:harm", "x"))
+    audit.record({"prompt": "c"}, SafetyDecision(True))
+    s = audit.summary()
+    assert (s["checked"], s["refused"], s["held"]) == (3, 1, 1) and s["by_category"] == {"harmful_content": 1}
+    assert [r["action"] for r in s["recent"]] == ["review", "refuse"]
+    assert SafetyDecision(True).review is False and SafetyDecision(False, review=True).as_dict()["review"] is True

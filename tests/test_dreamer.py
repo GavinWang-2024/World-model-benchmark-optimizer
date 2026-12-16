@@ -221,3 +221,52 @@ def test_frame_embeddings_run_each_frame_through_the_encoder():
     out = model.frame_embeddings([np.full((2, 2, 3), v, dtype=np.uint8) for v in (0, 100, 200)])
     assert seen["shape"] == (1, 3, 2, 2, 3) and out.shape == (3, 4)
     assert np.allclose(out[:, 0], [0, 100, 200])
+
+
+def test_frame_surprise_is_the_kl_from_the_prediction_to_the_belief_after_seeing_each_frame():
+    torch = pytest.importorskip("torch")
+    from torch import nn
+
+    class FakeDynamics(nn.Module):
+        """Uniform prior over 2 x 3 classes; the posterior comes from the frame, so a frame that points firmly at a class is surprising and a blank one is not."""
+
+        def __init__(self):
+            super().__init__()
+            self.obs_out = nn.Linear(4 + 6, 6, bias=False)
+            with torch.no_grad():
+                self.obs_out.weight.zero_()
+                self.obs_out.weight[:, 4:].copy_(torch.eye(6))  # the logits are exactly the embedding
+
+        def initial(self, batch):
+            return {"stoch": torch.zeros(batch, 2, 3), "deter": torch.zeros(batch, 4), "logit": torch.zeros(batch, 2, 3)}
+
+        def img_step(self, state, action):
+            return {"stoch": state["stoch"], "deter": state["deter"], "logit": torch.zeros_like(state["logit"])}
+
+        def _obs_out_layers(self, x):
+            return self.obs_out(x)
+
+        def _suff_stats_layer(self, name, x):
+            return {"logit": x.reshape(x.shape[0], 2, 3)}
+
+        def get_dist(self, state):
+            return torch.distributions.Independent(torch.distributions.OneHotCategorical(logits=state["logit"]), 1)
+
+    repo = types.SimpleNamespace(task="t", steps_per_second=20.0, config=types.SimpleNamespace(device="cpu", num_actions=2))
+    model = DreamerWorldModel(repo, ".")
+    model._wm = types.SimpleNamespace(dynamics=FakeDynamics(), encoder=lambda batch: batch["image"].flatten(2)[..., :6] * 255 / 25.5)  # pixel value v -> logit v/25.5 * ...
+    blank = np.zeros((1, 2, 3), dtype=np.uint8)
+    sharp = np.zeros((1, 2, 3), dtype=np.uint8)
+    sharp[0, :, 0] = 255  # a firm preference for one class in each of the two groups
+    surprise = model.frame_surprise([blank, blank, sharp, blank])
+    assert surprise.shape == (3,)  # N-1 values: the first frame has nothing to be compared with
+    # the sharp frame puts logit 10 on class 0 of each of two groups of three: KL(softmax([10, 0, 0]) || uniform) = ln 3 - entropy, per group
+    p = np.exp([10.0, 0.0, 0.0]) / np.exp([10.0, 0.0, 0.0]).sum()
+    one_group = np.log(3) + float((p * np.log(p)).sum())
+    assert surprise[0] == pytest.approx(0.0, abs=1e-6)  # blank after blank: the uniform prior was right
+    assert surprise[1] == pytest.approx(2 * one_group, rel=1e-4)  # the firm frame is exactly as surprising as the arithmetic says
+    assert surprise[2] == pytest.approx(0.0, abs=1e-6)  # and back to blank, the fake prior is uniform again
+    with pytest.raises(ValueError, match="at least two"):
+        model.frame_surprise([blank])
+    with pytest.raises(ValueError, match="actions"):
+        model.frame_surprise([blank, blank, blank], actions=[np.zeros(2)])
