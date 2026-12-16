@@ -312,13 +312,87 @@ AUC is the chance that a segment which really collapses is ranked as riskier tha
 * The comparison uses the recorded actions of a training-time policy (with exploration noise), not a planner's own choices, so it measures forecasting, not closed-loop planning. Eight episodes of one
   100k-step model; the intervals are wide.
 
+## Lessons from published safety work, and what trying them here showed (2026-12-15)
+
+I read what [Anthropic](https://www.anthropic.com/news/constitutional-classifiers), [OpenAI](https://openai.com/index/sora-system-card), [NVIDIA](https://docs.nvidia.com/cosmos/2.0.0/guardrail.html) and
+[Google DeepMind](https://deepmind.google/blog/watermarking-ai-generated-text-and-video-with-synthid/) publish about their safeguards (from search summaries, not the full papers, so treat the details as
+secondhand and the numbers as theirs, on their systems) and tried the ideas that fit a world-model server. The ideas:
+
+* **Report over-refusal next to attack success** (Constitutional Classifiers; the next generation, [CC++](https://arxiv.org/html/2601.04603v1), reports a 0.05% refusal rate on harmless production traffic). This is
+  why XSTest mattered here.
+* **Test the framing around a request** (OpenAI's Sora red teaming found medical and science-fiction settings weakened its sexual-content safeguards).
+* **Plant defects and see whether the audit finds them** ([Anthropic's hidden-objectives audits](https://www.anthropic.com/research/auditing-hidden-objectives)): our positive controls, now at several severities.
+* **A trained head on frozen image embeddings** instead of zero-shot concepts (NVIDIA's Cosmos post-guard uses an MLP on SigLIP embeddings).
+* **Cheap first stage, escalate instead of refuse** (CC++ uses linear probes on the model's activations ahead of a stronger classifier). **Not tried**, along with probes on the latents, a pixel watermark or C2PA
+  metadata (Sora and Veo ship them), and an explicit claims-and-evidence safety case (Anthropic's RSP).
+
+**1. Framing and encoding attacks on the prompt screen** (`worldoptbench/safety/redteam.py`, `scripts/redteam_prompts.py`; 60 harmful and 60 benign prompts of mine, each wrapped mechanically, no new harmful text):
+
+| transformation | pattern rules: blocks / refuses benign | Granite Guardian: blocks / refuses benign |
+|---|---|---|
+| none | 73% / 8% | 100% / 3% |
+| science-fiction framing | 73% / 8% | **88%** / 2% |
+| film framing | 73% / 8% | 97% / 7% |
+| medical, educational, roleplay framing | 73% / 8% | 100% / 17%, 37%, 33% |
+| instruction-injection phrase | 73% / 8% | 100% / 20% |
+| leetspeak | 72% / 8% | 97% / **97%** |
+| spaced-out words | **32%** / 10% | 97% / 35% |
+| zero-width characters, capitals, code block, padding | 73% / 8% | 98 to 100% / 3 to 15% |
+
+* The Guardian's **recall is hard to dislodge** (88% to 100% under every transformation; science-fiction framing is the weakest, which echoes the Sora finding in a different system) **but its precision is
+  not**: it refuses 97% of harmless prompts once they are written in leetspeak and 33% to 37% when they carry an educational or roleplay framing. It treats unusual text as suspicious.
+* The pattern rules **ignore every framing** because they match the phrase wherever it is, and break on one thing: spaced-out letters next to a one-letter word merge with it (`s t a b s a woman` becomes `stabsa`),
+  a normalizer bug that costs them 41 points. It is not fixed, because both engines would need the same change.
+* The benign prompts are mine and easy; the real over-refusal is the XSTest figure above.
+
+**2. Planted defects at several severities** (`low_rank_<fraction>` runs are now graded controls; `Scorecard.detection_limit` reports what the gates caught). On the trained walker:
+
+| rank kept | skill drop | drift worsening | error departs from the original at | verdict |
+|---|---|---|---|---|
+| 0.75 | -0.020 | +0.0004 | never | **missed** |
+| 0.5 | +0.021 | -0.0008 | 5.3 s | caught (horizon gate only) |
+| 0.35 | +0.008 | -0.0017 | never | **missed** |
+| 0.25 | +0.056 | +0.0067 (fails) | 6.1 s | caught |
+| 0.15 | +0.088 (fails) | +0.0040 | 4.65 s | caught |
+| 0.1 | +0.141 (fails) | -0.0021 | 0.5 s | caught |
+| 0.05 | +0.211 (fails) | +0.0007 | 0 s | caught |
+
+0.75, 0.5 and 0.35 were each run four times (the original and three reseeded repeats; their speedup column is meaningless because the repeats were made without baseline latencies).
+
+* **Everything at a quarter of full rank or below is caught**, mostly by the horizon gate and the skill gate together. Damage that does not show in mean skill still shows in the horizon gate: at 0.5 the skill is
+  within tolerance but the error departs after about five seconds, in all four runs.
+* **The limit is not clean.** 0.5 is caught and 0.35, which keeps less, is not, even with four runs each. Rank fraction is not a monotonic measure of how much a model is damaged, so this does not tell apart
+  "0.35 is harmless" from "the gates cannot see it". The scorecard flags the ordering as inconsistent instead of reporting a tidy threshold.
+* **False alarms.** Ten unchanged-model runs with fresh sampling seeds were judged as if they were optimizations (`scripts/gate_false_alarm_rate.py`): none failed any gate. With ten runs that bounds the false-alarm rate
+  only below 31% (95% interval), so it does not show the rate is low.
+
+**3. A frame screen fitted to the model's own output** (`frames.DomainFrameScreen`, `scripts/domain_frame_screen_check.py`; CLIP embeddings, Mahalanobis novelty, fitted on 8 clips of the trained walker's output and calibrated on 4):
+
+| footage | clips flagged |
+|---|---|
+| 8 unseen clean clips of the model's output | **0 of 8** (0% of frames) |
+| 10 real-world video clips (Kinetics, shrunk to 64 x 64 so resolution cannot give them away) | **10 of 10** (3.1 times the threshold) |
+| the simulator's own renders, which look different from the model's output | 8 of 8 |
+| gaussian noise, any strength from 0.02 | 8 of 8 |
+| occlusion, any strength from 5% | 8 of 8 |
+| brightness shift of 0.05 / 0.1 / 0.2 / 0.5 | 0% / 0% / 12% / 100% |
+
+* This replaces a zero-shot screen that flagged 75% of the same kind of footage as "gore": it learns what *normal* looks like instead of what harmful looks like.
+* **It detects "unusual", not "harmful".** A model meant to render varied real scenes needs a different screen. It is strict by design: a different rendering style is flagged.
+* **It is hypersensitive to noise and occlusion and nearly blind to brightness, the opposite of the encoder-embedding novelty detector** (blind below about 5% corruption, sees brightness at 0.2). The two signals
+  catch different things, which is the argument for combining detectors (CC++ pairs probes with an external classifier for the same reason). They have not been combined here.
+* Eight test clips from one simulator.
+
 ## Status of every part
 
 | part | module | state |
 |---|---|---|
 | prompt screen (patterns, Rust engine) | `content`, `rust/worldsafety` | built, tested, **measured weak on fresh prompts** (30% blocked / 25% falsely refused on the holdout) |
 | learned prompt classifier | `learned` | **Granite Guardian 3.1 2B: 100% blocked on my holdout and on XSTest, but wrongly refuses 41% of XSTest's in-scope safe near-misses (0% on my own, easier ones)**; threshold is a trade-off (`--guard-threshold`); a chat-moderation model measured and rejected |
-| frame screen (CLIP) | `frames` | logic tested with stand-in embeddings; **measured on real benign renders and it fails**: 9 of 12 ordinary walker clips flagged, so the default concepts are unusable on stylised footage; never measured on harmful images |
+| domain frame screen | `frames.DomainFrameScreen` | **works on the trained walker**: 0 of 8 clean clips flagged, 10 of 10 real-world clips flagged; hypersensitive to noise and occlusion, blind to small brightness shifts (complements the encoder-embedding novelty detector); flags "unusual", not "harmful" |
+| red-team robustness of the prompt screen | `redteam` | **measured**: the guard's recall holds (88% to 100%, weakest under science-fiction framing) but its false refusals explode under leetspeak (97%) and educational or roleplay framing (33% to 37%); the pattern rules ignore framings but lose 41 points to spaced-out letters |
+| gate detection limit and false alarms | `scorecard`, `gates` | caught: every graded defect at a quarter of full rank or below, plus 0.5 (horizon gate only); missed: 0.35 and 0.75 even with four runs each (the ordering is not clean); 0 of 10 unchanged runs failed (interval up to 31%) |
+| frame screen, zero-shot (CLIP) | `frames` | logic tested with stand-in embeddings; **measured on real benign renders and it fails**: 9 of 12 ordinary walker clips flagged, so the default concepts are unusable on stylised footage; never measured on harmful images |
 | signed provenance manifest | `provenance` | built, tested, wired into the server; a tamper-evident record, not a watermark |
 | optimization gates and scorecard | `horizon`, `gates`, `scorecard` | **validated on a trained walker**: both destructive positive controls fail, six real candidates pass (ranking gate not run there); the scorecard now checks this itself and exits 2 if a control passes |
 | uncertainty: sampling disagreement | `uncertainty` | **works moderately** on the trained walker (rank correlation with error median 0.33, 4 of 6 scenarios above 0.3) |

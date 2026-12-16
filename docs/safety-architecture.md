@@ -27,7 +27,8 @@ and the commands to run them. Everything lives in `worldoptbench/safety/` unless
 |---|---|---|
 | `content` | pattern rules over normalised text, fail-closed, hash-only audit; optional Rust engine in `rust/worldsafety` | `SafetyPolicy` |
 | `learned` | wraps a Hugging Face classifier (`HFTextClassifier`) or a yes/no guard model (`GuardLLMClassifier`, `granite_guardian()`) | `SafetyPolicy(classifier=...)` |
-| `frames` | zero-shot CLIP screen for generated frames | `ClipFrameScreen`, `WorldModelServer(output_screen=...)` |
+| `frames` | `DomainFrameScreen`: anomaly screen fitted to the model's own output (works); `ClipFrameScreen`: zero-shot harm concepts (unusable on stylised footage) | `WorldModelServer(output_screen=...)` |
+| `redteam` | mechanical framings, encodings and padding that measure how a prompt screen's block rate and false refusals change | `evaluate_robustness`, `scripts/redteam_prompts.py` |
 | `provenance` | HMAC-signed manifest tying frames to the model, stack and seed | `make_manifest`, `verify_manifest` |
 | `horizon`, `gates`, `scorecard` | is an optimization within the baseline's noise, for how long, and does it still rank policies? | `python -m worldoptbench.safety scorecard` |
 | `uncertainty` | novelty detector (Mahalanobis), sampling disagreement, how far to trust a forecast | `LatentNovelty`, `sampling_disagreement` |
