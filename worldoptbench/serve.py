@@ -139,6 +139,7 @@ class WorldModelServer:
         review_token: str | None = None,
         review_max: int = 100,
         review_ttl_seconds: float = 3600.0,
+        review_store: Path | None = None,
     ):
         """`stack` is the outline's name for `modules` (give one or the other). `constraints` (a
         `worldoptbench.constraints.Constraints`) is reported by `info()`; at serve time only the speedup
@@ -172,7 +173,7 @@ class WorldModelServer:
         from worldoptbench.safety.review import ReviewQueue
 
         self._review_token = review_token
-        self._review = ReviewQueue(review_max, review_ttl_seconds) if review_token is not None else None
+        self._review = ReviewQueue(review_max, review_ttl_seconds, store=review_store) if review_token is not None else None
         # `provenance_key`: sign every response (worldoptbench.safety.provenance): a manifest binding the exact frames to the
         # model, stack, seed and time, so they can be shown later to have come from this server unchanged. See that module for
         # what it does not prove.
@@ -666,6 +667,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--review-token-file", type=Path,
                     help="turn on the review queue: held requests wait for a reviewer who presents the token in this file (X-Review-Token header; at least 16 characters) at "
                          "GET /review and POST /review/<id>/approve|deny; the sender polls GET /held/<id>. Without it a held request is refused")
+    ap.add_argument("--review-store", type=Path,
+                    help="with --review-token-file: keep the requests still waiting for a reviewer in this file (prompt text, owner-readable only, removed when decided or expired) so a restart does not lose them. "
+                         "Off by default, because it puts prompt text on disk")
     ap.add_argument("--output-screen", choices=["none", "safewatch"], default="none",
                     help="screen the generated frames with a video guard before they are returned. safewatch = SafeWatch-8B in a worker process (needs --safewatch-dir and --safewatch-python). "
                          "Measured on real fight footage only (SAFETY.md): it flags about three quarters of fights and about one in eleven ordinary clips. Fails closed")
@@ -696,6 +700,7 @@ def main(argv: list[str] | None = None) -> int:
         safety=_safety_policy(args.safety, args.guard_threshold, args.guard_cascade, args.guard_review_at), output_screen=output_screen,
         provenance_key=args.provenance_key_file.read_bytes().strip() if args.provenance_key_file else None,
         review_token=args.review_token_file.read_text(encoding="utf-8").strip() if args.review_token_file else None,
+        review_store=args.review_store,
     ).start()
     if args.api == "fastapi":
         import uvicorn

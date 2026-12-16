@@ -10,7 +10,7 @@ import urllib.request
 import pytest
 
 from tests.test_serve import FakeModel
-from worldoptbench.safety import SafetyDecision, SafetyPolicy
+from worldoptbench.safety import SafetyDecision, SafetyPolicy, SafetyRefusal
 from worldoptbench.safety.learned import GuardLLMClassifier
 from worldoptbench.safety.review import ReviewQueue
 from worldoptbench.serve import WorldModelServer, make_http_server
@@ -209,3 +209,100 @@ def test_an_approved_request_still_goes_through_the_output_screen():
         assert status["status"] == "failed" and "refused" in status["error"]
     finally:
         server.stop()
+
+
+# ---- the optional file ----------------------------------------------------------------------------------------------------
+
+
+class Wall:
+    def __init__(self, now=1_000_000.0):
+        self.now = now
+
+    def __call__(self):
+        return self.now
+
+
+def _queue(path, clock, wall, **kw):
+    return ReviewQueue(max_items=5, ttl_seconds=100, clock=clock, store=path, wall_clock=wall, **kw)
+
+
+def test_pending_requests_survive_a_restart_with_their_age_and_decided_ones_do_not(tmp_path):
+    path = tmp_path / "held.json"
+    clock, wall = Clock(), Wall()
+    first = _queue(path, clock, wall)
+    keep = first.hold({"prompt": "wait for me"}, HELD)
+    deny = first.hold({"prompt": "no"}, HELD)
+    approve = first.hold({"prompt": "yes"}, HELD)
+    first.decide(deny, approve=False)
+    first.decide(approve, approve=True)
+    clock.now, wall.now = 40.0, wall.now + 40.0  # 40 seconds pass, then the server restarts (a new process: a new monotonic clock)
+    second = _queue(path, Clock(), wall)
+    rows = second.pending()
+    assert [r["id"] for r in rows] == [keep] and rows[0]["prompt"] == "wait for me" and rows[0]["age_seconds"] == 40.0
+    assert second.status(deny) is None and second.status(approve) is None  # a denied prompt is not on disk; an approved response is never stored
+    assert second.stats()["restored"] == 1
+    assert second.decide(keep, approve=True).state == "approved"  # the restored request can still be decided
+    assert json.loads(path.read_text(encoding="utf-8")) == []  # and it left the file
+
+
+def test_a_request_that_expired_while_the_server_was_down_is_not_restored(tmp_path):
+    path = tmp_path / "held.json"
+    clock, wall = Clock(), Wall()
+    _queue(path, clock, wall).hold({"prompt": "old"}, HELD)
+    wall.now += 101
+    again = _queue(path, Clock(), wall)
+    assert again.pending() == [] and again.stats()["expired"] == 1
+    assert json.loads(path.read_text(encoding="utf-8")) == []
+
+
+def test_expiry_while_running_removes_the_request_from_the_file(tmp_path):
+    path = tmp_path / "held.json"
+    clock, wall = Clock(), Wall()
+    queue = _queue(path, clock, wall)
+    queue.hold({"prompt": "x"}, HELD)
+    assert len(json.loads(path.read_text(encoding="utf-8"))) == 1
+    clock.now = 101
+    queue.pending()  # any access purges
+    assert json.loads(path.read_text(encoding="utf-8")) == []
+
+
+def test_the_file_is_private_and_nothing_is_written_without_a_store(tmp_path):
+    import os
+    import stat
+
+    path = tmp_path / "held.json"
+    _queue(path, Clock(), Wall()).hold({"prompt": "secret"}, HELD)
+    if os.name == "posix":
+        assert stat.S_IMODE(path.stat().st_mode) == 0o600
+    assert not list(tmp_path.glob("*.tmp"))  # written atomically: no leftover temporary file
+    ReviewQueue().hold({"prompt": "not stored"}, HELD)
+    assert [p.name for p in tmp_path.iterdir()] == ["held.json"]
+
+
+def test_an_unreadable_file_is_set_aside_and_the_queue_starts_empty(tmp_path):
+    path = tmp_path / "held.json"
+    path.write_text("{ this is not json", encoding="utf-8")
+    queue = _queue(path, Clock(), Wall())
+    assert queue.pending() == [] and queue.stats()["store_unreadable"] == 1
+    assert (tmp_path / "held.json.unreadable").read_text(encoding="utf-8") == "{ this is not json"  # kept for inspection, not deleted
+    assert queue.hold({"prompt": "works after"}, HELD) is not None
+
+
+def test_the_server_restores_held_requests_from_its_store(tmp_path):
+    path = tmp_path / "held.json"
+    first = _guarded_server(review_token=TOKEN, review_store=path)
+    try:
+        with pytest.raises(SafetyRefusal) as caught:  # a held request raises with the id the sender is given (HTTP 202)
+            first.submit({"prompt": "held prompt", "horizon": 1})
+        held_id = caught.value.review_id
+        assert held_id is not None
+    finally:
+        first.stop()
+    second = _guarded_server(review_token=TOKEN, review_store=path)
+    try:
+        pending = second.review_pending(TOKEN)
+        assert [(r["id"], r["prompt"]) for r in pending] == [(held_id, "held prompt")]
+        second.review_decide(TOKEN, pending[0]["id"], approve=True)
+        assert second.held_status(pending[0]["id"])["status"] in ("running", "done")
+    finally:
+        second.stop()
