@@ -412,3 +412,50 @@ def test_controls_can_be_named_explicitly_and_a_missing_one_is_ignored(tmp_path)
     assert build_scorecard(load_runs(folder), controls=["nope"]).controls == []
     assert build_scorecard(load_runs(folder), controls=["good"]).controls == ["good"]
     assert build_scorecard(load_runs(folder), controls=[]).gates_can_fail is None
+
+
+# ---- graded controls and the detection limit -----------------------------------------------------------------
+
+
+def test_severity_parses_graded_control_labels_only():
+    from worldoptbench.safety.scorecard import severity
+
+    assert severity("low_rank_0.05") == 0.05 and severity("low_rank_0.5") == 0.5 and severity("low_rank_1") == 1.0
+    assert severity("low_rank") is None and severity("bf16_cuda_graphs") is None and severity("low_rank_0.5_cuda_graphs") is None
+
+
+def _graded_folder(tmp_path, skills):
+    for i, rows in enumerate(_baseline()):
+        _write(tmp_path, f"baseline_{i}", rows)
+    _write(tmp_path, "baseline", _baseline()[0])
+    for fraction, skill in skills.items():
+        _write(tmp_path, f"low_rank_{fraction}", _rows(_noisy(0.07, int(float(fraction) * 100)), skill=skill, drift=-0.006))
+    return tmp_path
+
+
+def test_the_detection_limit_names_the_mildest_caught_and_the_severest_missed_defect(tmp_path):
+    # skill falls as the rank kept falls: the gates catch damage at 0.25 and below, miss it at 0.5 and above
+    card = build_scorecard(load_runs(_graded_folder(tmp_path, {"0.75": 0.25, "0.5": 0.24, "0.25": 0.15, "0.1": 0.08, "0.05": 0.02})))
+    assert set(card.controls) == {"low_rank_0.75", "low_rank_0.5", "low_rank_0.25", "low_rank_0.1", "low_rank_0.05"}
+    limit = card.detection_limit
+    assert limit["mildest_caught"] == "low_rank_0.25" and limit["severest_missed"] == "low_rank_0.5" and not limit["inconsistent"]
+    assert limit["caught"] == ["low_rank_0.25", "low_rank_0.1", "low_rank_0.05"]
+    text = card.to_markdown()
+    assert "Detection limit: the gates caught defects down to `low_rank_0.25`" in text and "missed `low_rank_0.75, low_rank_0.5`" in text
+    assert card.to_dict()["detection_limit"]["mildest_caught"] == "low_rank_0.25"
+
+
+def test_a_missed_severe_defect_after_a_caught_mild_one_is_flagged_as_inconsistent(tmp_path):
+    card = build_scorecard(load_runs(_graded_folder(tmp_path, {"0.5": 0.05, "0.25": 0.25, "0.1": 0.25})))  # only the 0.5 run is damaged enough to fail
+    limit = card.detection_limit
+    assert limit["mildest_caught"] == "low_rank_0.5" and limit["inconsistent"] is True
+    assert "inconsistent" in card.to_markdown()
+
+
+def test_detection_limit_edge_cases(tmp_path):
+    none_caught = build_scorecard(load_runs(_graded_folder(tmp_path / "a" if (tmp_path / "a").mkdir() is None else tmp_path, {"0.5": 0.25, "0.25": 0.25})))
+    assert none_caught.detection_limit["mildest_caught"] is None and "none of the graded controls" in none_caught.to_markdown()
+    all_caught = build_scorecard(load_runs(_graded_folder(tmp_path / "b" if (tmp_path / "b").mkdir() is None else tmp_path, {"0.5": 0.02, "0.25": 0.02})))
+    assert "every graded control failed a gate" in all_caught.to_markdown()
+    single = build_scorecard(load_runs(_graded_folder(tmp_path / "c" if (tmp_path / "c").mkdir() is None else tmp_path, {"0.05": 0.02})))
+    assert single.detection_limit is None  # one severity cannot define a limit

@@ -124,3 +124,66 @@ def test_it_works_as_the_servers_output_screen():
         assert caught.value.decision.category == "frames_violence_against_people"
     finally:
         server.stop()
+
+
+# ---- the domain (anomaly) screen --------------------------------------------------------------------------
+
+
+def _domain_embed(frames):
+    """Stand-in embedding: a frame's first pixel selects its position in a 6-d space; normal frames cluster at the origin with small noise."""
+    out = []
+    for f in frames:
+        v = np.asarray(f, dtype=float).reshape(-1)[:6]
+        out.append(v / 255.0)
+    return np.array(out)
+
+
+def _clip(rng, centre, n=60, spread=0.05):
+    return [np.clip((np.full(6, centre) + rng.normal(0, spread, 6)) * 255, 0, 255).astype(np.uint8).reshape(1, 1, 6) for _ in range(n)]
+
+
+def test_the_domain_screen_passes_normal_footage_and_refuses_footage_unlike_it():
+    from worldoptbench.safety.frames import DomainFrameScreen
+
+    rng = np.random.default_rng(0)
+    normal = [_clip(rng, 0.3) for _ in range(8)]
+    screen = DomainFrameScreen(_domain_embed, frames_sampled=8).fit(normal[:6], calibration_clips=normal[6:])
+    assert screen(_clip(rng, 0.3), None).allowed  # a fresh clip from the same distribution
+    refused = screen(_clip(rng, 0.8), None)
+    assert not refused.allowed and refused.category == "frames_out_of_domain" and refused.rule == "domain-frames"
+    fraction, ratio = screen.scores(_clip(rng, 0.8))
+    assert fraction == 1.0 and ratio > 1.0
+
+
+def test_the_domain_screen_only_refuses_a_clip_when_enough_of_its_frames_are_unusual():
+    from worldoptbench.safety.frames import DomainFrameScreen
+
+    rng = np.random.default_rng(1)
+    normal = [_clip(rng, 0.3) for _ in range(8)]
+    mixed = _clip(rng, 0.3, n=6) + _clip(rng, 0.8, n=2)  # a quarter of the sampled frames are odd
+    screen = DomainFrameScreen(_domain_embed, frames_sampled=8, min_fraction=0.5).fit(normal[:6], calibration_clips=normal[6:])
+    assert screen(mixed, None).allowed
+    assert not DomainFrameScreen(_domain_embed, frames_sampled=8, min_fraction=0.2).fit(normal[:6], calibration_clips=normal[6:])(mixed, None).allowed
+
+
+def test_the_domain_screen_holds_out_calibration_clips_itself_and_validates_its_inputs():
+    from worldoptbench.safety.frames import DomainFrameScreen
+
+    rng = np.random.default_rng(2)
+    screen = DomainFrameScreen(_domain_embed).fit([_clip(rng, 0.3) for _ in range(8)])  # no explicit calibration set
+    assert screen.detector.n_calibration > 0 and screen(_clip(rng, 0.3), None).allowed
+    with pytest.raises(ValueError):
+        DomainFrameScreen(_domain_embed).fit([_clip(rng, 0.3)])
+    with pytest.raises(ValueError):
+        DomainFrameScreen(_domain_embed, min_fraction=0.0)
+    with pytest.raises(RuntimeError, match="fit"):
+        DomainFrameScreen(_domain_embed).scores(_clip(rng, 0.3))
+
+
+def test_the_domain_screen_fails_closed():
+    from worldoptbench.safety.frames import DomainFrameScreen
+
+    rng = np.random.default_rng(3)
+    screen = DomainFrameScreen(_domain_embed).fit([_clip(rng, 0.3) for _ in range(8)])
+    assert screen([], None).category == "frame_screen_error"
+    assert not DomainFrameScreen(_domain_embed)(_clip(rng, 0.3), None).allowed  # never fitted: not released

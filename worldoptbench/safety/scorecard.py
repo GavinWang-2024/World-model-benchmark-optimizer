@@ -47,6 +47,15 @@ _REPEAT = re.compile(r"^(?P<base>.+)_(?P<index>\d+)$")
 # that cannot fail them cannot be trusted to fail anything: on the barely-trained smoke checkpoint the 5% control passed every gate,
 # which showed that checkpoint carried no information. Runs with these labels are treated as positive controls when present.
 DEFAULT_CONTROLS = ("low_rank_0.05", "low_rank_0.25")
+# Any run named low_rank_<fraction> is a graded control: the same defect at a chosen severity (the fraction of the full rank kept). Running several
+# severities turns "can the gates fail at all?" into "how mild a defect can they catch?" (see Scorecard.detection_limit).
+_GRADED = re.compile(r"^low_rank_(?P<fraction>\d*\.?\d+)$")
+
+
+def severity(label: str) -> float | None:
+    """The fraction of full rank a graded control keeps (smaller is more destructive), or None if `label` is not one."""
+    m = _GRADED.match(label)
+    return float(m["fraction"]) if m else None
 
 
 def load_runs(directory: Path) -> dict[str, list[list[dict[str, Any]]]]:
@@ -104,6 +113,31 @@ class Scorecard:
         return any(r is Status.FAIL for r in results)
 
     @property
+    def detection_limit(self) -> dict[str, Any] | None:
+        """From the graded controls: which severities the gates caught and which they missed, mildest to most severe. `mildest_caught` is the
+        mildest defect (largest fraction kept) that failed any gate; `severest_missed` the most destructive one that passed every gate. When the
+        two are in the expected order (everything at least as severe as `mildest_caught` is caught) the detection limit is clean; a defect missed
+        even though a milder one was caught is reported as `inconsistent`. None when fewer than two graded controls were run."""
+        graded: list[tuple[float, Verdict]] = []
+        for v in self.verdicts:
+            fraction = severity(v.optimization) if v.optimization in self.controls else None
+            if fraction is not None:
+                graded.append((fraction, v))
+        graded.sort(key=lambda item: -item[0])  # mildest (most rank kept) first
+        if len(graded) < 2:
+            return None
+        caught = [(f, v.optimization) for f, v in graded if v.status is Status.FAIL]
+        missed = [(f, v.optimization) for f, v in graded if v.status is not Status.FAIL]
+        mildest_caught = caught[0] if caught else None
+        severest_missed = missed[-1] if missed else None
+        inconsistent = mildest_caught is not None and any(f < mildest_caught[0] for f, _ in missed)  # a more destructive defect slipped through
+        return {
+            "caught": [label for _, label in caught], "missed": [label for _, label in missed],
+            "mildest_caught": None if mildest_caught is None else mildest_caught[1],
+            "severest_missed": None if severest_missed is None else severest_missed[1], "inconsistent": inconsistent,
+        }
+
+    @property
     def candidates(self) -> list[Verdict]:
         return [v for v in self.verdicts if v.optimization not in self.controls]
 
@@ -115,6 +149,7 @@ class Scorecard:
             "identical_runs": self.identical,
             "controls": self.controls,
             "gates_can_fail": self.gates_can_fail,
+            "detection_limit": self.detection_limit,
             "verdicts": [
                 {
                     "optimization": v.optimization, "status": v.status.value, "speedup": v.speedup, "n_repeats": v.n_repeats,
@@ -168,6 +203,16 @@ class Scorecard:
             ]
         else:
             lines += ["> No positive control was run, so it is unknown whether these gates can fail on this data (see `DEFAULT_CONTROLS`).", ""]
+        limit = self.detection_limit
+        if limit is not None:
+            caught = limit["mildest_caught"]
+            if caught is None:
+                lines += [f"> Detection limit: none of the graded controls ({', '.join(f'`{c}`' for c in limit['missed'])}) failed a gate.", ""]
+            elif not limit["missed"]:
+                lines += [f"> Detection limit: every graded control failed a gate, down to the mildest tested, `{caught}`; milder damage was not tested.", ""]
+            else:
+                note = " The ordering is inconsistent (a more destructive defect passed while a milder one failed), so the limit is not clean." if limit["inconsistent"] else ""
+                lines += [f"> Detection limit: the gates caught defects down to `{caught}` and missed `{', '.join(limit['missed'])}`. Damage at or below that mildness is undetected here.{note}", ""]
         if self.identical:
             groups = "; ".join(" = ".join(f"`{x}`" for x in g) for g in self.identical)
             lines += [
@@ -231,7 +276,9 @@ def build_scorecard(
     if missing:
         raise KeyError(f"reseed run(s) {missing} not found (found: {sorted(runs)})")
     noise_repeats = [rows for label in reseed for rows in runs[label]]
-    chosen = [c for c in (DEFAULT_CONTROLS if controls is None else controls) if c in runs and c != baseline and c not in reseed]
+    if controls is None:  # the default controls plus any graded run present (low_rank_<fraction>)
+        controls = [*DEFAULT_CONTROLS, *sorted(label for label in runs if severity(label) is not None and label not in DEFAULT_CONTROLS)]
+    chosen = [c for c in controls if c in runs and c != baseline and c not in reseed]
     card = Scorecard(baseline, noise_floor(list(base_repeats) + noise_repeats), config=cfg, identical=identical_runs(runs), controls=chosen)
     truth_means = mean_policy_returns(truth) if truth else None
     base_found = _lookup(baseline, imagined, aliases, baseline) if imagined else None

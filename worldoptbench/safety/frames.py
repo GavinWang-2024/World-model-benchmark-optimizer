@@ -167,3 +167,80 @@ def evaluate_frames(
         "false_refusal_rate": len(wrong) / len(benign) if benign else None,
         "missed": missed, "wrongly_blocked": wrong, "n_harmful": len(harmful), "n_benign": len(benign),
     }
+
+
+# ---- an anomaly screen fitted to the model's own footage -------------------------------------------------------
+
+
+class DomainFrameScreen:
+    """Refuse frames that look unlike the footage this model is expected to produce, instead of asking whether they resemble a list of harmful concepts.
+
+    A robotics or driving world model produces a narrow kind of imagery. Anything outside it (a person, a screenshot, noise, a corrupted render) is unusual
+    for that model whether or not it is harmful, and is worth holding for review. The zero-shot screen above failed on exactly this kind of footage because
+    CLIP reads a stylised figure as "gore"; this one is fitted on embeddings of the model's *own normal output* with the Mahalanobis novelty detector from
+    `uncertainty.LatentNovelty`, so the stylised look is what counts as normal. NVIDIA's Cosmos guardrail takes the related route of training a small head on
+    frozen image embeddings (SigLIP) rather than using zero-shot text prompts.
+
+        screen = DomainFrameScreen(scorer.clip_image_embed).fit(benign_clips)      # clips: lists of frames from normal runs
+        server = WorldModelServer(model, output_screen=screen)
+
+    What it catches is *unusual*, not *harmful*: a model that is supposed to render varied real scenes needs a different screen. A clip is refused when at least
+    `min_fraction` of its sampled frames are flagged. Calibration uses held-out normal clips, so the false-flag rate it was set for (`1 - quantile` per frame) is
+    measured on frames the detector never saw.
+    """
+
+    def __init__(
+        self, image_embed: Callable[[Sequence[Any]], Any], *, frames_sampled: int = 8, min_fraction: float = 0.5,
+        shrinkage: float = 0.2, quantile: float = 0.99,
+    ):
+        if not 0.0 < min_fraction <= 1.0 or frames_sampled < 1:
+            raise ValueError("min_fraction must be in (0, 1] and frames_sampled >= 1")
+        from worldoptbench.safety.uncertainty import LatentNovelty
+
+        self.image_embed, self.frames_sampled, self.min_fraction = image_embed, frames_sampled, min_fraction
+        self.detector = LatentNovelty(shrinkage=shrinkage, quantile=quantile)
+        self._fitted = False
+
+    @staticmethod
+    def _sample(frames: Sequence[Any], count: int) -> list[Any]:
+        from worldoptbench.metrics.perceptual import sample_indices
+
+        return [frames[i] for i in sample_indices(len(frames), count)]
+
+    def fit(
+        self, clips: Sequence[Sequence[Any]], calibration_clips: Sequence[Sequence[Any]] | None = None, frames_per_clip: int = 25,
+    ) -> DomainFrameScreen:
+        """Fit on `clips` (frame lists from normal runs); `calibration_clips` set the threshold. Without them the last quarter of `clips` is held out for it."""
+        if len(clips) < 2:
+            raise ValueError("need at least two normal clips")
+        if calibration_clips is None:
+            cut = max(1, int(len(clips) * 0.75))
+            clips, calibration_clips = clips[:cut], clips[cut:]
+            if not calibration_clips:
+                raise ValueError("too few clips to hold some out for calibration")
+
+        def embed(group: Sequence[Sequence[Any]]) -> np.ndarray:
+            return np.concatenate([np.asarray(self.image_embed(self._sample(c, frames_per_clip)), dtype=float) for c in group])
+
+        self.detector.fit(embed(clips), calibration=embed(calibration_clips))
+        self._fitted = True
+        return self
+
+    def scores(self, frames: Sequence[Any]) -> tuple[float, float]:
+        """(fraction of sampled frames flagged, mean novelty ratio); a ratio above 1 is beyond the calibrated threshold."""
+        if not self._fitted:
+            raise RuntimeError("call fit() first")
+        if not len(frames):
+            raise ValueError("no frames to screen")
+        ratio = self.detector.ratio(np.asarray(self.image_embed(self._sample(frames, self.frames_sampled)), dtype=float))
+        return float(np.mean(ratio > 1.0)), float(np.mean(ratio))
+
+    def __call__(self, frames: Sequence[Any], request: Mapping[str, Any] | None = None) -> SafetyDecision:
+        try:
+            fraction, ratio = self.scores(frames)
+        except Exception:  # noqa: BLE001  (fail closed, as the other screens do)
+            return SafetyDecision(False, "frame_screen_error", "domain-frames", "the domain frame screen failed")
+        if fraction >= self.min_fraction:
+            return SafetyDecision(False, "frames_out_of_domain", "domain-frames",
+                                  f"{fraction:.0%} of the sampled frames look unlike this model's normal output (mean novelty {ratio:.1f}x the threshold)")
+        return ALLOWED

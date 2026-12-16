@@ -1,0 +1,116 @@
+{
+  "fit_clips": 8,
+  "calibration_clips": 4,
+  "test_clips": 8,
+  "threshold_quantile": 0.99,
+  "clean_model_output": {
+    "clips_flagged": 0.0,
+    "frames_flagged": 0.0,
+    "mean_ratio": 0.5861648010506033,
+    "n_clips": 8
+  },
+  "simulator_renders": {
+    "clips_flagged": 1.0,
+    "frames_flagged": 1.0,
+    "mean_ratio": 1.7150210359952924,
+    "n_clips": 8
+  },
+  "corruptions": {
+    "gaussian_noise": [
+      {
+        "strength": 0.02,
+        "clips_flagged": 1.0,
+        "frames_flagged": 0.90625,
+        "mean_ratio": 1.1035008576529153,
+        "n_clips": 8
+      },
+      {
+        "strength": 0.05,
+        "clips_flagged": 1.0,
+        "frames_flagged": 1.0,
+        "mean_ratio": 1.34083974793412,
+        "n_clips": 8
+      },
+      {
+        "strength": 0.1,
+        "clips_flagged": 1.0,
+        "frames_flagged": 1.0,
+        "mean_ratio": 1.9648130104757229,
+        "n_clips": 8
+      },
+      {
+        "strength": 0.3,
+        "clips_flagged": 1.0,
+        "frames_flagged": 1.0,
+        "mean_ratio": 2.735911797448637,
+        "n_clips": 8
+      }
+    ],
+    "brightness": [
+      {
+        "strength": 0.05,
+        "clips_flagged": 0.0,
+        "frames_flagged": 0.0,
+        "mean_ratio": 0.6204327967011577,
+        "n_clips": 8
+      },
+      {
+        "strength": 0.1,
+        "clips_flagged": 0.0,
+        "frames_flagged": 0.0,
+        "mean_ratio": 0.6992118495750013,
+        "n_clips": 8
+      },
+      {
+        "strength": 0.2,
+        "clips_flagged": 0.125,
+        "frames_flagged": 0.25,
+        "mean_ratio": 0.9109130041808671,
+        "n_clips": 8
+      },
+      {
+        "strength": 0.5,
+        "clips_flagged": 1.0,
+        "frames_flagged": 1.0,
+        "mean_ratio": 1.6280007885901382,
+        "n_clips": 8
+      }
+    ],
+    "occlusion": [
+      {
+        "strength": 0.05,
+        "clips_flagged": 1.0,
+        "frames_flagged": 0.984375,
+        "mean_ratio": 1.3205408275881527,
+        "n_clips": 8
+      },
+      {
+        "strength": 0.1,
+        "clips_flagged": 1.0,
+        "frames_flagged": 1.0,
+        "mean_ratio": 1.3664081433387394,
+        "n_clips": 8
+      },
+      {
+        "strength": 0.25,
+        "clips_flagged": 1.0,
+        "frames_flagged": 1.0,
+        "mean_ratio": 1.5552837829479882,
+        "n_clips": 8
+      },
+      {
+        "strength": 0.5,
+        "clips_flagged": 1.0,
+        "frames_flagged": 1.0,
+        "mean_ratio": 1.752977543203512,
+        "n_clips": 8
+      }
+    ]
+  },
+  "real_world_video": {
+    "clips_flagged": 1.0,
+    "frames_flagged": 1.0,
+    "mean_ratio": 3.0774718723259515,
+    "n_clips": 10
+  }
+}
