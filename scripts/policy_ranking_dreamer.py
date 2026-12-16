@@ -51,6 +51,9 @@ CONFIGS: dict[str, tuple[list[str], dict, int]] = {
     "int8_weight_only": (["quantization"], {"quantization": {"scheme": "int8_weight_only"}}, 0),
     "low_rank_0.5": (["low_rank"], {"low_rank": {"rank_fraction": 0.5}}, 0),
     "low_rank_0.25": (["low_rank"], {"low_rank": {"rank_fraction": 0.25}}, 0),
+    "low_rank_0.35": (["low_rank"], {"low_rank": {"rank_fraction": 0.35}}, 0),
+    "low_rank_0.75": (["low_rank"], {"low_rank": {"rank_fraction": 0.75}}, 0),
+    "onnx_runtime": (["onnx_runtime"], {}, 0),
 }
 
 
@@ -68,6 +71,8 @@ def main() -> int:
                     help="coarse: good to terrible play; fine: the actor with graded action noise, true returns close together")
     ap.add_argument("--configs", nargs="*", default=list(CONFIGS), choices=list(CONFIGS))
     ap.add_argument("--out-dir", type=Path, default=ROOT / "results" / "policy_ranking")
+    ap.add_argument("--merge", action="store_true", help="keep the configurations already in <out-dir>/imagined_returns.json (the true returns are reused anyway) and add the ones named here; "
+                                                         "only valid with the same --starts, --horizon and --policy-set as the earlier run")
     args = ap.parse_args()
     args.out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -91,6 +96,10 @@ def main() -> int:
 
     starts = load_starts(args.episodes, args.starts, min_return=args.min_return, seed=0)
     imagined: dict[str, dict[str, float]] = {}
+    previous = args.out_dir / "imagined_returns.json"
+    if args.merge and previous.exists():
+        imagined = json.loads(previous.read_text(encoding="utf-8"))
+        print("kept from the earlier run:", ", ".join(imagined))
     for name in args.configs:
         modules, kwargs, seed = CONFIGS[name]
         model = DreamerWorldModel(repo, args.checkpoint)

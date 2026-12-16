@@ -9,7 +9,8 @@
     "truth": "results/policy_ranking_walker100k/true_returns.json",
     "aliases": {
       "bf16": "bf16_autocast",
-      "gumbel_fused": "gumbel"
+      "gumbel_fused": "gumbel",
+      "tensorrt": "tensorrt_fp16"
     }
   },
   "demo": "results/safety_walker100k/demo_final.json",
