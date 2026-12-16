@@ -1,7 +1,8 @@
 """The fused Triton sampling kernel must return the same samples as the PyTorch computation it replaces."""
 
 import pytest
-import torch
+
+torch = pytest.importorskip("torch")  # the kernel tests need PyTorch; CI without it skips them
 
 from worldoptbench.kernels import available, fused_sample, reference_sample
 from worldoptbench.models.dreamer_step import gumbel_noise

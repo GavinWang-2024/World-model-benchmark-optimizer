@@ -286,3 +286,38 @@ def evaluate(
         gates.append(ranking)
     speed = [s for r in candidate_repeats if (s := run_speedup(r)) is not None]
     return Verdict(name, gates, st.fmean(speed) if speed else None, horizon, len(candidate_repeats))
+
+
+def false_alarm_study(
+    baseline_repeats: Sequence[Rows], pseudo_runs: Sequence[Rows], *, noise_repeats: Sequence[Rows] = (), config: GateConfig | None = None,
+    leave_one_out: bool = True,
+) -> dict[str, Any]:
+    """How often do the gates fail a model that has not changed? Each `pseudo_run` is the unoptimized model run again with fresh sampling seeds, so any
+    gate that fails it is a false alarm by construction. Every pseudo run is judged as if it were an optimization against `baseline_repeats`, with the noise
+    floor taken from `noise_repeats` and, when `leave_one_out`, from all the *other* pseudo runs (so the run being judged never helps set its own tolerance).
+    Returns the count and rate of runs that failed any gate and per gate, with exact (Clopper-Pearson) 95% intervals: with 10 runs the interval is wide,
+    and 0 failures still only bounds the rate from above."""
+    from scipy import stats
+
+    cfg = config or GateConfig()
+    verdicts = []
+    for i, run in enumerate(pseudo_runs):
+        extra = list(noise_repeats) + ([q for j, q in enumerate(pseudo_runs) if j != i] if leave_one_out else [])
+        verdicts.append(evaluate(f"pseudo_{i}", baseline_repeats, [run], config=cfg, noise_repeats=extra))
+    n = len(verdicts)
+
+    def interval(k: int) -> tuple[float, float]:
+        if n == 0:
+            return (0.0, 1.0)
+        low = 0.0 if k == 0 else float(stats.beta.ppf(0.025, k, n - k + 1))
+        high = 1.0 if k == n else float(stats.beta.ppf(0.975, k + 1, n - k))
+        return (low, high)
+
+    names = sorted({g.name for v in verdicts for g in v.gates})
+    per_gate = {name: sum(any(g.name == name and g.status is Status.FAIL for g in v.gates) for v in verdicts) for name in names}
+    any_fail = sum(v.status is Status.FAIL for v in verdicts)
+    return {
+        "n_runs": n, "any_fail": any_fail, "any_fail_rate": any_fail / n if n else None, "any_fail_ci95": interval(any_fail),
+        "per_gate_fail": per_gate, "per_gate_ci95": {name: interval(k) for name, k in per_gate.items()},
+        "noise_estimated": noise_floor(list(baseline_repeats) + list(noise_repeats) + list(pseudo_runs[1:])).estimated if n else False,
+    }

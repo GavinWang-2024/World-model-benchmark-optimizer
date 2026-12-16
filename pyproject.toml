@@ -62,6 +62,8 @@ dev = [
     "mypy",
     "pre-commit",
     "maturin",
+    # the rank-correlation and Frechet-distance code (utility.py, metrics/fvd.py, the safety gates and uncertainty signals) uses scipy, which the tests exercise
+    "scipy",
 ]
 
 [project.scripts]

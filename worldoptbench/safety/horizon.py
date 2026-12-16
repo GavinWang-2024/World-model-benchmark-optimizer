@@ -34,7 +34,10 @@ class Horizon:
         return f">= {self.seconds:g} s (never crossed)" if self.censored else f"{self.seconds:g} s"
 
 
-def smooth(values: Sequence[float], window: int) -> np.ndarray:
+Curve = Sequence[float] | np.ndarray  # a per-step curve: a list of floats or a numpy array
+
+
+def smooth(values: Curve, window: int) -> np.ndarray:
     """Moving average; entry i is the mean of values[i : i + window] (so index i is the window's start)."""
     x = np.asarray(values, dtype=float)
     if window <= 1 or len(x) < window:
@@ -54,7 +57,7 @@ def _first_sustained(flags: np.ndarray, patience: int) -> int | None:
 
 
 def divergence_horizon(
-    candidate: Sequence[float], reference: Sequence[float], seconds_per_step: float, tolerance: float,
+    candidate: Curve, reference: Curve, seconds_per_step: float, tolerance: float,
     *, window_seconds: float = 0.5, patience_seconds: float = 0.5,
 ) -> Horizon:
     """The first time the candidate's smoothed error exceeds the reference's by more than `tolerance`, staying above
@@ -74,7 +77,7 @@ def divergence_horizon(
 
 
 def skill_horizon(
-    error: Sequence[float], persistence: Sequence[float], seconds_per_step: float,
+    error: Curve, persistence: Curve, seconds_per_step: float,
     *, margin: float = 0.0, window_seconds: float = 0.5, patience_seconds: float = 0.5,
 ) -> Horizon:
     """How long the model's smoothed error stays below `(1 - margin) x` the persistence error. Returns 0 s (not

@@ -102,6 +102,7 @@ def test_frames_sampled_is_validated():
 
 
 def test_visual_metrics_carry_perceptual_scores_only_when_a_scorer_is_given():
+    pytest.importorskip("torch")  # compute_visual_metrics measures temporal consistency with torch
     video, reference = _video(), _video(level=120)
     assert compute_visual_metrics(video, reference_frames=reference).perceptual is None
     metrics = compute_visual_metrics(video, reference_frames=reference, prompt="a ball", scorer=FakeScorer())

@@ -459,3 +459,35 @@ def test_detection_limit_edge_cases(tmp_path):
     assert "every graded control failed a gate" in all_caught.to_markdown()
     single = build_scorecard(load_runs(_graded_folder(tmp_path / "c" if (tmp_path / "c").mkdir() is None else tmp_path, {"0.05": 0.02})))
     assert single.detection_limit is None  # one severity cannot define a limit
+
+
+# ---- false alarms on an unchanged model ------------------------------------------------------------------
+
+
+def test_the_false_alarm_study_counts_failures_on_runs_that_did_not_change():
+    from worldoptbench.safety.gates import false_alarm_study
+
+    baseline = _baseline()
+    same = [_rows(_noisy(0.07, 500 + i), skill=0.25 + 0.003 * (i % 3), drift=-0.006) for i in range(8)]  # an unchanged model, resampled
+    ok = false_alarm_study(baseline, same, noise_repeats=baseline)
+    assert ok["n_runs"] == 8 and ok["any_fail"] == 0 and ok["any_fail_rate"] == 0.0
+    assert ok["any_fail_ci95"][0] == 0.0 and 0.2 < ok["any_fail_ci95"][1] < 0.5  # zero failures in 8 still allows a rate of over 30%
+    assert set(ok["per_gate_fail"]) == {"physics", "drift", "horizon"} and ok["noise_estimated"]
+
+
+def test_the_false_alarm_study_sees_a_gate_that_fires_on_noise_alone():
+    from worldoptbench.safety.gates import GateConfig, false_alarm_study
+
+    baseline = _baseline()
+    jittery = [_rows(_noisy(0.07, 700 + i, sd=0.02), skill=0.25, drift=-0.006) for i in range(6)]
+    jittery[2] = _rows(np.concatenate([_noisy(0.07, 9, n=200), _noisy(0.07, 10, n=200) + 0.08]), skill=0.25, drift=-0.006)  # a late excursion
+    study = false_alarm_study(baseline, jittery, config=GateConfig(min_curve_tolerance=0.001))
+    assert study["any_fail"] >= 1 and study["per_gate_fail"]["horizon"] >= 1
+    assert study["any_fail_ci95"][1] > study["any_fail_rate"] > 0
+
+
+def test_the_false_alarm_study_handles_no_runs():
+    from worldoptbench.safety.gates import false_alarm_study
+
+    empty = false_alarm_study(_baseline(), [])
+    assert empty["n_runs"] == 0 and empty["any_fail_rate"] is None and empty["any_fail_ci95"] == (0.0, 1.0)
