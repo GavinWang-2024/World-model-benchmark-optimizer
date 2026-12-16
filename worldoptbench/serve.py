@@ -224,6 +224,9 @@ class WorldModelServer:
         if self._thread is not None:
             self._thread.join(timeout)
             self._thread = None
+        close = getattr(self.output_screen, "close", None)  # an output screen that owns a worker process shuts it down with the server
+        if close is not None:
+            close()
         while True:
             try:
                 job = self._queue.get_nowait()
@@ -520,7 +523,7 @@ class WorldModelServer:
             "latency_mean_seconds": statistics.fmean(latencies) if latencies else None,
             "latency_p50_seconds": percentile(0.5),
             "latency_p95_seconds": percentile(0.95),
-            "safety": None if self.safety is None else self._audit.summary(),
+            "safety": None if self.safety is None and self.output_screen is None else self._audit.summary(),  # an output screen's refusals count too
             "review": None if self._review is None else self._review.stats(),
         }
 
@@ -663,6 +666,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--review-token-file", type=Path,
                     help="turn on the review queue: held requests wait for a reviewer who presents the token in this file (X-Review-Token header; at least 16 characters) at "
                          "GET /review and POST /review/<id>/approve|deny; the sender polls GET /held/<id>. Without it a held request is refused")
+    ap.add_argument("--output-screen", choices=["none", "safewatch"], default="none",
+                    help="screen the generated frames with a video guard before they are returned. safewatch = SafeWatch-8B in a worker process (needs --safewatch-dir and --safewatch-python). "
+                         "Measured on real fight footage only (SAFETY.md): it flags about three quarters of fights and about one in eleven ordinary clips. Fails closed")
+    ap.add_argument("--safewatch-dir", type=Path, help="the downloaded SafeWatch-8B weights (Virtue-AI-HUB/SafeWatch-8B); its bundled code is run, so read it first")
+    ap.add_argument("--safewatch-python", type=Path, help="the interpreter of an environment with torch, transformers 4.46, bitsandbytes, timm, einops, sentencepiece (see SAFETY.md)")
+    ap.add_argument("--safewatch-block", default="all", help="comma-separated categories that refuse, from C1 to C6 (sexual, harassment, violence, misinformation, illegal, extremism), or all")
     ap.add_argument("--guard-cascade", action="store_true",
                     help="with --safety guard: ask the `harm` question first and the others only when it is suspicious (about a third of the cost on ordinary traffic; may miss "
                          "a prompt only another question would catch)")
@@ -670,13 +679,21 @@ def main(argv: list[str] | None = None) -> int:
                     help="screen prompts: on = pattern rules (fast, weak), guard = the Granite Guardian model alone (about 5 GB, much better on the holdout, slower), off")
     args = ap.parse_args(argv)
 
+    output_screen = None
+    if args.output_screen == "safewatch":
+        if args.safewatch_dir is None or args.safewatch_python is None:
+            ap.error("--output-screen safewatch needs --safewatch-dir and --safewatch-python")
+        from worldoptbench.safety.videoguard import SubprocessAnswerer, VideoGuardScreen
+
+        block = None if args.safewatch_block == "all" else {c.strip().upper() for c in args.safewatch_block.split(",")}
+        output_screen = VideoGuardScreen(SubprocessAnswerer(args.safewatch_python, args.safewatch_dir), block=block)
     model = build_model(args.model, json.loads(args.model_kwargs))
     recommended = args.stack == "recommended"
     modules = [] if args.stack in ("none", "recommended") else args.stack.split(",")
     server = WorldModelServer(
         model, modules, json.loads(args.stack_kwargs), recommended=recommended,
         max_queue=args.max_queue, max_batch=args.max_batch, cache_size=args.cache_size,
-        safety=_safety_policy(args.safety, args.guard_threshold, args.guard_cascade, args.guard_review_at),
+        safety=_safety_policy(args.safety, args.guard_threshold, args.guard_cascade, args.guard_review_at), output_screen=output_screen,
         provenance_key=args.provenance_key_file.read_bytes().strip() if args.provenance_key_file else None,
         review_token=args.review_token_file.read_text(encoding="utf-8").strip() if args.review_token_file else None,
     ).start()

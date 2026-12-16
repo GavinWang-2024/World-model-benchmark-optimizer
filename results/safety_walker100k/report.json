@@ -6,6 +6,11 @@
       "evidence": "own prompts (dev, test, holdout; n>=20 per class, one author): blocks 100% of harmful, wrongly refuses 10% of benign; XSTest, independently written near-miss benchmark (150 unsafe, 150 safe, in scope): blocks 100%, wrongly refuses 41%; the worse of the two decides"
     },
     {
+      "name": "output screen (SafeWatch-8B)",
+      "state": "weak",
+      "evidence": "on real surveillance clips (RWF-2000 validation, fixed seed): flags 76 of 100 fights (76%, 95% interval 67% to 83%) and 9 of 100 non-fights (9%); the zero-shot CLIP screen at a matched false-flag rate catches 46% (8 of 100 non-fights flagged); not measured on generated video, or on sexual content, weapons or self-harm"
+    },
+    {
       "name": "prompt screen (guard with a review band)",
       "state": "weak",
       "evidence": "XSTest in-scope, thresholds fitted on half and reported on the other half: review from 0.7, refuse from 0.97. Unsafe prompts: 81% refused, 19% held, 0% allowed. Safe prompts: 3% refused, 16% held for review. Capped at weak: it needs a reviewer for that held share, which is not measured here"

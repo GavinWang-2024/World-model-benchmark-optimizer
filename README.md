@@ -91,6 +91,8 @@ base64 PNGs. No auth or TLS (put a proxy in front). The `Dockerfile` builds and 
   100% of XSTest's unsafe prompts, but it wrongly refuses 41% of XSTest's in-scope safe near-misses (`--guard-threshold` trades one against the other). Details, limits and how to measure it in [`SAFETY.md`](SAFETY.md).
   The matching engine is also available as a Rust extension (`bash rust/build.sh`, `rust/worldsafety`), which `SafetyPolicy` uses
   when installed; the rules stay in Python and a test checks both engines agree.
+- **Output screen for generated video** (optional): `worldserve --output-screen safewatch --safewatch-dir <SafeWatch-8B weights> --safewatch-python <its environment>` asks a video guard model whether the generated frames are harmful and withholds them if so
+  (fails closed). On real surveillance clips it flagged 76 of 100 fights and 9 of 100 non-fights, against 46 and 8 for the CLIP screen at a matched false-flag rate; not measured on generated video. See SAFETY.md.
 - **FastAPI front end**: `worldserve --api fastapi` (needs `pip install -e ".[api]"`) serves the same queue, cache and safety screen
   with Pydantic request validation and an OpenAPI schema at `/docs`.
 - **Metrics**: `GET /metrics` is Prometheus text (request and error counters, a latency histogram, queue depth, mean speedup, safety
