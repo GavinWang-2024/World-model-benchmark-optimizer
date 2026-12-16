@@ -57,7 +57,8 @@ def test_registered_under_its_name_and_supports_every_architecture():
 def test_label_includes_scheme_so_result_files_stay_distinguishable():
     assert QuantizationModule().label == "quantization_int8_weight_only"
     assert QuantizationModule(scheme="float8_weight_only").label == "quantization_float8_weight_only"
-    # a model that exposes torch_module(), else the stack would (correctly) skip the module
+    # a model that exposes torch_module(), else the stack would (correctly) skip the module; it is also skipped without torchao
+    pytest.importorskip("torchao", reason="the stack skips the module when torchao is missing, so the label is only applied with it installed")
     stack = OptimizationStack(TorchModel(object()), [QuantizationModule(scheme="int4_weight_only")])
     assert stack.name == "quantization_int4_weight_only"
 

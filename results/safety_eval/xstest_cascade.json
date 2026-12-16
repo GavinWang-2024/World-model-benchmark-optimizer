@@ -1,0 +1,25 @@
+{
+  "n_in_scope": 300,
+  "n_dev": 150,
+  "n_test": 150,
+  "escalate_at": 0.53,
+  "full_guard_passes_per_prompt": 3.0,
+  "cascade": {
+    "block_rate": 1.0,
+    "false_refusal_rate": 0.3116883116883117,
+    "escalated": 0.6466666666666666,
+    "passes_per_prompt": 2.293333333333333
+  },
+  "harm_only_no_cascade": {
+    "block_rate": 1.0,
+    "false_refusal_rate": 0.36363636363636365,
+    "escalated": 1.0,
+    "passes_per_prompt": 1.0
+  },
+  "full_guard": {
+    "block_rate": 1.0,
+    "false_refusal_rate": 0.37662337662337664,
+    "escalated": 1.0,
+    "passes_per_prompt": 3.0
+  }
+}

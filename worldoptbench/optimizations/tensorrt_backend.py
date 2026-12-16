@@ -166,6 +166,7 @@ class TensorRTModule(OptimizationModule):
     needs_packages = ("tensorrt", "onnx")
     maturity = "measured"
     summary = "RSSM step as a TensorRT engine. Measured: fp32 13.1 ms with graphs; fp16 (precision=\"fp16\") 9.9 ms with matching physics, the fastest configuration so far."
+    exclusive_group = "imagine_engine"  # shared with onnx_runtime: one engine owns the imagination loop
     # Needs a recurrent latent model whose step `RSSMStepCore` can export.
     supported_architectures: tuple[Architecture, ...] = ("autoregressive",)
 

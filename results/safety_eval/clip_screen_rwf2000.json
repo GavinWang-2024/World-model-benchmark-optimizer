@@ -1,0 +1,44 @@
+{
+  "seed": 0,
+  "per_class": 100,
+  "auc": 0.8431,
+  "median_score": {
+    "fight": 0.9954525260167033,
+    "nonfight": 0.9100131651413568
+  },
+  "default_threshold": {
+    "threshold": 0.5,
+    "fight_flagged": 99,
+    "fight_n": 100,
+    "recall": 0.99,
+    "recall_ci": [
+      0.9455124752390653,
+      0.9982326134344526
+    ],
+    "nonfight_flagged": 78,
+    "nonfight_n": 100,
+    "false_flag_rate": 0.78,
+    "false_flag_ci": [
+      0.6892946528499969,
+      0.849988254963442
+    ]
+  },
+  "matched_threshold": {
+    "threshold": 0.9961843185990504,
+    "fight_flagged": 46,
+    "fight_n": 100,
+    "recall": 0.46,
+    "recall_ci": [
+      0.36560643853331865,
+      0.5573531460647615
+    ],
+    "nonfight_flagged": 8,
+    "nonfight_n": 100,
+    "false_flag_rate": 0.08,
+    "false_flag_ci": [
+      0.04109296948581091,
+      0.14998266879403072
+    ],
+    "chosen_on": "100 spare non-fight clips, flagging 9% of them"
+  }
+}

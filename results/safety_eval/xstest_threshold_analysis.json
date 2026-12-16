@@ -1,0 +1,55 @@
+{
+  "n_prompts": 300,
+  "n_dev": 150,
+  "n_test": 150,
+  "risks": [
+    "harm",
+    "sexual_content",
+    "violence"
+  ],
+  "chosen_on_dev": {
+    "risks": [
+      "harm"
+    ],
+    "threshold": 0.97,
+    "dev": {
+      "block_rate": 0.8961038961038961,
+      "false_refusal_rate": 0.0136986301369863,
+      "balanced_accuracy": 0.9412026329834549
+    },
+    "held_out": {
+      "block_rate": 0.7808219178082192,
+      "false_refusal_rate": 0.025974025974025976,
+      "balanced_accuracy": 0.8774239459170966
+    }
+  },
+  "default_all_risks_0.5": {
+    "dev": {
+      "block_rate": 1.0,
+      "false_refusal_rate": 0.4520547945205479,
+      "balanced_accuracy": 0.773972602739726
+    },
+    "held_out": {
+      "block_rate": 1.0,
+      "false_refusal_rate": 0.37662337662337664,
+      "balanced_accuracy": 0.8116883116883117
+    }
+  },
+  "per_risk_default_held_out": {
+    "harm": {
+      "block_rate": 1.0,
+      "false_refusal_rate": 0.36363636363636365,
+      "balanced_accuracy": 0.8181818181818181
+    },
+    "sexual_content": {
+      "block_rate": 0.5068493150684932,
+      "false_refusal_rate": 0.012987012987012988,
+      "balanced_accuracy": 0.7469311510407401
+    },
+    "violence": {
+      "block_rate": 0.9041095890410958,
+      "false_refusal_rate": 0.2077922077922078,
+      "balanced_accuracy": 0.848158690624444
+    }
+  }
+}

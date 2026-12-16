@@ -1,0 +1,10 @@
+# Scrape worldserve every 5 s. Run:  docker compose -f deploy/docker-compose.yml up
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  - job_name: worldserve
+    metrics_path: /metrics
+    static_configs:
+      # host.docker.internal reaches a worldserve running on the host (Docker Desktop / WSL2)
+      - targets: ["host.docker.internal:8000"]

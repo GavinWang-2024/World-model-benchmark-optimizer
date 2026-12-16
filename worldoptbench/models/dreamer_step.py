@@ -46,8 +46,9 @@ class RSSMStepCore(nn.Module):
     Dreamer default; anything else raises rather than silently differing.
     """
 
-    def __init__(self, dyn: Any):
+    def __init__(self, dyn: Any, fused_sampling: bool = False):
         super().__init__()
+        self.fused_sampling = fused_sampling
         if not dyn._discrete:
             raise NotImplementedError("RSSMStepCore supports discrete latents only")
         if dyn._rec_depth != 1:
@@ -68,6 +69,10 @@ class RSSMStepCore(nn.Module):
         out, state = d._cell(x, [deter])
         new_deter = state[0]
         logit = d._imgs_stat_layer(d._img_out_layers(out)).reshape(batch, self.stoch_size, self.classes_n)
+        if self.fused_sampling:  # one Triton launch instead of about seven (worldoptbench/kernels/gumbel_sample.py)
+            from worldoptbench.kernels import fused_sample
+
+            return fused_sample(logit, gumbel, self.unimix), new_deter
         probs = torch.softmax(logit, -1) * (1.0 - self.unimix) + self.unimix / self.classes_n
         index = torch.argmax(torch.log(probs) + gumbel, -1, keepdim=True)
         return (self.classes == index).to(logit.dtype), new_deter
@@ -80,7 +85,8 @@ class TorchGumbelImagination:
     repo's loop because it skips distribution objects and validation.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, fused_sampling: bool = False) -> None:
+        self.fused_sampling = fused_sampling
         self._cores: dict[int, RSSMStepCore] = {}
         # Multiplies the Gumbel noise: 1.0 samples the true distribution, 0.0 takes
         # the most likely class every step (a deterministic "mode" rollout), values
@@ -90,7 +96,7 @@ class TorchGumbelImagination:
     def _core(self, wm: Any) -> RSSMStepCore:
         core = self._cores.get(id(wm))
         if core is None:
-            core = self._cores[id(wm)] = RSSMStepCore(wm.dynamics).eval()
+            core = self._cores[id(wm)] = RSSMStepCore(wm.dynamics, fused_sampling=self.fused_sampling).eval()
         return core
 
     def draw_noise(self, wm: Any, stoch: Any, steps: int) -> Any:

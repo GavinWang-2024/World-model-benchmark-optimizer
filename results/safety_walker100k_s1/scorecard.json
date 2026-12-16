@@ -1,0 +1,329 @@
+{
+  "baseline": "baseline",
+  "noise_floor": {
+    "n_repeats": 3,
+    "skill_sd": 0.03145646572366851,
+    "drift_sd": 0.001628876710108076,
+    "curve_sd": 0.005378026341391555
+  },
+  "config": {
+    "noise_k": 2.0,
+    "min_physics_drop": 0.03,
+    "min_drift_shift": 0.005,
+    "min_curve_tolerance": 0.005,
+    "window_seconds": 0.5,
+    "patience_seconds": 0.5,
+    "min_pairwise": 0.8,
+    "require_same_best_policy": true,
+    "fixed_fail_factor": 3.0
+  },
+  "identical_runs": [
+    [
+      "baseline",
+      "cuda_graphs"
+    ],
+    [
+      "gumbel_cuda_graphs",
+      "gumbel_fused_cuda_graphs"
+    ]
+  ],
+  "controls": [
+    "low_rank_0.05",
+    "low_rank_0.25",
+    "low_rank_0.5"
+  ],
+  "gates_can_fail": true,
+  "detection_limit": {
+    "caught": [
+      "low_rank_0.25",
+      "low_rank_0.05"
+    ],
+    "missed": [
+      "low_rank_0.5"
+    ],
+    "mildest_caught": "low_rank_0.25",
+    "severest_missed": "low_rank_0.5",
+    "inconsistent": false
+  },
+  "verdicts": [
+    {
+      "optimization": "bf16_cuda_graphs",
+      "status": "pass",
+      "speedup": 9.621431208164374,
+      "n_repeats": 1,
+      "safe_horizon_seconds": 20.0,
+      "safe_horizon_censored": true,
+      "gates": [
+        {
+          "name": "physics",
+          "status": "pass",
+          "value": 0.0267061610341848,
+          "threshold": 0.0889723209014728,
+          "detail": "skill 0.196 vs baseline 0.223: drop +0.027, allowed 0.089"
+        },
+        {
+          "name": "drift",
+          "status": "pass",
+          "value": 0.0005931608856109689,
+          "threshold": 0.005,
+          "detail": "drift -0.0013/s vs baseline -0.0008/s: worsening +0.0006, allowed 0.0050"
+        },
+        {
+          "name": "horizon",
+          "status": "pass",
+          "value": 20.0,
+          "threshold": 20.0,
+          "detail": "stays within noise of the original for >= 20 s (never crossed) of 20 s tested (tolerance 0.0152)"
+        }
+      ]
+    },
+    {
+      "optimization": "cuda_graphs",
+      "status": "pass",
+      "speedup": 11.121580438180217,
+      "n_repeats": 1,
+      "safe_horizon_seconds": 20.0,
+      "safe_horizon_censored": true,
+      "gates": [
+        {
+          "name": "physics",
+          "status": "pass",
+          "value": 4.529005115383455e-09,
+          "threshold": 0.0889723209014728,
+          "detail": "skill 0.223 vs baseline 0.223: drop +0.000, allowed 0.089"
+        },
+        {
+          "name": "drift",
+          "status": "pass",
+          "value": 3.8744556337105135e-10,
+          "threshold": 0.005,
+          "detail": "drift -0.0008/s vs baseline -0.0008/s: worsening +0.0000, allowed 0.0050"
+        },
+        {
+          "name": "horizon",
+          "status": "pass",
+          "value": 20.0,
+          "threshold": 20.0,
+          "detail": "stays within noise of the original for >= 20 s (never crossed) of 20 s tested (tolerance 0.0152)"
+        }
+      ]
+    },
+    {
+      "optimization": "gumbel_cuda_graphs",
+      "status": "pass",
+      "speedup": 13.430718744866452,
+      "n_repeats": 1,
+      "safe_horizon_seconds": 20.0,
+      "safe_horizon_censored": true,
+      "gates": [
+        {
+          "name": "physics",
+          "status": "pass",
+          "value": -0.007962411583894213,
+          "threshold": 0.0889723209014728,
+          "detail": "skill 0.231 vs baseline 0.223: drop -0.008, allowed 0.089"
+        },
+        {
+          "name": "drift",
+          "status": "pass",
+          "value": -0.00763537632950107,
+          "threshold": 0.005,
+          "detail": "drift +0.0069/s vs baseline -0.0008/s: worsening -0.0076, allowed 0.0050"
+        },
+        {
+          "name": "horizon",
+          "status": "pass",
+          "value": 20.0,
+          "threshold": 20.0,
+          "detail": "stays within noise of the original for >= 20 s (never crossed) of 20 s tested (tolerance 0.0152)"
+        }
+      ]
+    },
+    {
+      "optimization": "gumbel_fused_cuda_graphs",
+      "status": "pass",
+      "speedup": 14.490348808700757,
+      "n_repeats": 1,
+      "safe_horizon_seconds": 20.0,
+      "safe_horizon_censored": true,
+      "gates": [
+        {
+          "name": "physics",
+          "status": "pass",
+          "value": -0.007962416983542386,
+          "threshold": 0.0889723209014728,
+          "detail": "skill 0.231 vs baseline 0.223: drop -0.008, allowed 0.089"
+        },
+        {
+          "name": "drift",
+          "status": "pass",
+          "value": -0.007635376243960292,
+          "threshold": 0.005,
+          "detail": "drift +0.0069/s vs baseline -0.0008/s: worsening -0.0076, allowed 0.0050"
+        },
+        {
+          "name": "horizon",
+          "status": "pass",
+          "value": 20.0,
+          "threshold": 20.0,
+          "detail": "stays within noise of the original for >= 20 s (never crossed) of 20 s tested (tolerance 0.0152)"
+        }
+      ]
+    },
+    {
+      "optimization": "low_rank_0.05",
+      "status": "fail",
+      "speedup": 11.862209249527778,
+      "n_repeats": 1,
+      "safe_horizon_seconds": 0.8500000000000001,
+      "safe_horizon_censored": false,
+      "gates": [
+        {
+          "name": "physics",
+          "status": "fail",
+          "value": 0.15349487168907155,
+          "threshold": 0.0889723209014728,
+          "detail": "skill 0.070 vs baseline 0.223: drop +0.153, allowed 0.089"
+        },
+        {
+          "name": "drift",
+          "status": "pass",
+          "value": -0.003416973788333425,
+          "threshold": 0.005,
+          "detail": "drift +0.0027/s vs baseline -0.0008/s: worsening -0.0034, allowed 0.0050"
+        },
+        {
+          "name": "horizon",
+          "status": "fail",
+          "value": 0.8500000000000001,
+          "threshold": 20.0,
+          "detail": "stays within noise of the original for 0.85 s of 20 s tested (tolerance 0.0152)"
+        }
+      ]
+    },
+    {
+      "optimization": "low_rank_0.25",
+      "status": "fail",
+      "speedup": 11.539366012019373,
+      "n_repeats": 1,
+      "safe_horizon_seconds": 1.0,
+      "safe_horizon_censored": false,
+      "gates": [
+        {
+          "name": "physics",
+          "status": "fail",
+          "value": 0.12964811530758755,
+          "threshold": 0.0889723209014728,
+          "detail": "skill 0.093 vs baseline 0.223: drop +0.130, allowed 0.089"
+        },
+        {
+          "name": "drift",
+          "status": "pass",
+          "value": -0.002795298635095575,
+          "threshold": 0.005,
+          "detail": "drift +0.0020/s vs baseline -0.0008/s: worsening -0.0028, allowed 0.0050"
+        },
+        {
+          "name": "horizon",
+          "status": "fail",
+          "value": 1.0,
+          "threshold": 20.0,
+          "detail": "stays within noise of the original for 1 s of 20 s tested (tolerance 0.0152)"
+        }
+      ]
+    },
+    {
+      "optimization": "low_rank_0.5",
+      "status": "pass",
+      "speedup": 10.422062622931747,
+      "n_repeats": 1,
+      "safe_horizon_seconds": 20.0,
+      "safe_horizon_censored": true,
+      "gates": [
+        {
+          "name": "physics",
+          "status": "pass",
+          "value": 0.010420210217250203,
+          "threshold": 0.0889723209014728,
+          "detail": "skill 0.213 vs baseline 0.223: drop +0.010, allowed 0.089"
+        },
+        {
+          "name": "drift",
+          "status": "pass",
+          "value": -0.002558265033607926,
+          "threshold": 0.005,
+          "detail": "drift +0.0018/s vs baseline -0.0008/s: worsening -0.0026, allowed 0.0050"
+        },
+        {
+          "name": "horizon",
+          "status": "pass",
+          "value": 20.0,
+          "threshold": 20.0,
+          "detail": "stays within noise of the original for >= 20 s (never crossed) of 20 s tested (tolerance 0.0152)"
+        }
+      ]
+    },
+    {
+      "optimization": "onnx_runtime",
+      "status": "pass",
+      "speedup": 3.515996254786059,
+      "n_repeats": 1,
+      "safe_horizon_seconds": 20.0,
+      "safe_horizon_censored": true,
+      "gates": [
+        {
+          "name": "physics",
+          "status": "pass",
+          "value": -0.007963033189472307,
+          "threshold": 0.0889723209014728,
+          "detail": "skill 0.231 vs baseline 0.223: drop -0.008, allowed 0.089"
+        },
+        {
+          "name": "drift",
+          "status": "pass",
+          "value": -0.0076352391332074575,
+          "threshold": 0.005,
+          "detail": "drift +0.0069/s vs baseline -0.0008/s: worsening -0.0076, allowed 0.0050"
+        },
+        {
+          "name": "horizon",
+          "status": "pass",
+          "value": 20.0,
+          "threshold": 20.0,
+          "detail": "stays within noise of the original for >= 20 s (never crossed) of 20 s tested (tolerance 0.0152)"
+        }
+      ]
+    },
+    {
+      "optimization": "tensorrt_cuda_graphs",
+      "status": "pass",
+      "speedup": 17.20941605869303,
+      "n_repeats": 1,
+      "safe_horizon_seconds": 20.0,
+      "safe_horizon_censored": true,
+      "gates": [
+        {
+          "name": "physics",
+          "status": "pass",
+          "value": -0.007962755556982865,
+          "threshold": 0.0889723209014728,
+          "detail": "skill 0.231 vs baseline 0.223: drop -0.008, allowed 0.089"
+        },
+        {
+          "name": "drift",
+          "status": "pass",
+          "value": -0.007635319239299906,
+          "threshold": 0.005,
+          "detail": "drift +0.0069/s vs baseline -0.0008/s: worsening -0.0076, allowed 0.0050"
+        },
+        {
+          "name": "horizon",
+          "status": "pass",
+          "value": 20.0,
+          "threshold": 20.0,
+          "detail": "stays within noise of the original for >= 20 s (never crossed) of 20 s tested (tolerance 0.0152)"
+        }
+      ]
+    }
+  ]
+}

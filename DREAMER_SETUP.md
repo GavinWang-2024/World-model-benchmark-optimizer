@@ -317,3 +317,22 @@ The decoder's share grows once the dynamics step is fast, so the saving is large
 | 120 s | 2400 / 2400 | 99-109 ms (three runs) | 0.83-0.90 | 246 MB |
 
 Cost grows linearly with the horizon and the held memory is identical to the Windows run. The eager baseline is again noisy (21-43 ms per simulated second across runs; 3.2 s at 120 s here, 2.6 s before), so quote the optimized absolute latencies, not a ratio.
+
+## Imagination-step engines compared, plus a fused Triton sampler (WSL2, 2026-12-13, `scripts/bench_dreamer_engines.sh`)
+
+Same standard set (12 rollouts: 3 scenarios x horizons 2/5/10/20 s) for every row, GPU otherwise idle, RTX 5070 Ti laptop GPU, torch 2.11+cu128, Triton 3.6, TensorRT 11.5, ONNX Runtime 1.32 (CUDA provider). **The checkpoint is the small smoke model (`logdir/smoke`), not the trained walker**, which the speed results do not depend on (see above) but which means physics numbers from these runs mean nothing. **Each row is a single run**, so there is no run-to-run noise estimate; differences of a few percent should not be trusted. Raw files: `results/engines/`.
+
+| configuration | mean latency | speedup vs repo loop |
+|---|---|---|
+| repo loop (baseline) | 292.6 ms | 1.00x |
+| CUDA graphs | 30.3 ms | 8.84x |
+| TensorRT fp32 + CUDA graphs | 19.9 ms | 13.33x |
+| Gumbel (pure PyTorch) + CUDA graphs | 21.8 ms | 12.31x |
+| Gumbel with the fused Triton sampler + CUDA graphs | 21.2 ms | 12.61x |
+| ONNX Runtime (no graphs: not capturable) | 105.6 ms | 2.63x |
+| Gumbel (pure PyTorch), eager | 93.8 ms | 3.19x |
+| Gumbel with the fused Triton sampler, eager | 80.8 ms | 3.63x |
+
+* **The fused sampler** (`gumbel_sampling(fused=True)`, `worldoptbench/kernels/gumbel_sample.py`) replaces about seven small kernels per step with one. On its own it is 6.4x faster (94 us to 15 us per call, `scripts/bench_gumbel_kernel.py`), and it returns exactly the same samples as the PyTorch computation in float32 (`tests/test_gumbel_kernel.py`). End to end it saves **14% when running eagerly** (93.8 to 80.8 ms) but only **about 3% inside a CUDA graph** (21.8 to 21.2 ms), which is the size of the gap a single run cannot separate from noise. This is what the launch-bound result predicts: graphs already remove the launch cost that fusion would save, so the kernel matters only where graphs are not used.
+* **ONNX Runtime is slower than plain PyTorch here** (105.6 against 93.8 ms eager) and far behind TensorRT with graphs. It runs on its own CUDA stream, so it cannot be captured by `cuda_graphs` and pays a launch per step plus the IO-binding overhead, and for a model this small that dominates. It does reproduce the PyTorch reference sample for sample given the same noise (`tests/test_onnx_runtime.py`).
+* TensorRT is fp32 in this table. Compare rows only within it: the absolute latencies here (WSL2, smoke checkpoint, one run each) are higher than the tables above (Windows, trained walker; TensorRT fp32 13.1 ms and fp16 9.9 ms with graphs), so do not read this table's 19.9 ms against those.

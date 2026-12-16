@@ -1,0 +1,31 @@
+{
+  "uid": "worldserve",
+  "title": "worldserve",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": {"from": "now-15m", "to": "now"},
+  "panels": [
+    {"id": 1, "type": "timeseries", "title": "Requests per second", "gridPos": {"x": 0, "y": 0, "w": 8, "h": 8},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"expr": "rate(worldserve_requests_total[1m])", "legendFormat": "{{model}} / {{stack}}"}]},
+    {"id": 2, "type": "timeseries", "title": "Latency p50 / p95 (seconds)", "gridPos": {"x": 8, "y": 0, "w": 8, "h": 8},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [
+       {"expr": "histogram_quantile(0.5, sum by (le, model) (rate(worldserve_request_latency_seconds_bucket[1m])))", "legendFormat": "p50 {{model}}"},
+       {"expr": "histogram_quantile(0.95, sum by (le, model) (rate(worldserve_request_latency_seconds_bucket[1m])))", "legendFormat": "p95 {{model}}"}]},
+    {"id": 3, "type": "timeseries", "title": "Queue depth", "gridPos": {"x": 16, "y": 0, "w": 8, "h": 8},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"expr": "worldserve_queue_depth", "legendFormat": "{{model}}"}]},
+    {"id": 4, "type": "stat", "title": "Mean speedup over baseline", "gridPos": {"x": 0, "y": 8, "w": 6, "h": 6},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"expr": "worldserve_speedup_mean"}], "fieldConfig": {"defaults": {"unit": "x"}}},
+    {"id": 5, "type": "timeseries", "title": "Errors and cache hits per second", "gridPos": {"x": 6, "y": 8, "w": 9, "h": 6},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"expr": "rate(worldserve_errors_total[1m])", "legendFormat": "errors"},
+                 {"expr": "rate(worldserve_cache_hits_total[1m])", "legendFormat": "cache hits"}]},
+    {"id": 6, "type": "timeseries", "title": "Safety refusals per minute, by category", "gridPos": {"x": 15, "y": 8, "w": 9, "h": 6},
+     "datasource": {"type": "prometheus", "uid": "prometheus"},
+     "targets": [{"expr": "sum by (category) (increase(worldserve_safety_refusals_total[1m]))", "legendFormat": "{{category}}"}]}
+  ]
+}

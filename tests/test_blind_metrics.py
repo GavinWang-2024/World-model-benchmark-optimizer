@@ -86,6 +86,7 @@ def test_too_few_frames_is_rejected():
 
 
 def test_visual_metrics_carry_the_blind_statistics_only_with_a_reference():
+    pytest.importorskip("torch")  # compute_visual_metrics measures temporal consistency with torch
     frames = _scene()
     without = compute_visual_metrics(frames)
     assert without.blind is None and without.blind_ratio is None and without.style_deviation is None

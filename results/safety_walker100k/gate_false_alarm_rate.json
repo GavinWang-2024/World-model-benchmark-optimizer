@@ -1,0 +1,29 @@
+{
+  "n_runs": 10,
+  "any_fail": 0,
+  "any_fail_rate": 0.0,
+  "any_fail_ci95": [
+    0.0,
+    0.3084971078187607
+  ],
+  "per_gate_fail": {
+    "drift": 0,
+    "horizon": 0,
+    "physics": 0
+  },
+  "per_gate_ci95": {
+    "drift": [
+      0.0,
+      0.3084971078187607
+    ],
+    "horizon": [
+      0.0,
+      0.3084971078187607
+    ],
+    "physics": [
+      0.0,
+      0.3084971078187607
+    ]
+  },
+  "noise_estimated": true
+}

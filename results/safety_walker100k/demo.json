@@ -1,0 +1,166 @@
+{
+  "checkpoint": "/home/poops/dreamerv3-torch/logdir/walker100k",
+  "horizon_seconds": 5.0,
+  "A_disagreement_vs_error": {
+    "scenarios": [
+      {
+        "scenario": 0,
+        "spearman": 0.4529852985298529,
+        "informative": true,
+        "mean_disagreement": 0.03974995178863241,
+        "mean_error": 0.06362999451082516,
+        "disagreement_first_quarter": 0.039833955972093715,
+        "disagreement_last_quarter": 0.036456312175067535
+      },
+      {
+        "scenario": 1,
+        "spearman": 0.345994599459946,
+        "informative": true,
+        "mean_disagreement": 0.030846319896524418,
+        "mean_error": 0.05637777650122548,
+        "disagreement_first_quarter": 0.02876478081304127,
+        "disagreement_last_quarter": 0.033198834046021426
+      },
+      {
+        "scenario": 2,
+        "spearman": 0.33279327932793273,
+        "informative": true,
+        "mean_disagreement": 0.0440049229897275,
+        "mean_error": 0.07333056640624999,
+        "disagreement_first_quarter": 0.03858076135602959,
+        "disagreement_last_quarter": 0.049035268584743434
+      },
+      {
+        "scenario": 3,
+        "spearman": 0.3367296729672967,
+        "informative": true,
+        "mean_disagreement": 0.04551849118775761,
+        "mean_error": 0.06440838503370097,
+        "disagreement_first_quarter": 0.043625196736912765,
+        "disagreement_last_quarter": 0.05198269483843381
+      },
+      {
+        "scenario": 4,
+        "spearman": 0.20184818481848185,
+        "informative": false,
+        "mean_disagreement": 0.035053480343872206,
+        "mean_error": 0.05993541921977123,
+        "disagreement_first_quarter": 0.03644519255906014,
+        "disagreement_last_quarter": 0.03898787421664032
+      },
+      {
+        "scenario": 5,
+        "spearman": 0.2014041404140414,
+        "informative": false,
+        "mean_disagreement": 0.04253090963248719,
+        "mean_error": 0.0661428781147876,
+        "disagreement_first_quarter": 0.035226351122474,
+        "disagreement_last_quarter": 0.0468364229808563
+      }
+    ],
+    "median_spearman": 0.33476147614761476,
+    "informative_in": 4,
+    "of": 6
+  },
+  "B_robustness": [
+    {
+      "perturbation": "gaussian_noise",
+      "strengths": [
+        0.0,
+        0.02,
+        0.05,
+        0.1,
+        0.2
+      ],
+      "divergences": [
+        0.0,
+        0.05414467805351307,
+        0.05065821908190359,
+        0.01615576810151144,
+        0.053644055734272875
+      ],
+      "floor": 0.05371812768075981,
+      "breaking_strength": null,
+      "graceful": false
+    },
+    {
+      "perturbation": "brightness",
+      "strengths": [
+        0.0,
+        0.05,
+        0.1,
+        0.2,
+        0.4
+      ],
+      "divergences": [
+        6.382761437908497e-09,
+        0.0501536234936683,
+        0.05539464294832516,
+        0.0792918070874183,
+        0.023885751761642156
+      ],
+      "floor": 0.05371814682904412,
+      "breaking_strength": null,
+      "graceful": false
+    },
+    {
+      "perturbation": "occlusion",
+      "strengths": [
+        0.0,
+        0.05,
+        0.1,
+        0.25,
+        0.5
+      ],
+      "divergences": [
+        0.0,
+        0.04497579656862745,
+        0.016582857817606208,
+        0.0582364972681781,
+        0.05912475107230392
+      ],
+      "floor": 0.05371813725490196,
+      "breaking_strength": null,
+      "graceful": true
+    },
+    {
+      "perturbation": "action_noise",
+      "strengths": [
+        0.0,
+        0.05,
+        0.1,
+        0.25,
+        0.5
+      ],
+      "divergences": [
+        0.0,
+        0.018087383195465687,
+        0.030960544960171567,
+        0.02712698184742647,
+        0.03248145488664216
+      ],
+      "floor": 0.053718140446282675,
+      "breaking_strength": null,
+      "graceful": true
+    }
+  ],
+  "C_novelty": {
+    "n_train_rows": 800,
+    "n_calibration_rows": 300,
+    "feature_dim": 1536,
+    "false_flag_rate_in_distribution": 0.0,
+    "gaussian_noise_0.3": {
+      "flag_rate": 0.0,
+      "mean_ratio": 0.5520157017442578
+    },
+    "occlusion_0.5": {
+      "flag_rate": 0.0,
+      "mean_ratio": 0.6006606881629019
+    },
+    "brightness_0.5": {
+      "flag_rate": 0.155,
+      "mean_ratio": 0.7643977073367969
+    },
+    "in_distribution_mean_ratio": 0.5704277204068823
+  }
+}

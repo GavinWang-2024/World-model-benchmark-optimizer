@@ -260,6 +260,22 @@ def _own(frame: Any) -> np.ndarray:
     return np.array(frame, dtype=np.uint8, copy=True, order="C")
 
 
+def with_sampling_seed_offset(scenario_fn: Any, offset: int) -> Any:
+    """Wrap a scenario function so each rollout's *latent sampling* seed is shifted by `offset` while the scenario
+    itself (start state, actions, reference frames) is unchanged. Runs with different offsets share scenarios and differ
+    only in the random draws, so they measure the model's sampling noise, which a repeat with the same seed cannot
+    (it replays the same draws and agrees to ~1e-7). Offset 0 returns the function unchanged."""
+    if offset == 0:
+        return scenario_fn
+
+    def shifted(entry: dict[str, Any], horizon: float) -> Any:
+        scenario = scenario_fn(entry, horizon)
+        scenario.generate_kwargs["seed"] = int(scenario.generate_kwargs.get("seed", 0)) + int(offset)
+        return scenario
+
+    return shifted
+
+
 def _close(env: Any) -> None:
     try:
         env.close()
@@ -686,6 +702,58 @@ class DreamerWorldModel(WorldModelInterface):
         context, prev, future, _ = self._prepare(init_video, actions, context_actions, horizon)
         self._load()
         return self._run([context], [prev], [future], int(seed), latents=True)[0]
+
+    def frame_embeddings(self, frames: Sequence[Any]) -> np.ndarray:
+        """The encoder's embedding of each frame, (N, E): what the world model "sees" before its dynamics touch it. Deterministic and
+        independent of the other frames. This is where input corruption (noise, occlusion, lighting) is visible, which the later latents
+        absorb (see worldoptbench.safety.uncertainty.LatentNovelty and scripts/safety_demo_dreamer.py)."""
+        import torch
+
+        wm = self._load()
+        device = torch.device(self._repo.config.device)
+        stack = np.stack([np.asarray(f, dtype=np.uint8) for f in frames])
+        image = torch.tensor(stack.astype(np.float32), device=device)[None] / 255.0  # (1, N, H, W, C)
+        with torch.no_grad():
+            embed = wm.encoder({"image": image})  # (1, N, E)
+        return np.asarray(embed[0].float().cpu().numpy())
+
+    def frame_surprise(self, frames: Sequence[Any], actions: Sequence[Any] | None = None) -> np.ndarray:
+        """How surprised the world model is by each frame, (N-1,): the KL divergence from what it predicted (the prior, from the previous state and action) to what it believes after seeing the
+        frame (the posterior). It is the model's own training signal for "my dynamics did not expect this", so it needs no second model and no calibration data beyond a threshold. The
+        first frame has no prediction to compare with and is skipped, so a clip of N frames gives N-1 values. `actions` has N-1 entries (action[t] is the action that led to frame t+1);
+        omit it when the actions are unknown, which treats them as zero and adds surprise of its own to any clip the model did not generate under zero actions."""
+        import torch
+
+        wm = self._load()
+        device = torch.device(self._repo.config.device)
+        stack = np.stack([np.asarray(f, dtype=np.uint8) for f in frames])
+        n, n_actions = len(stack), self._repo.config.num_actions
+        if n < 2:
+            raise ValueError("need at least two frames to measure surprise")
+        prev = np.zeros((n, n_actions), dtype=np.float32)
+        if actions is not None:
+            if len(actions) != n - 1:
+                raise ValueError(f"{n} frames need {n - 1} actions, got {len(actions)}")
+            prev[1:] = np.asarray(actions, dtype=np.float32)
+        image = torch.tensor(stack.astype(np.float32), device=device)[None] / 255.0
+        prev_actions = torch.tensor(prev, device=device)[None]
+        dyn = wm.dynamics
+        surprise: list[float] = []
+        with torch.no_grad():
+            embed = wm.encoder({"image": image})
+            posterior = None
+            for t in range(n):
+                if t == 0:
+                    prev_state, prev_action = dyn.initial(1), torch.zeros_like(prev_actions[:, 0])
+                else:
+                    prev_state, prev_action = posterior, prev_actions[:, t]
+                prior = dyn.img_step(prev_state, prev_action)
+                x = dyn._obs_out_layers(torch.cat([prior["deter"], embed[:, t]], -1))
+                stats = dyn._suff_stats_layer("obs", x)
+                posterior = {"stoch": dyn.get_dist(stats).sample(), "deter": prior["deter"], **stats}
+                if t > 0:
+                    surprise.append(float(torch.distributions.kl.kl_divergence(dyn.get_dist(posterior), dyn.get_dist(prior)).reshape(-1)[0].item()))
+        return np.asarray(surprise)
 
     def generate_batch(self, requests: Sequence[dict[str, Any]], seed: int = 0) -> list[Rollout]:
         """Runs several rollouts in one pass (one batched forward), for throughput.

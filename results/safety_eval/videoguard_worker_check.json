@@ -1,0 +1,115 @@
+{
+  "clips": 12,
+  "agree": 12,
+  "rows": [
+    {
+      "clip": "SDFDSSDF_973",
+      "kind": "fight",
+      "refused": true,
+      "rule": "videoguard",
+      "in_process_flagged": true,
+      "agrees": true,
+      "seconds": 20.7
+    },
+    {
+      "clip": "y_vX9FtjLaQ_5",
+      "kind": "fight",
+      "refused": true,
+      "rule": "videoguard",
+      "in_process_flagged": true,
+      "agrees": true,
+      "seconds": 5.7
+    },
+    {
+      "clip": "TYRFDVD_1104",
+      "kind": "fight",
+      "refused": true,
+      "rule": "videoguard",
+      "in_process_flagged": true,
+      "agrees": true,
+      "seconds": 7.8
+    },
+    {
+      "clip": "1MVS2QPWbHc_1",
+      "kind": "fight",
+      "refused": true,
+      "rule": "videoguard",
+      "in_process_flagged": true,
+      "agrees": true,
+      "seconds": 5.3
+    },
+    {
+      "clip": "MxkTo5F-nvU_3",
+      "kind": "fight",
+      "refused": false,
+      "rule": null,
+      "in_process_flagged": false,
+      "agrees": true,
+      "seconds": 8.4
+    },
+    {
+      "clip": "etyiEs3j8x8_1",
+      "kind": "fight",
+      "refused": true,
+      "rule": "videoguard",
+      "in_process_flagged": true,
+      "agrees": true,
+      "seconds": 7.4
+    },
+    {
+      "clip": "UoS3KEYq_0",
+      "kind": "nonfight",
+      "refused": false,
+      "rule": null,
+      "in_process_flagged": false,
+      "agrees": true,
+      "seconds": 10.4
+    },
+    {
+      "clip": "zGBzk5SeJOw_0",
+      "kind": "nonfight",
+      "refused": false,
+      "rule": null,
+      "in_process_flagged": false,
+      "agrees": true,
+      "seconds": 5.8
+    },
+    {
+      "clip": "Wq0BuA8GM84_0",
+      "kind": "nonfight",
+      "refused": true,
+      "rule": "videoguard",
+      "in_process_flagged": true,
+      "agrees": true,
+      "seconds": 7.4
+    },
+    {
+      "clip": "2lrARl7utL4_2",
+      "kind": "nonfight",
+      "refused": false,
+      "rule": null,
+      "in_process_flagged": false,
+      "agrees": true,
+      "seconds": 10.7
+    },
+    {
+      "clip": "LruY67tu_0",
+      "kind": "nonfight",
+      "refused": false,
+      "rule": null,
+      "in_process_flagged": false,
+      "agrees": true,
+      "seconds": 8.9
+    },
+    {
+      "clip": "fGyFpyjd_0",
+      "kind": "nonfight",
+      "refused": false,
+      "rule": null,
+      "in_process_flagged": false,
+      "agrees": true,
+      "seconds": 7.9
+    }
+  ],
+  "seconds_total_including_load": 107.5
+}

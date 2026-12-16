@@ -451,3 +451,124 @@ def test_start_warms_up_only_once():
         assert len(model.calls) == 1
     finally:
         server.stop()
+
+
+# ---- Prometheus metrics ----------------------------------------------------------------------------
+
+
+def test_metrics_endpoint_reports_requests_latency_buckets_and_safety_refusals():
+    from worldoptbench.safety import SafetyPolicy, SafetyRefusal
+
+    server = _server(safety=SafetyPolicy())
+    httpd = make_http_server(server, port=0)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    try:
+        base = f"http://127.0.0.1:{httpd.server_address[1]}"
+        server.generate({"prompt": "A red ball rolls.", "horizon": 1})
+        with pytest.raises(SafetyRefusal):
+            server.generate({"prompt": "A man stabs a woman.", "horizon": 1})
+        with urllib.request.urlopen(base + "/metrics", timeout=10) as response:
+            text = response.read().decode()
+            assert response.headers["Content-Type"].startswith("text/plain")
+        assert 'worldserve_requests_total{model="fake"' in text and "} 1\n" in text
+        assert 'worldserve_request_latency_seconds_bucket{model="fake"' in text and 'le="+Inf"} 1' in text
+        assert "worldserve_request_latency_seconds_count" in text
+        assert 'worldserve_safety_refusals_total{model="fake"' in text and 'category="violence_against_people"} 1' in text
+        assert "stab" not in text  # no prompt text in the metrics
+        # histogram buckets are cumulative and end at the total
+        counts = [int(line.rsplit(" ", 1)[1]) for line in text.splitlines() if line.startswith("worldserve_request_latency_seconds_bucket")]
+        assert counts == sorted(counts) and counts[-1] == 1
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+        server.stop()
+
+
+# ---- provenance ------------------------------------------------------------------------------------------
+
+
+def test_responses_carry_a_manifest_that_verifies_against_the_returned_frames_and_not_against_edited_ones():
+    from worldoptbench.safety.provenance import verify_manifest
+
+    server = _server(provenance_key=b"k")
+    try:
+        response = server.generate({"prompt": "A red ball rolls.", "horizon": 1, "seed": 7, "format": "npy"})
+        frames = list(np.load(io.BytesIO(base64.b64decode(response["frames_npy_b64"]))))
+        manifest = response["provenance"]
+        assert manifest["model"] == "fake" and manifest["seed"] == 7 and "red ball" not in str(manifest)
+        assert verify_manifest(frames, manifest, b"k").ok
+        frames[0] = frames[0] + 1
+        assert not verify_manifest(frames, manifest, b"k").ok
+        assert "provenance" not in _plain_response()
+    finally:
+        server.stop()
+
+
+def _plain_response():
+    server = _server()
+    try:
+        return server.generate({"prompt": "A red ball rolls.", "horizon": 1})
+    finally:
+        server.stop()
+
+
+def test_the_guard_threshold_reaches_the_policy_without_loading_the_model():
+    from worldoptbench.serve import _safety_policy
+
+    policy = _safety_policy("guard", 0.9)
+    assert policy.classifier.threshold == 0.9 and policy.rules == []
+    assert _safety_policy("guard").classifier.threshold == 0.5  # the measured default
+    assert _safety_policy("off") is None and _safety_policy("on").rules  # the pattern screen keeps its rules
+
+
+def test_the_guard_cascade_flag_reaches_the_policy():
+    from worldoptbench.serve import _safety_policy
+
+    assert _safety_policy("guard", 0.5, True).classifier.escalate_from == "harm"
+    assert _safety_policy("guard", 0.5).classifier.escalate_from is None
+
+
+def test_a_held_request_gets_202_and_is_not_run_and_is_counted_in_the_metrics():
+    from worldoptbench.safety import SafetyPolicy
+    from worldoptbench.safety.learned import GuardLLMClassifier
+
+    guard = GuardLLMClassifier("m", {"harm": "harmful_content"}, threshold=0.97, review_at=0.7,
+                               prob_fn=lambda text, risk: {"held prompt": 0.8, "refused prompt": 0.99}.get(text, 0.0))
+    model = FakeModel()
+    server = _server(model, safety=SafetyPolicy(rules=[], classifier=guard, backend="python"), review_token="a-long-enough-token")
+    httpd = make_http_server(server, port=0)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    try:
+        base = f"http://127.0.0.1:{httpd.server_address[1]}"
+
+        def post(prompt):
+            req = urllib.request.Request(base + "/generate", data=json.dumps({"prompt": prompt, "horizon": 1}).encode(), method="POST")
+            try:
+                with urllib.request.urlopen(req, timeout=10) as r:
+                    return r.status, json.loads(r.read())
+            except urllib.error.HTTPError as e:
+                return e.code, json.loads(e.read())
+
+        held_status, held = post("held prompt")
+        refused_status, refused = post("refused prompt")
+        ok_status, _ = post("a fine prompt")
+        assert (held_status, refused_status, ok_status) == (202, 422, 200)
+        assert held["status"] == "held_for_review" and len(held["id"]) == 32 and "error" not in held and refused["error"] == "refused by the safety policy"
+        assert len(model.calls) == 1  # only the allowed prompt ran
+        profile = server.profile()["safety"]
+        assert profile["held"] == 1 and profile["refused"] == 1
+        with urllib.request.urlopen(base + "/metrics", timeout=10) as r:
+            text = r.read().decode()
+        assert "worldserve_safety_held_total" in text and 'worldserve_safety_held_total{model="fake"' in text
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+        server.stop()
+
+
+def test_the_guard_review_flag_reaches_the_policy():
+    from worldoptbench.serve import _safety_policy
+
+    policy = _safety_policy("guard", 0.97, False, 0.7)
+    assert policy.classifier.review_at == 0.7 and policy.classifier.threshold == 0.97
+    assert _safety_policy("guard").classifier.review_at is None
