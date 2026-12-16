@@ -87,7 +87,7 @@ class LatentNovelty:
     def ratio(self, features: Any) -> np.ndarray:
         self._check(need_threshold=True)
         assert self.threshold is not None
-        return self.distance(features) / max(self.threshold, 1e-12)
+        return np.asarray(self.distance(features) / max(self.threshold, 1e-12))
 
     def flag(self, features: Any) -> np.ndarray:
         """True where a state is further out than `quantile` of the held-out in-distribution data."""
