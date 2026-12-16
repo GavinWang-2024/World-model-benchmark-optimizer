@@ -422,6 +422,23 @@ A second walker (`logdir/walker100k_s1`, the same recipe with `--seed 1`) finish
 * **This is two models, one simulator, 12 scenarios**; a larger ensemble might behave differently, and the error here is the first model's, not the ensemble's. What it does show is that a second checkpoint is not an automatic
   upgrade over the free signal of resampling one model. (The within-model median here, 0.40, is higher than the 0.33 measured earlier on 6 scenarios with 5 seeds; the two are consistent given the spread across scenarios.)
 
+## Replication of the gate validation on the second walker
+
+The sweep was repeated on `walker100k_s1` (baseline, two reseeded baselines, each candidate once, and the low-rank controls at 0.05, 0.25 and 0.5; `results/safety_walker100k_s1`, `results/safety_scorecard_walker100k_s1.md`):
+
+| | first walker (return 387) | second walker (return 526) |
+|---|---|---|
+| positive control, low-rank 0.05 | fails (skill -0.211, error departs at 0 s) | fails (skill -0.153, departs at 0.85 s) |
+| positive control, low-rank 0.25 | fails (drift and horizon) | fails (skill -0.130, departs at 1 s) |
+| low-rank 0.5 | **fails** on the horizon gate (all 4 runs, departs near 5 s) | **passes** (skill -0.010, never departs) |
+| CUDA graphs, bf16, Gumbel, fused Gumbel, TensorRT, ONNX Runtime | all pass | all pass |
+
+* **The headline replicates:** the gates fail severely damaged models and pass the real optimizations, on two independently trained models.
+* **How mild a defect they catch depends on the model.** 0.5 is caught on one walker and not the other, so the detection limit reported above is a property of that model's sensitivity, not a constant of the gates. A claim about
+  "the damage the gates can detect" needs the graded controls re-run on each model it is applied to.
+* int8 was again not recorded (torchao missing); no ranking, planning or uncertainty data for this walker, so only the optimization gates were replicated.
+* Each candidate was run once here; the repeats and the false-alarm study were done on the first walker only.
+
 ## Status of every part
 
 | part | module | state |
@@ -433,7 +450,7 @@ A second walker (`logdir/walker100k_s1`, the same recipe with `--seed 1`) finish
 | gate detection limit and false alarms | `scorecard`, `gates` | caught: every graded defect at a quarter of full rank or below, plus 0.5 (horizon gate only); missed: 0.35 and 0.75 even with four runs each (the ordering is not clean); 0 of 10 unchanged runs failed (interval up to 31%) |
 | frame screen, zero-shot (CLIP) | `frames` | logic tested with stand-in embeddings; **measured on real benign renders and it fails**: 9 of 12 ordinary walker clips flagged, so the default concepts are unusable on stylised footage; never measured on harmful images |
 | signed provenance manifest | `provenance` | built, tested, wired into the server; a tamper-evident record, not a watermark |
-| optimization gates and scorecard | `horizon`, `gates`, `scorecard` | **validated on a trained walker**: both destructive positive controls fail, six real candidates pass (ranking gate not run there); the scorecard now checks this itself and exits 2 if a control passes |
+| optimization gates and scorecard | `horizon`, `gates`, `scorecard` | **validated on two trained walkers** (positive controls fail and the real optimizations pass on both; the mildest defect caught differs between them): both destructive positive controls fail, six real candidates pass (ranking gate not run there); the scorecard now checks this itself and exits 2 if a control passes |
 | uncertainty: sampling disagreement | `uncertainty` | **works moderately** on the trained walker (rank correlation with error median 0.33 over 6 scenarios, 0.40 over 12); **between two independently trained models it is worse** (median 0.26) |
 | novelty detection | `uncertainty` | **works on the encoder's frame embeddings** (100% of strongly corrupted frames flagged, 0.75% false flags); **fails on the dynamics latents** (5%) |
 | robustness | `robustness` | **seed-averaged test works**: brightness 0.2 and occlusion 25% detectable, noise and action noise inside the floor; the single-seed test is unable to resolve this stochastic model |
