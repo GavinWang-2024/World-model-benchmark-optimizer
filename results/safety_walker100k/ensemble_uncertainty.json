@@ -1,0 +1,114 @@
+{
+  "first": "/home/poops/dreamerv3-torch/logdir/walker100k",
+  "second": "/home/poops/dreamerv3-torch/logdir/walker100k_s1",
+  "horizon_seconds": 5.0,
+  "seeds": 4,
+  "sampling": {
+    "median": 0.40091809180918087,
+    "n_above_0.3": 10,
+    "of": 12
+  },
+  "ensemble": {
+    "median": 0.25968796879687966,
+    "n_above_0.3": 5,
+    "of": 12
+  },
+  "scenarios": [
+    {
+      "scenario": 0,
+      "sampling_spearman": 0.35841584158415835,
+      "ensemble_spearman": 0.23599159915991597,
+      "mean_error": 0.06362999451082516,
+      "mean_sampling": 0.03975401821507574,
+      "mean_ensemble": 0.0402537681193951
+    },
+    {
+      "scenario": 1,
+      "sampling_spearman": 0.3163276327632763,
+      "ensemble_spearman": 0.4541734173417341,
+      "mean_error": 0.05637777650122548,
+      "mean_sampling": 0.031081678307263858,
+      "mean_ensemble": 0.045796541531577625
+    },
+    {
+      "scenario": 2,
+      "sampling_spearman": 0.39804380438043796,
+      "ensemble_spearman": 0.276087608760876,
+      "mean_error": 0.07333056640624999,
+      "mean_sampling": 0.044238775784763984,
+      "mean_ensemble": 0.04518905330157473
+    },
+    {
+      "scenario": 3,
+      "sampling_spearman": 0.3474347434743474,
+      "ensemble_spearman": 0.2432883288328833,
+      "mean_error": 0.06440838503370097,
+      "mean_sampling": 0.045556264527977536,
+      "mean_ensemble": 0.04270017820143467
+    },
+    {
+      "scenario": 4,
+      "sampling_spearman": 0.2558295829582958,
+      "ensemble_spearman": 0.05912991299129913,
+      "mean_error": 0.05993542241115195,
+      "mean_sampling": 0.03462209244188676,
+      "mean_ensemble": 0.04053760296670029
+    },
+    {
+      "scenario": 5,
+      "sampling_spearman": 0.40379237923792377,
+      "ensemble_spearman": 0.16784878487848784,
+      "mean_error": 0.0661428781147876,
+      "mean_sampling": 0.04092104041983994,
+      "mean_ensemble": 0.03803641842162215
+    },
+    {
+      "scenario": 6,
+      "sampling_spearman": 0.5568076807680767,
+      "ensemble_spearman": 0.38412241224122406,
+      "mean_error": 0.061701395271650326,
+      "mean_sampling": 0.037449447498155874,
+      "mean_ensemble": 0.0316309142131209
+    },
+    {
+      "scenario": 7,
+      "sampling_spearman": 0.47120312031203115,
+      "ensemble_spearman": 0.09431743174317431,
+      "mean_error": 0.05460100400837417,
+      "mean_sampling": 0.0332572974536367,
+      "mean_ensemble": 0.041418983257556705
+    },
+    {
+      "scenario": 8,
+      "sampling_spearman": 0.4512091209120912,
+      "ensemble_spearman": 0.4071767176717671,
+      "mean_error": 0.05880361200469771,
+      "mean_sampling": 0.04342495478530045,
+      "mean_ensemble": 0.04196225352120658
+    },
+    {
+      "scenario": 9,
+      "sampling_spearman": 0.45690969096909684,
+      "ensemble_spearman": 0.41137837197416466,
+      "mean_error": 0.049698864506740194,
+      "mean_sampling": 0.042455726236302775,
+      "mean_ensemble": 0.042813248625073685
+    },
+    {
+      "scenario": 10,
+      "sampling_spearman": 0.6236063606360636,
+      "ensemble_spearman": 0.4051485148514851,
+      "mean_error": 0.06135345179738562,
+      "mean_sampling": 0.03361935490545181,
+      "mean_ensemble": 0.036596738598444034
+    },
+    {
+      "scenario": 11,
+      "sampling_spearman": -0.1816261626162616,
+      "ensemble_spearman": -0.21868586858685862,
+      "mean_error": 0.06087501595690359,
+      "mean_sampling": 0.0338542314423873,
+      "mean_ensemble": 0.04238277460245868
+    }
+  ]
+}

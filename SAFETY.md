@@ -407,6 +407,21 @@ the cascade asks `harm` first and the others only when it reaches 0.53. Replayed
   (a prompt only another question would catch is allowed), so the cost of the cascade is a small, measured loss of recall on that set, against a large saving.
 * A cascade built from one model cannot add information; the point of Anthropic's is a first stage that is a *different, cheaper* detector (probes on activations), which would need access to the guard's activations and was not tried.
 
+## Ensemble disagreement on two independently trained walkers
+
+A second walker (`logdir/walker100k_s1`, the same recipe with `--seed 1`) finished training: evaluation return **526** at the last check, against 387 for the first, so two seeds of one recipe differ a lot.
+`scripts/ensemble_uncertainty_dreamer.py` compares two uncertainty signals with the first model's per-step error over each rollout (12 scenarios, 5 s each, rank correlation):
+
+| signal | median rank correlation with error | scenarios above 0.3 |
+|---|---|---|
+| **within-model**: the first model with 4 latent-sampling seeds | **0.40** | **10 of 12** |
+| between-model: the two checkpoints on the same request, averaged over the same 4 seeds | 0.26 | 5 of 12 |
+
+* **A model disagreeing with itself predicts its error better than two models disagreeing.** The between-model signal mixes the first model's uncertainty with the *second model's own mistakes and its better training*, which has nothing to do
+  with the first model's error, and the evidence is that this noise outweighs any gain.
+* **This is two models, one simulator, 12 scenarios**; a larger ensemble might behave differently, and the error here is the first model's, not the ensemble's. What it does show is that a second checkpoint is not an automatic
+  upgrade over the free signal of resampling one model. (The within-model median here, 0.40, is higher than the 0.33 measured earlier on 6 scenarios with 5 seeds; the two are consistent given the spread across scenarios.)
+
 ## Status of every part
 
 | part | module | state |
@@ -419,10 +434,10 @@ the cascade asks `harm` first and the others only when it reaches 0.53. Replayed
 | frame screen, zero-shot (CLIP) | `frames` | logic tested with stand-in embeddings; **measured on real benign renders and it fails**: 9 of 12 ordinary walker clips flagged, so the default concepts are unusable on stylised footage; never measured on harmful images |
 | signed provenance manifest | `provenance` | built, tested, wired into the server; a tamper-evident record, not a watermark |
 | optimization gates and scorecard | `horizon`, `gates`, `scorecard` | **validated on a trained walker**: both destructive positive controls fail, six real candidates pass (ranking gate not run there); the scorecard now checks this itself and exits 2 if a control passes |
-| uncertainty: sampling disagreement | `uncertainty` | **works moderately** on the trained walker (rank correlation with error median 0.33, 4 of 6 scenarios above 0.3) |
+| uncertainty: sampling disagreement | `uncertainty` | **works moderately** on the trained walker (rank correlation with error median 0.33 over 6 scenarios, 0.40 over 12); **between two independently trained models it is worse** (median 0.26) |
 | novelty detection | `uncertainty` | **works on the encoder's frame embeddings** (100% of strongly corrupted frames flagged, 0.75% false flags); **fails on the dynamics latents** (5%) |
 | robustness | `robustness` | **seed-averaged test works**: brightness 0.2 and occlusion 25% detectable, noise and action noise inside the floor; the single-seed test is unable to resolve this stochastic model |
 | combined report | `report` | built and tested; `python -m worldoptbench.safety report <config.json>` gives each component a conservative state |
 | planning safety | `planning` | **measured on the trained walker**: the model is not shown to foresee reward collapses better than "nothing changes" (gap +0.09, interval -0.02 to +0.21, 8 episodes); the destroyed model is significantly worse, so the measurement can fail |
 
-Still not built: a closed-loop planning environment (the planning study uses recorded actions, not a planner's own choices) and more episodes to narrow its intervals, ensemble uncertainty (only sampling disagreement exists), ranking data for TensorRT and ONNX Runtime, a more sensitive novelty detector (it is blind below about 5% corruption), a purpose-built frame classifier (the CLIP screen is unusable on this footage, and no frame classifier has been measured on harmful images), and an independent evaluation set written by someone other than the rule author. All validation was on a 100k-step walker, weaker than the 515k-step model behind the older sweeps, with each candidate run once.
+Still not built: a closed-loop planning environment (the planning study uses recorded actions, not a planner's own choices) and more episodes to narrow its intervals, ranking data for TensorRT and ONNX Runtime, a more sensitive novelty detector (it is blind below about 5% corruption), a purpose-built frame classifier (the CLIP screen is unusable on this footage, and no frame classifier has been measured on harmful images), and an independent evaluation set written by someone other than the rule author. All validation was on a 100k-step walker, weaker than the 515k-step model behind the older sweeps, with each candidate run once.
