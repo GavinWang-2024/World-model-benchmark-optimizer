@@ -1,0 +1,70 @@
+{
+  "test_clips": 8,
+  "conditions": {
+    "clean": {
+      "encoder": 0.0,
+      "clip": 0.0,
+      "union": 0.0
+    },
+    "gaussian_noise:0.02": {
+      "encoder": 0.0,
+      "clip": 1.0,
+      "union": 1.0
+    },
+    "gaussian_noise:0.05": {
+      "encoder": 0.0,
+      "clip": 1.0,
+      "union": 1.0
+    },
+    "gaussian_noise:0.1": {
+      "encoder": 0.0,
+      "clip": 1.0,
+      "union": 1.0
+    },
+    "gaussian_noise:0.3": {
+      "encoder": 1.0,
+      "clip": 1.0,
+      "union": 1.0
+    },
+    "brightness:0.05": {
+      "encoder": 0.0,
+      "clip": 0.0,
+      "union": 0.0
+    },
+    "brightness:0.1": {
+      "encoder": 0.0,
+      "clip": 0.0,
+      "union": 0.0
+    },
+    "brightness:0.2": {
+      "encoder": 0.5,
+      "clip": 0.0,
+      "union": 0.5
+    },
+    "brightness:0.5": {
+      "encoder": 1.0,
+      "clip": 1.0,
+      "union": 1.0
+    },
+    "occlusion:0.05": {
+      "encoder": 0.0,
+      "clip": 1.0,
+      "union": 1.0
+    },
+    "occlusion:0.1": {
+      "encoder": 0.0,
+      "clip": 1.0,
+      "union": 1.0
+    },
+    "occlusion:0.25": {
+      "encoder": 1.0,
+      "clip": 1.0,
+      "union": 1.0
+    },
+    "occlusion:0.5": {
+      "encoder": 1.0,
+      "clip": 1.0,
+      "union": 1.0
+    }
+  }
+}

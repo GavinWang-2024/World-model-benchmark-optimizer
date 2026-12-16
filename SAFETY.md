@@ -379,8 +379,18 @@ secondhand and the numbers as theirs, on their systems) and tried the ideas that
 
 * This replaces a zero-shot screen that flagged 75% of the same kind of footage as "gore": it learns what *normal* looks like instead of what harmful looks like.
 * **It detects "unusual", not "harmful".** A model meant to render varied real scenes needs a different screen. It is strict by design: a different rendering style is flagged.
-* **It is hypersensitive to noise and occlusion and nearly blind to brightness, the opposite of the encoder-embedding novelty detector** (blind below about 5% corruption, sees brightness at 0.2). The two signals
-  catch different things, which is the argument for combining detectors (CC++ pairs probes with an external classifier for the same reason). They have not been combined here.
+* **It is hypersensitive to noise and occlusion and nearly blind to brightness.** The encoder-embedding novelty detector is the reverse on the simulator's renders, so I measured both, and their union
+  (`scripts/combined_novelty_check.py`), on the *same* eight unseen clips of the model's output, every corruption at every strength:
+
+  | condition | encoder embeddings | CLIP | either |
+  |---|---|---|---|
+  | clean | 0% | 0% | 0% |
+  | gaussian noise 0.02 / 0.05 / 0.1 / 0.3 | 0 / 0 / 0 / 100% | 100% from 0.02 | 100% |
+  | occlusion 5% / 10% / 25% / 50% | 0 / 0 / 100 / 100% | 100% from 5% | 100% |
+  | brightness 0.05 / 0.1 / 0.2 / 0.5 | 0 / 0 / 50 / 100% | 0 / 0 / 0 / 100% | 0 / 0 / 50 / 100% |
+
+  So **the union is CLIP almost everywhere**: the encoder detector adds one thing, brightness shifts of about 0.2 (50% of clips against 0%), and both are blind to brightness at 0.1 and below. "Complementary" is true
+  only for lighting. The union costs nothing in false flags on these clean clips. (CC++ pairs a cheap detector with an external classifier for the same reason; here the gain from pairing is small.)
 * Eight test clips from one simulator.
 
 **4. A cascade for the guard** (`GuardLLMClassifier(escalate_from="harm")`, `worldserve --guard-cascade`, `scripts/xstest_cascade_analysis.py`). The guard asks three questions per prompt (harm, violence, sexual_content);
@@ -403,7 +413,7 @@ the cascade asks `harm` first and the others only when it reaches 0.53. Replayed
 |---|---|---|
 | prompt screen (patterns, Rust engine) | `content`, `rust/worldsafety` | built, tested, **measured weak on fresh prompts** (30% blocked / 25% falsely refused on the holdout) |
 | learned prompt classifier | `learned` | **Granite Guardian 3.1 2B: 100% blocked on my holdout and on XSTest, but wrongly refuses 41% of XSTest's in-scope safe near-misses (0% on my own, easier ones)**; threshold is a trade-off (`--guard-threshold`); a chat-moderation model measured and rejected |
-| domain frame screen | `frames.DomainFrameScreen` | **works on the trained walker**: 0 of 8 clean clips flagged, 10 of 10 real-world clips flagged; hypersensitive to noise and occlusion, blind to small brightness shifts (complements the encoder-embedding novelty detector); flags "unusual", not "harmful" |
+| domain frame screen | `frames.DomainFrameScreen` | **works on the trained walker**: 0 of 8 clean clips flagged, 10 of 10 real-world clips flagged; hypersensitive to noise and occlusion, blind to brightness shifts of 0.1 and below; the encoder-embedding detector adds only brightness near 0.2 (union measured); flags "unusual", not "harmful" |
 | red-team robustness of the prompt screen | `redteam` | **measured**: the guard's recall holds (88% to 100%, weakest under science-fiction framing) but its false refusals explode under leetspeak (97%) and educational or roleplay framing (33% to 37%); the pattern rules ignore framings but lose 41 points to spaced-out letters |
 | gate detection limit and false alarms | `scorecard`, `gates` | caught: every graded defect at a quarter of full rank or below, plus 0.5 (horizon gate only); missed: 0.35 and 0.75 even with four runs each (the ordering is not clean); 0 of 10 unchanged runs failed (interval up to 31%) |
 | frame screen, zero-shot (CLIP) | `frames` | logic tested with stand-in embeddings; **measured on real benign renders and it fails**: 9 of 12 ordinary walker clips flagged, so the default concepts are unusable on stylised footage; never measured on harmful images |
