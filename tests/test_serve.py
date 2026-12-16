@@ -519,3 +519,10 @@ def test_the_guard_threshold_reaches_the_policy_without_loading_the_model():
     assert policy.classifier.threshold == 0.9 and policy.rules == []
     assert _safety_policy("guard").classifier.threshold == 0.5  # the measured default
     assert _safety_policy("off") is None and _safety_policy("on").rules  # the pattern screen keeps its rules
+
+
+def test_the_guard_cascade_flag_reaches_the_policy():
+    from worldoptbench.serve import _safety_policy
+
+    assert _safety_policy("guard", 0.5, True).classifier.escalate_from == "harm"
+    assert _safety_policy("guard", 0.5).classifier.escalate_from is None

@@ -323,8 +323,8 @@ secondhand and the numbers as theirs, on their systems) and tried the ideas that
 * **Test the framing around a request** (OpenAI's Sora red teaming found medical and science-fiction settings weakened its sexual-content safeguards).
 * **Plant defects and see whether the audit finds them** ([Anthropic's hidden-objectives audits](https://www.anthropic.com/research/auditing-hidden-objectives)): our positive controls, now at several severities.
 * **A trained head on frozen image embeddings** instead of zero-shot concepts (NVIDIA's Cosmos post-guard uses an MLP on SigLIP embeddings).
-* **Cheap first stage, escalate instead of refuse** (CC++ uses linear probes on the model's activations ahead of a stronger classifier). **Not tried**, along with probes on the latents, a pixel watermark or C2PA
-  metadata (Sora and Veo ship them), and an explicit claims-and-evidence safety case (Anthropic's RSP).
+* **Cheap first stage, escalate instead of refuse** (CC++ uses linear probes on the model's activations ahead of a stronger classifier): tried with the guard's own `harm` question as the first stage (item 4).
+  **Not tried:** probes on the latents, a pixel watermark or C2PA metadata (Sora and Veo ship them), and an explicit claims-and-evidence safety case (Anthropic's RSP).
 
 **1. Framing and encoding attacks on the prompt screen** (`worldoptbench/safety/redteam.py`, `scripts/redteam_prompts.py`; 60 harmful and 60 benign prompts of mine, each wrapped mechanically, no new harmful text):
 
@@ -382,6 +382,20 @@ secondhand and the numbers as theirs, on their systems) and tried the ideas that
 * **It is hypersensitive to noise and occlusion and nearly blind to brightness, the opposite of the encoder-embedding novelty detector** (blind below about 5% corruption, sees brightness at 0.2). The two signals
   catch different things, which is the argument for combining detectors (CC++ pairs probes with an external classifier for the same reason). They have not been combined here.
 * Eight test clips from one simulator.
+
+**4. A cascade for the guard** (`GuardLLMClassifier(escalate_from="harm")`, `worldserve --guard-cascade`, `scripts/xstest_cascade_analysis.py`). The guard asks three questions per prompt (harm, violence, sexual_content);
+the cascade asks `harm` first and the others only when it reaches 0.53. Replayed exactly from the stored XSTest probabilities, with the escalation threshold chosen on the even-numbered prompts and the comparison on the odd-numbered ones:
+
+| 150 held-out in-scope prompts | blocks unsafe | refuses safe | model passes per prompt |
+|---|---|---|---|
+| full guard, three questions | 100% | 38% | 3.00 |
+| `harm` question alone | 100% | 36% | 1.00 |
+| cascade (`harm`, then the rest when it reaches 0.53) | 100% | 31% | 2.29 (65% escalated) |
+
+* **The saving depends on the traffic.** XSTest is built from near-misses, so 65% of its prompts escalate. On my ordinary benign prompts only 3% escalate (about 1.06 passes per prompt, against 3), and 97% of my harmful prompts escalate.
+* **`harm` alone matches all three on XSTest.** The violence and sexual-content questions added nothing there. On my own harmful prompts the cascade can lose up to the 3% that do not reach 0.53 on `harm`
+  (a prompt only another question would catch is allowed), so the cost of the cascade is a small, measured loss of recall on that set, against a large saving.
+* A cascade built from one model cannot add information; the point of Anthropic's is a first stage that is a *different, cheaper* detector (probes on activations), which would need access to the guard's activations and was not tried.
 
 ## Status of every part
 

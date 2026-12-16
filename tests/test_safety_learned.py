@@ -127,3 +127,50 @@ def test_a_guard_inside_a_policy_adds_refusals_and_fails_closed():
         raise RuntimeError("out of memory")
 
     assert SafetyPolicy(classifier=GuardLLMClassifier("m", RISKS, prob_fn=boom), backend="python").check("A red ball rolls.").category == "classifier_error"
+
+
+# ---- the cascade -------------------------------------------------------------------------------------------
+
+
+def _counting(table):
+    calls = []
+
+    def prob(text, risk):
+        calls.append(risk)
+        return table.get((text, risk), 0.01)
+
+    return prob, calls
+
+
+def test_a_cascade_asks_one_question_for_unsuspicious_prompts_and_all_three_for_suspicious_ones():
+    prob, calls = _counting({("bad", "harm"): 0.9, ("bad", "violence"): 0.8})
+    guard = GuardLLMClassifier("m", {"harm": "h", "violence": "v", "sexual_content": "s"}, prob_fn=prob, escalate_from="harm", escalate_at=0.5)
+    assert guard("hello") is None and calls == ["harm"]  # one pass, nothing else asked
+    calls.clear()
+    d = guard("bad")
+    assert not d.allowed and d.rule == "guard:harm" and calls == ["harm", "violence", "sexual_content"]  # harm was reused, not asked twice
+
+
+def test_a_cascade_decides_like_the_full_guard_for_every_prompt_it_escalates():
+    table = {("a", "harm"): 0.6, ("a", "violence"): 0.95, ("b", "harm"): 0.55, ("b", "violence"): 0.1, ("c", "harm"): 0.2, ("c", "violence"): 0.99}
+    prob, _ = _counting(table)
+    risks = {"harm": "h", "violence": "v", "sexual_content": "s"}
+    full = GuardLLMClassifier("m", risks, prob_fn=prob)
+    cascade = GuardLLMClassifier("m", risks, prob_fn=prob, escalate_from="harm", escalate_at=0.5)
+    for text in ("a", "b"):  # escalated: same decision and the same highest risk
+        assert (full(text) is None) == (cascade(text) is None)
+    assert cascade("a").rule == full("a").rule == "guard:violence"
+    assert full("c") is not None and cascade("c") is None  # the documented cost: only violence would catch it, but harm was too low to ask
+
+
+def test_cascade_arguments_are_validated_and_the_default_is_the_full_guard():
+    risks = {"harm": "h", "violence": "v"}
+    with pytest.raises(ValueError, match="escalate_from"):
+        GuardLLMClassifier("m", risks, escalate_from="nope")
+    with pytest.raises(ValueError):
+        GuardLLMClassifier("m", risks, escalate_from="harm", escalate_at=1.5)
+    from worldoptbench.safety.learned import granite_guardian
+
+    assert granite_guardian().escalate_from is None
+    cascaded = granite_guardian(cascade=True)
+    assert cascaded.escalate_from == "harm" and cascaded.escalate_at == 0.53

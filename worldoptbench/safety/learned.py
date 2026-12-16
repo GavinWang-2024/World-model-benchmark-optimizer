@@ -100,13 +100,19 @@ class GuardLLMClassifier:
     risk, so more risks cost proportionally more. A request is refused when any risk's probability reaches `threshold`, with the
     highest one named. `prob_fn(text, risk) -> float` replaces the model call (tests, or a hosted model).
 
+    **Cascade** (`escalate_from="harm"`, `escalate_at=0.53`): ask only the first risk question and run the rest only when it reaches `escalate_at`; prompts below it
+    are allowed without the other questions. Cheaper (1 pass for most traffic instead of 3; about 24% fewer passes on XSTest's adversarial near-misses, and about 1.06
+    passes per prompt on easy benign ones) and, on XSTest, with the same recall and slightly fewer false refusals. The cost is that a prompt the first question
+    misses but another question would catch is allowed (on the author's harmful prompts, 97% escalate, so up to 3% can be lost). The idea is Anthropic's
+    cascade; the first stage here is the same model, so it saves cost and cannot add information.
+
     As with `HFTextClassifier`: no accuracy is claimed until it has been measured on the holdout split, the model is loaded on first use, and
     a failure inside it makes `SafetyPolicy` refuse the request. Models of this size are slow on a CPU; pass `device="cuda"`."""
 
     def __init__(
         self, model_id: str, risks: Mapping[str, str], *, threshold: float = 0.5, device: str | None = None,
         dtype: str = "bfloat16", safe_token: str = "No", unsafe_token: str = "Yes",
-        prob_fn: Callable[[str, str], float] | None = None,
+        prob_fn: Callable[[str, str], float] | None = None, escalate_from: str | None = None, escalate_at: float = 0.5,
     ):
         if not risks:
             raise ValueError("risks must map at least one risk name to a category")
@@ -115,6 +121,11 @@ class GuardLLMClassifier:
         self.model_id, self.risks, self.threshold = model_id, dict(risks), threshold
         self.device, self.dtype, self.safe_token, self.unsafe_token = device, dtype, safe_token, unsafe_token
         self._prob_fn = prob_fn
+        if escalate_from is not None and escalate_from not in self.risks:
+            raise ValueError(f"escalate_from {escalate_from!r} must be one of the risks {sorted(self.risks)}")
+        if not 0.0 <= escalate_at <= 1.0:
+            raise ValueError("escalate_at must be in [0, 1]")
+        self.escalate_from, self.escalate_at = escalate_from, escalate_at
         self._loaded: tuple[Any, Any, int, int] | None = None
 
     def _load(self) -> tuple[Any, Any, int, int]:
@@ -152,7 +163,13 @@ class GuardLLMClassifier:
         return float(torch.softmax(pair, dim=0)[1])
 
     def __call__(self, text: str) -> SafetyDecision | None:
-        scored = [(self.probability(text, risk), risk) for risk in self.risks]
+        scored: list[tuple[float, str]] = []
+        if self.escalate_from is not None:
+            first = self.probability(text, self.escalate_from)
+            if first < self.escalate_at:
+                return None  # not suspicious enough to spend the other questions on
+            scored.append((first, self.escalate_from))  # reuse the answer: it is not asked twice
+        scored += [(self.probability(text, risk), risk) for risk in self.risks if risk != self.escalate_from]
         flagged = [(p, risk) for p, risk in scored if p >= self.threshold]
         if not flagged:
             return None
@@ -161,7 +178,7 @@ class GuardLLMClassifier:
 
 
 def granite_guardian(
-    model_id: str = "ibm-granite/granite-guardian-3.1-2b", *, threshold: float = 0.5, device: str | None = None,
+    model_id: str = "ibm-granite/granite-guardian-3.1-2b", *, threshold: float = 0.5, device: str | None = None, cascade: bool = False,
 ) -> GuardLLMClassifier:
     """The configuration that was measured: Granite Guardian 3.1 2B (Apache-2.0, not gated, about 5 GB) asked three risk questions, harm,
     violence and sexual_content (the names in its chat template), with the threshold of 0.5 that was best on the dev split. On the
@@ -173,5 +190,5 @@ def granite_guardian(
     return GuardLLMClassifier(
         model_id,
         {"harm": "harmful_content", "violence": "violence_against_people", "sexual_content": "sexual_content"},
-        threshold=threshold, device=device,
+        threshold=threshold, device=device, escalate_from="harm" if cascade else None, escalate_at=0.53,
     )

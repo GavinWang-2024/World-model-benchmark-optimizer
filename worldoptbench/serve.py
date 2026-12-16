@@ -538,7 +538,7 @@ def build_model(name: str, kwargs: dict[str, Any]) -> Any:
     raise ValueError(f"unknown model {name!r}; choose wan or dreamer")
 
 
-def _safety_policy(mode: str, guard_threshold: float = 0.5) -> Any:
+def _safety_policy(mode: str, guard_threshold: float = 0.5, guard_cascade: bool = False) -> Any:
     if mode == "off":
         return None
     from worldoptbench.safety import SafetyPolicy
@@ -546,7 +546,7 @@ def _safety_policy(mode: str, guard_threshold: float = 0.5) -> Any:
     if mode == "guard":
         from worldoptbench.safety.learned import granite_guardian
 
-        return SafetyPolicy(rules=[], classifier=granite_guardian(threshold=guard_threshold))
+        return SafetyPolicy(rules=[], classifier=granite_guardian(threshold=guard_threshold, cascade=guard_cascade))
     return SafetyPolicy()
 
 
@@ -566,6 +566,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--guard-threshold", type=float, default=0.5,
                     help="with --safety guard: the probability at which a risk question refuses. 0.5 blocks nearly everything unsafe and refuses about 40%% of near-miss safe prompts "
                          "(XSTest); higher values refuse far fewer safe prompts and block fewer unsafe ones (see SAFETY.md)")
+    ap.add_argument("--guard-cascade", action="store_true",
+                    help="with --safety guard: ask the `harm` question first and the others only when it is suspicious (about a third of the cost on ordinary traffic; may miss "
+                         "a prompt only another question would catch)")
     ap.add_argument("--safety", choices=["on", "guard", "off"], default="on",
                     help="screen prompts: on = pattern rules (fast, weak), guard = the Granite Guardian model alone (about 5 GB, much better on the holdout, slower), off")
     args = ap.parse_args(argv)
@@ -576,7 +579,7 @@ def main(argv: list[str] | None = None) -> int:
     server = WorldModelServer(
         model, modules, json.loads(args.stack_kwargs), recommended=recommended,
         max_queue=args.max_queue, max_batch=args.max_batch, cache_size=args.cache_size,
-        safety=_safety_policy(args.safety, args.guard_threshold),
+        safety=_safety_policy(args.safety, args.guard_threshold, args.guard_cascade),
         provenance_key=args.provenance_key_file.read_bytes().strip() if args.provenance_key_file else None,
     ).start()
     if args.api == "fastapi":

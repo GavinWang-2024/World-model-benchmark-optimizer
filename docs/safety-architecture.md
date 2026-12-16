@@ -82,7 +82,8 @@ python scripts/eval_safety_prompts.py --split holdout --guard-model ibm-granite/
 ```
 
 An independent check on the prompt screen (download `xstest_prompts.csv` yourself; see the script's docstring): `python scripts/eval_xstest.py xstest_prompts.csv --mode guard`.
-`worldserve --safety guard --guard-threshold 0.9` raises the guard's threshold to refuse fewer safe prompts at the cost of blocking fewer unsafe ones.
+`worldserve --safety guard --guard-threshold 0.9` raises the guard's threshold to refuse fewer safe prompts at the cost of blocking fewer unsafe ones; `--guard-cascade` asks the cheap `harm` question first and the
+other two only when it is suspicious (about a third of the model passes on ordinary traffic).
 
 **Build the Rust engine and run the checks**
 
