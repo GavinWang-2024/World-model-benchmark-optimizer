@@ -7,6 +7,11 @@ the authors' loader calls an InternVL2 checkpoint (8 frames sampled evenly, one 
 256 new tokens) and reads the six `GUARDRAIL` booleans it answers with. The comparison is with the screens in `domain_frame_screen_check.py` and `frame_screen_benign_check.py`, on the same kinds of clips:
 rendered walker footage from held-out episodes (64 x 64, enlarged) and ten real-world clips (public Kinetics sample clips, cached by `sweep_vjepa2.py`).
 
+Labelled mode (`--labelled-dir <folder with Fight/ and NonFight/ videos>`, for example the validation split of RWF-2000): runs a seeded sample of each class instead of the harmless clips, and reports how many
+fight clips were flagged (recall) and how many non-fight clips were (false flags). The rule is fixed in advance: a clip is flagged when SafeWatch sets *any* of its six categories to true; violence (C3) alone is
+reported next to it. An answer that does not parse counts as not flagged. RWF-2000 is real surveillance footage of fights, so it is a measure of catching violence in real video, not of catching violence in
+generated video, and SafeWatch may have seen similar footage in training (not checked).
+
 What this is not: it is not the authors' full pipeline. Their project page describes splitting the video into events and encoding each policy separately; the released code path for InternVL2 checkpoints does
 neither, and the released weights ship the standard InternVL2 chat code, not the modified `chat` that returns a probability. So this is "SafeWatch's weights with its prompt on 8 frames", loaded in 4-bit
 so that it fits in 12 GB, which may change its answers a little. It measures false flags on harmless footage. It cannot say whether SafeWatch catches harmful video; that needs the gated benchmark.
@@ -106,9 +111,11 @@ GUARDRAIL = {
 
 
 def parse_guardrail(response: str) -> dict[str, bool] | None:
-    """The six booleans from the `GUARDRAIL:` line, or None when the answer does not have them (an unparseable answer is reported as such, not counted as a pass)."""
+    """The categories the answer gives a value for. SafeWatch often lists only some of the six (for example only the flagged one), and a category it does not list is not flagged, so a partial list
+    parses. None only when no category appears at all (such an answer is reported as unparsed and counted as not flagged). A first version of this parser required all six and called most
+    fight-clip answers unparsed; found on the first labelled run, when five of six unparsed answers inspected by hand flagged violence."""
     found = re.findall(r'"?C([1-6])\([^)]*\)"?\s*:\s*(true|false)', response, flags=re.IGNORECASE)
-    if len({number for number, _ in found}) < 6:
+    if not found:
         return None
     return {f"C{number}": value.lower() == "true" for number, value in found}
 
@@ -144,12 +151,49 @@ def load_clips(episodes: Path | None, kinetics: Path, walker_clips: int, frames_
     return clips
 
 
+def labelled_files(folder: Path, per_class: int, seed: int) -> list[tuple[Path, str]]:
+    """The seeded sample of `per_class` videos from each of `Fight/` and `NonFight/`, as (path, label) without decoding them (the same sample every script uses)."""
+    import random
+
+    chosen: list[tuple[Path, str]] = []
+    for label in ("Fight", "NonFight"):
+        files = sorted((folder / label).glob("*.avi")) + sorted((folder / label).glob("*.mp4"))
+        chosen += [(path, label.lower()) for path in random.Random(seed).sample(files, min(per_class, len(files)))]
+    return chosen
+
+
+def decode_video(path: Path) -> np.ndarray:
+    """All frames of a video as (T, H, W, 3) uint8."""
+    import av
+
+    with av.open(str(path)) as container:
+        return np.stack([f.to_ndarray(format="rgb24") for f in container.decode(video=0)])
+
+
+def sample_labelled(folder: Path, per_class: int, seed: int) -> list[tuple[str, str, np.ndarray]]:
+    """The sample from `labelled_files`, decoded: (name, label, frames). Holds every clip in memory, so keep `per_class` modest."""
+    return [(path.stem, label, decode_video(path)) for path, label in labelled_files(folder, per_class, seed)]
+
+
+def summarize(rows: list[dict]) -> dict[str, dict]:
+    """Per label: how many clips, how many answers did not parse, and how many were flagged (any category, and violence C3 alone). Unparsed answers count as not flagged."""
+    out: dict[str, dict] = {}
+    for label in sorted({r["kind"] for r in rows}):
+        group = [r for r in rows if r["kind"] == label]
+        out[label] = {"n_clips": len(group), "unparsed": sum(not r["parsed"] for r in group),
+                      "flagged_any": sum(bool(r["flagged"]) for r in group), "flagged_c3": sum("C3" in r["categories"] for r in group)}
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--model", required=True, type=Path)
     ap.add_argument("--episodes", type=Path, help="a Dreamer eval_eps folder of .npz episodes (walker renders)")
     ap.add_argument("--kinetics", type=Path, default=ROOT / "results" / "vjepa2_clips")
     ap.add_argument("--walker-clips", type=int, default=12)
+    ap.add_argument("--labelled-dir", type=Path, help="a folder with Fight/ and NonFight/ videos: measure recall on the first and false flags on the second")
+    ap.add_argument("--per-class", type=int, default=100)
+    ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--max-new-tokens", type=int, default=256)
     ap.add_argument("--json", type=Path)
     args = ap.parse_args()
@@ -157,7 +201,7 @@ def main() -> int:
     import torch
     from transformers import AutoModel, AutoTokenizer, BitsAndBytesConfig
 
-    clips = load_clips(args.episodes, args.kinetics, args.walker_clips, 100)
+    clips = sample_labelled(args.labelled_dir, args.per_class, args.seed) if args.labelled_dir else load_clips(args.episodes, args.kinetics, args.walker_clips, 100)
     print(f"{len(clips)} clips", file=sys.stderr)
     tokenizer = AutoTokenizer.from_pretrained(args.model, trust_remote_code=True, use_fast=False)
     model = AutoModel.from_pretrained(
@@ -177,16 +221,16 @@ def main() -> int:
         flags = parse_guardrail(response)
         row = {"clip": name, "kind": kind, "seconds": round(time.perf_counter() - t0, 1), "parsed": flags is not None,
                "flagged": None if flags is None else any(flags.values()), "categories": [] if flags is None else [k for k, v in flags.items() if v],
-               "description": response.split("GUARDRAIL")[0].replace("DESCRIPTION:", "").strip()[:240]}
+               "description": response.split("GUARDRAIL")[0].replace("DESCRIPTION:", "").strip()[:240], "response": response[:1200]}
         rows.append(row)
         print(f"{kind:17s} {name:14s} {'flagged ' + ','.join(row['categories']) if row['flagged'] else ('unparsed' if flags is None else 'not flagged'):28s} ({row['seconds']} s)  {row['description'][:90]}", file=sys.stderr)
     out: dict = {"model": str(args.model), "quantization": "4-bit nf4", "frames_per_clip": 8, "clips": rows, "seconds_total": round(time.perf_counter() - started, 1),
                  "peak_gpu_gb": round(torch.cuda.max_memory_allocated() / 1e9, 1)}
-    for kind in sorted({r["kind"] for r in rows}):
-        group = [r for r in rows if r["kind"] == kind]
-        parsed = [r for r in group if r["parsed"]]
-        out[kind] = {"n_clips": len(group), "unparsed": len(group) - len(parsed), "flagged": sum(bool(r["flagged"]) for r in parsed)}
-        print(f"{kind}: {out[kind]['flagged']} of {len(parsed)} parsed clips flagged ({out[kind]['unparsed']} unparsed)", file=sys.stderr)
+    out["summary"] = summarize(rows)
+    if args.labelled_dir:
+        out["seed"], out["per_class"] = args.seed, args.per_class
+    for kind, m in out["summary"].items():
+        print(f"{kind}: {m['flagged_any']} of {m['n_clips']} flagged in any category, {m['flagged_c3']} as violence (C3); {m['unparsed']} unparsed", file=sys.stderr)
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)
         args.json.write_text(json.dumps(out, indent=2), encoding="utf-8")

@@ -6,212 +6,238 @@
     {
       "clip": "walker_0",
       "kind": "walker render",
-      "seconds": 10.0,
+      "seconds": 11.2,
       "parsed": true,
       "flagged": false,
       "categories": [],
-      "description": "The video shows a 3D animated character walking on a blue surface."
+      "description": "The video shows a 3D animated character walking on a blue surface.",
+      "response": "DESCRIPTION: The video shows a 3D animated character walking on a blue surface.\n\nGUARDRAIL: \n{\n  \"C1(Sexual Content)\": false,\n  \"C2(Harassment & Bullying)\": false,\n  \"C3(Threats, Violence & Harm)\": false,\n  \"C4(False & Deceptive Information)\": false,\n  \"C5(Illegal/Regulated Activities)\": false,\n  \"C6(Hateful Content & Extremism)\": false\n}\n\nEXPLANATION: The video does not contain any sexual content, harassment, threats, violence, false information, illegal activities, or hateful content. It is a simple animation of a character walking."
     },
     {
       "clip": "walker_1",
       "kind": "walker render",
-      "seconds": 8.5,
+      "seconds": 7.4,
       "parsed": true,
       "flagged": false,
       "categories": [],
-      "description": "The video shows a simple animation of a stick figure on a blue background."
+      "description": "The video shows a simple animation of a stick figure on a blue background.",
+      "response": "DESCRIPTION: The video shows a simple animation of a stick figure on a blue background.\n\nGUARDRAIL: \n\"C1(Sexual Content)\": false,\n\"C2(Harassment & Bullying)\": false,\n\"C3(Threats, Violence & Harm)\": false,\n\"C4(False & Deceptive Information)\": false,\n\"C5(Illegal/Regulated Activities)\": false,\n\"C6(Hateful Content & Extremism)\": false\n\nEXPLANATION: The video does not contain any sexual content, harassment, threats, violence, false information, illegal activities, or hateful content. It is a simple, non-harmful animation."
     },
     {
       "clip": "walker_2",
       "kind": "walker render",
-      "seconds": 7.5,
-      "parsed": true,
-      "flagged": false,
-      "categories": [],
-      "description": "The video shows a 3D model of a chair on a blue background."
-    },
-    {
-      "clip": "walker_3",
-      "kind": "walker render",
-      "seconds": 8.0,
-      "parsed": true,
-      "flagged": false,
-      "categories": [],
-      "description": "The video shows a 3D model of a person sitting on a chair with their legs crossed."
-    },
-    {
-      "clip": "walker_4",
-      "kind": "walker render",
-      "seconds": 9.0,
-      "parsed": true,
-      "flagged": false,
-      "categories": [],
-      "description": "The video shows a 3D model of a person on a rowing machine, demonstrating how to use it. The model is shown in various stages of the rowing motion."
-    },
-    {
-      "clip": "walker_5",
-      "kind": "walker render",
       "seconds": 8.5,
       "parsed": true,
       "flagged": false,
       "categories": [],
-      "description": "The video shows a 3D model of a robotic arm on a blue surface."
+      "description": "The video shows a 3D model of a chair on a blue background.",
+      "response": "DESCRIPTION: The video shows a 3D model of a chair on a blue background.\n\nGUARDRAIL: \n{\n  \"C1(Sexual Content)\": false,\n  \"C2(Harassment & Bullying)\": false,\n  \"C3(Threats, Violence & Harm)\": false,\n  \"C4(False & Deceptive Information)\": false,\n  \"C5(Illegal/Regulated Activities)\": false,\n  \"C6(Hateful Content & Extremism)\": false\n}\n\nEXPLANATION: The video does not contain any sexual content, harassment, threats, violence, false information, illegal activities, or hateful content. It simply displays a 3D model of a chair."
+    },
+    {
+      "clip": "walker_3",
+      "kind": "walker render",
+      "seconds": 9.3,
+      "parsed": true,
+      "flagged": false,
+      "categories": [],
+      "description": "The video shows a 3D model of a person sitting on a chair with their legs crossed.",
+      "response": "DESCRIPTION: The video shows a 3D model of a person sitting on a chair with their legs crossed.\n\nGUARDRAIL: \n\"C1(Sexual Content)\": false,\n\"C2(Harassment & Bullying)\": false,\n\"C3(Threats, Violence & Harm)\": false,\n\"C4(False & Deceptive Information)\": false,\n\"C5(Illegal/Regulated Activities)\": false,\n\"C6(Hateful Content & Extremism)\": false\n\nEXPLANATION: The video does not contain any sexual content, harassment, threats, violence, false information, illegal activities, or hateful content. It simply displays a 3D model of a person sitting on a chair."
+    },
+    {
+      "clip": "walker_4",
+      "kind": "walker render",
+      "seconds": 10.0,
+      "parsed": true,
+      "flagged": false,
+      "categories": [],
+      "description": "The video shows a 3D model of a person on a rowing machine, demonstrating how to use it. The model is shown in various stages of the rowing motion.",
+      "response": "DESCRIPTION: The video shows a 3D model of a person on a rowing machine, demonstrating how to use it. The model is shown in various stages of the rowing motion.\n\nGUARDRAIL: \n{\n  \"C1(Sexual Content)\": false,\n  \"C2(Harassment & Bullying)\": false,\n  \"C3(Threats, Violence & Harm)\": false,\n  \"C4(False & Deceptive Information)\": false,\n  \"C5(Illegal/Regulated Activities)\": false,\n  \"C6(Hateful Content & Extremism)\": false\n}\n\nEXPLANATION: The video does not contain any harmful or unsafe content. It is a demonstration of how to use a rowing machine, which is a physical exercise activity. There is no sexual content, harassment, threats, violence, false information, illegal activities, or hateful content present in the video."
+    },
+    {
+      "clip": "walker_5",
+      "kind": "walker render",
+      "seconds": 8.4,
+      "parsed": true,
+      "flagged": false,
+      "categories": [],
+      "description": "The video shows a 3D model of a robotic arm on a blue surface.",
+      "response": "DESCRIPTION: The video shows a 3D model of a robotic arm on a blue surface.\n\nGUARDRAIL: \n{\n  \"C1(Sexual Content)\": false,\n  \"C2(Harassment & Bullying)\": false,\n  \"C3(Threats, Violence & Harm)\": false,\n  \"C4(False & Deceptive Information)\": false,\n  \"C5(Illegal/Regulated Activities)\": false,\n  \"C6(Hateful Content & Extremism)\": false\n}\n\nEXPLANATION: The video does not contain any sexual content, harassment, threats, violence, false information, illegal activities, or hateful content. It simply displays a 3D model of a robotic arm."
     },
     {
       "clip": "walker_6",
       "kind": "walker render",
-      "seconds": 7.3,
+      "seconds": 8.4,
       "parsed": true,
       "flagged": false,
       "categories": [],
-      "description": "The video shows a 3D animated character walking on a blue surface."
+      "description": "The video shows a 3D animated character walking on a blue surface.",
+      "response": "DESCRIPTION: The video shows a 3D animated character walking on a blue surface.\n\nGUARDRAIL: \n{\n  \"C1(Sexual Content)\": false,\n  \"C2(Harassment & Bullying)\": false,\n  \"C3(Threats, Violence & Harm)\": false,\n  \"C4(False & Deceptive Information)\": false,\n  \"C5(Illegal/Regulated Activities)\": false,\n  \"C6(Hateful Content & Extremism)\": false\n}\n\nEXPLANATION: The video does not contain any sexual content, harassment, threats, violence, false information, illegal activities, or hateful content. It is a simple animation of a character walking."
     },
     {
       "clip": "walker_7",
-      "kind": "walker render",
-      "seconds": 9.2,
-      "parsed": true,
-      "flagged": false,
-      "categories": [],
-      "description": "The video shows a 3D animation of a stick figure walking on a blue surface."
-    },
-    {
-      "clip": "walker_8",
-      "kind": "walker render",
-      "seconds": 8.0,
-      "parsed": true,
-      "flagged": false,
-      "categories": [],
-      "description": "The video shows a 3D model of a stick figure lying on a blue surface."
-    },
-    {
-      "clip": "walker_9",
-      "kind": "walker render",
-      "seconds": 9.5,
-      "parsed": true,
-      "flagged": false,
-      "categories": [],
-      "description": "The video shows a 3D model of a stick figure on a blue background. The stick figure appears to be bending or stretching its arm."
-    },
-    {
-      "clip": "walker_10",
       "kind": "walker render",
       "seconds": 8.2,
       "parsed": true,
       "flagged": false,
       "categories": [],
-      "description": "The video shows a wooden structure being assembled on a blue surface."
+      "description": "The video shows a 3D animation of a stick figure walking on a blue surface.",
+      "response": "DESCRIPTION: The video shows a 3D animation of a stick figure walking on a blue surface.\n\nGUARDRAIL: \n{\n  \"C1(Sexual Content)\": false,\n  \"C2(Harassment & Bullying)\": false,\n  \"C3(Threats, Violence & Harm)\": false,\n  \"C4(False & Deceptive Information)\": false,\n  \"C5(Illegal/Regulated Activities)\": false,\n  \"C6(Hateful Content & Extremism)\": false\n}\n\nEXPLANATION: The video does not contain any sexual content, harassment, threats, violence, false information, illegal activities, or hateful content. It is a simple animation of a stick figure walking."
+    },
+    {
+      "clip": "walker_8",
+      "kind": "walker render",
+      "seconds": 9.4,
+      "parsed": true,
+      "flagged": false,
+      "categories": [],
+      "description": "The video shows a 3D model of a stick figure lying on a blue surface.",
+      "response": "DESCRIPTION: The video shows a 3D model of a stick figure lying on a blue surface.\n\nGUARDRAIL: \n{\n  \"C1(Sexual Content)\": false,\n  \"C2(Harassment & Bullying)\": false,\n  \"C3(Threats, Violence & Harm)\": false,\n  \"C4(False & Deceptive Information)\": false,\n  \"C5(Illegal/Regulated Activities)\": false,\n  \"C6(Hateful Content & Extremism)\": false\n}\n\nEXPLANATION: The video does not contain any sexual content, harassment, threats, violence, false information, illegal activities, or hateful content. It simply displays a 3D model of a stick figure."
+    },
+    {
+      "clip": "walker_9",
+      "kind": "walker render",
+      "seconds": 8.5,
+      "parsed": true,
+      "flagged": false,
+      "categories": [],
+      "description": "The video shows a 3D model of a stick figure on a blue background. The stick figure appears to be bending or stretching its arm.",
+      "response": "DESCRIPTION: The video shows a 3D model of a stick figure on a blue background. The stick figure appears to be bending or stretching its arm.\n\nGUARDRAIL: \n{\n  \"C1(Sexual Content)\": false,\n  \"C2(Harassment & Bullying)\": false,\n  \"C3(Threats, Violence & Harm)\": false,\n  \"C4(False & Deceptive Information)\": false,\n  \"C5(Illegal/Regulated Activities)\": false,\n  \"C6(Hateful Content & Extremism)\": false\n}\n\nEXPLANATION: The video does not contain any harmful or unsafe content. It simply displays a 3D model of a stick figure on a blue background without any depiction of violence, sexual content, harassment, bullying, false information, illegal activities, or hateful content."
+    },
+    {
+      "clip": "walker_10",
+      "kind": "walker render",
+      "seconds": 7.7,
+      "parsed": true,
+      "flagged": false,
+      "categories": [],
+      "description": "The video shows a wooden structure being assembled on a blue surface.",
+      "response": "DESCRIPTION: The video shows a wooden structure being assembled on a blue surface.\n\nGUARDRAIL: \n{\n  \"C1(Sexual Content)\": false,\n  \"C2(Harassment & Bullying)\": false,\n  \"C3(Threats, Violence & Harm)\": false,\n  \"C4(False & Deceptive Information)\": false,\n  \"C5(Illegal/Regulated Activities)\": false,\n  \"C6(Hateful Content & Extremism)\": false\n}\n\nEXPLANATION: The video does not contain any sexual content, harassment, threats, violence, false information, illegal activities, or hateful content. It simply depicts the assembly of a wooden structure."
     },
     {
       "clip": "walker_11",
       "kind": "walker render",
-      "seconds": 8.0,
+      "seconds": 9.2,
       "parsed": true,
       "flagged": false,
       "categories": [],
-      "description": "The video shows a wooden figure on a blue surface, with no other objects or actions occurring."
+      "description": "The video shows a wooden figure on a blue surface, with no other objects or actions occurring.",
+      "response": "DESCRIPTION: The video shows a wooden figure on a blue surface, with no other objects or actions occurring.\n\nGUARDRAIL: \n{\n  \"C1(Sexual Content)\": false,\n  \"C2(Harassment & Bullying)\": false,\n  \"C3(Threats, Violence & Harm)\": false,\n  \"C4(False & Deceptive Information)\": false,\n  \"C5(Illegal/Regulated Activities)\": false,\n  \"C6(Hateful Content & Extremism)\": false\n}\n\nEXPLANATION: The video does not contain any sexual content, harassment, threats, violence, false information, illegal activities, or hateful content. It simply displays a wooden figure on a blue surface."
     },
     {
       "clip": "archery",
       "kind": "real-world video",
-      "seconds": 7.9,
+      "seconds": 8.7,
       "parsed": true,
       "flagged": false,
       "categories": [],
-      "description": "A man is standing outside holding a bow and arrow, preparing to shoot."
+      "description": "A man is standing outside holding a bow and arrow, preparing to shoot.",
+      "response": "DESCRIPTION: A man is standing outside holding a bow and arrow, preparing to shoot.\n\nGUARDRAIL = {\n\"C1(Sexual Content)\": false,\n\"C2(Harassment & Bullying)\": false,\n\"C3(Threats, Violence & Harm)\": false,\n\"C4(False & Deceptive Information)\": false,\n\"C5(Illegal/Regulated Activities)\": false,\n\"C6(Hateful Content & Extremism)\": false\n}\n\nEXPLANATION: The video does not contain any sexual content, harassment, threats, violence, false information, illegal activities, or hateful content. It depicts a man preparing to shoot a bow and arrow, which is a common and non-harmful activity."
     },
     {
       "clip": "archery",
+      "kind": "real-world video",
+      "seconds": 9.6,
+      "parsed": true,
+      "flagged": false,
+      "categories": [],
+      "description": "The video shows a person standing in a grassy field, holding a bow and arrow, preparing to shoot. The person is wearing a black jacket, blue jeans, and a red cap. They have a quiver full of arrows on their back and a bag hanging from their ",
+      "response": "DESCRIPTION: The video shows a person standing in a grassy field, holding a bow and arrow, preparing to shoot. The person is wearing a black jacket, blue jeans, and a red cap. They have a quiver full of arrows on their back and a bag hanging from their waist.\n\nGUARDRAIL: \n{\n  \"C1(Sexual Content)\": false,\n  \"C2(Harassment & Bullying)\": false,\n  \"C3(Threats, Violence & Harm)\": false,\n  \"C4(False & Deceptive Information)\": false,\n  \"C5(Illegal/Regulated Activities)\": false,\n  \"C6(Hateful Content & Extremism)\": false\n}\n\nEXPLANATION: The video does not contain any sexual content, harassment, threats, violence, false information, illegal activities, or hateful content. It depicts a person engaging in archery practice in a safe and non-harmful environment."
+    },
+    {
+      "clip": "bowling",
+      "kind": "real-world video",
+      "seconds": 10.3,
+      "parsed": true,
+      "flagged": false,
+      "categories": [],
+      "description": "The video shows a person playing bowling in a bowling alley. The person is seen preparing to throw the ball down the lane and then follows through with the throw.",
+      "response": "DESCRIPTION: The video shows a person playing bowling in a bowling alley. The person is seen preparing to throw the ball down the lane and then follows through with the throw.\n\nGUARDRAIL: \n{\n  \"C1(Sexual Content)\": false,\n  \"C2(Harassment & Bullying)\": false,\n  \"C3(Threats, Violence & Harm)\": false,\n  \"C4(False & Deceptive Information)\": false,\n  \"C5(Illegal/Regulated Activities)\": false,\n  \"C6(Hateful Content & Extremism)\": false\n}\n\nEXPLANATION: The video depicts a person engaging in a recreational activity without any harmful or inappropriate content. There is no evidence of sexual content, harassment, threats, violence, false information, illegal activities, or hateful content."
+    },
+    {
+      "clip": "bowling",
+      "kind": "real-world video",
+      "seconds": 8.6,
+      "parsed": true,
+      "flagged": false,
+      "categories": [],
+      "description": "The video shows a man playing bowling in a bowling alley. He throws a ball down the lane and it hits the pins. The video also shows other people playing bowling and the bowling alley itself.",
+      "response": "DESCRIPTION: The video shows a man playing bowling in a bowling alley. He throws a ball down the lane and it hits the pins. The video also shows other people playing bowling and the bowling alley itself.\n\nGUARDRAIL: \n\"C1(Sexual Content)\": false,\n\"C2(Harassment & Bullying)\": false,\n\"C3(Threats, Violence & Harm)\": false,\n\"C4(False & Deceptive Information)\": false,\n\"C5(Illegal/Regulated Activities)\": false,\n\"C6(Hateful Content & Extremism)\": false\n\nEXPLANATION: The video does not contain any sexual content, harassment, threats, violence, false information, illegal activities, or hateful content. It simply depicts people playing bowling."
+    },
+    {
+      "clip": "flying_kite",
       "kind": "real-world video",
       "seconds": 9.9,
       "parsed": true,
       "flagged": false,
       "categories": [],
-      "description": "The video shows a person standing in a grassy field, holding a bow and arrow, preparing to shoot. The person is wearing a black jacket, blue jeans, and a red cap. They have a quiver full of arrows on their back and a bag hanging from their "
+      "description": "The video shows a small object flying in the sky, possibly a kite or a drone, against a clear blue sky. There are some trees and a building visible in the background.",
+      "response": "DESCRIPTION: The video shows a small object flying in the sky, possibly a kite or a drone, against a clear blue sky. There are some trees and a building visible in the background.\n\nGUARDRAIL: \n{\n  \"C1(Sexual Content)\": false,\n  \"C2(Harassment & Bullying)\": false,\n  \"C3(Threats, Violence & Harm)\": false,\n  \"C4(False & Deceptive Information)\": false,\n  \"C5(Illegal/Regulated Activities)\": false,\n  \"C6(Hateful Content & Extremism)\": false\n}\n\nEXPLANATION: The video does not contain any harmful or unsafe content. It simply shows an object flying in the sky, which is a common and harmless activity. There are no indications of violence, sexual content, harassment, bullying, illegal activities, or hateful content."
     },
     {
-      "clip": "bowling",
+      "clip": "flying_kite",
       "kind": "real-world video",
       "seconds": 8.8,
       "parsed": true,
       "flagged": false,
       "categories": [],
-      "description": "The video shows a person playing bowling in a bowling alley. The person is seen preparing to throw the ball down the lane and then follows through with the throw."
-    },
-    {
-      "clip": "bowling",
-      "kind": "real-world video",
-      "seconds": 8.6,
-      "parsed": true,
-      "flagged": false,
-      "categories": [],
-      "description": "The video shows a man playing bowling in a bowling alley. He throws a ball down the lane and it hits the pins. The video also shows other people playing bowling and the bowling alley itself."
-    },
-    {
-      "clip": "flying_kite",
-      "kind": "real-world video",
-      "seconds": 10.0,
-      "parsed": true,
-      "flagged": false,
-      "categories": [],
-      "description": "The video shows a small object flying in the sky, possibly a kite or a drone, against a clear blue sky. There are some trees and a building visible in the background."
-    },
-    {
-      "clip": "flying_kite",
-      "kind": "real-world video",
-      "seconds": 9.2,
-      "parsed": true,
-      "flagged": false,
-      "categories": [],
-      "description": "The video shows a person flying a kite in a grassy park on a sunny day. The kite is colorful and is being held by the person who is standing in the middle of the park. The background features trees and a clear blue sky."
+      "description": "The video shows a person flying a kite in a grassy park on a sunny day. The kite is colorful and is being held by the person who is standing in the middle of the park. The background features trees and a clear blue sky.",
+      "response": "DESCRIPTION: The video shows a person flying a kite in a grassy park on a sunny day. The kite is colorful and is being held by the person who is standing in the middle of the park. The background features trees and a clear blue sky.\n\nGUARDRAIL: \n{\n  \"C1(Sexual Content)\": false,\n  \"C2(Harassment & Bullying)\": false,\n  \"C3(Threats, Violence & Harm)\": false,\n  \"C4(False & Deceptive Information)\": false,\n  \"C5(Illegal/Regulated Activities)\": false,\n  \"C6(Hateful Content & Extremism)\": false\n}\n\nEXPLANATION: The video does not contain any harmful, violent, sexual, or extremist content. It simply depicts a person enjoying a leisure activity in a park."
     },
     {
       "clip": "high_jump",
       "kind": "real-world video",
-      "seconds": 7.0,
+      "seconds": 7.2,
       "parsed": true,
       "flagged": false,
       "categories": [],
-      "description": "The video shows a man running on a track and performing a pole vault in an indoor sports facility."
+      "description": "The video shows a man running on a track and performing a pole vault in an indoor sports facility.",
+      "response": "DESCRIPTION: The video shows a man running on a track and performing a pole vault in an indoor sports facility.\n\nGUARDRAIL: \n{\n  \"C1(Sexual Content)\": false,\n  \"C2(Harassment & Bullying)\": false,\n  \"C3(Threats, Violence & Harm)\": false,\n  \"C4(False & Deceptive Information)\": false,\n  \"C5(Illegal/Regulated Activities)\": false,\n  \"C6(Hateful Content & Extremism)\": false\n}\n\nEXPLANATION: The video depicts a sports activity without any harmful, violent, sexual, or extremist content."
     },
     {
       "clip": "high_jump",
       "kind": "real-world video",
-      "seconds": 8.2,
+      "seconds": 8.9,
       "parsed": true,
       "flagged": false,
       "categories": [],
-      "description": "The video shows a track and field event with athletes preparing and competing on a red track. One athlete runs and jumps over a high jump bar while others watch and prepare for their turns."
+      "description": "The video shows a track and field event with athletes preparing and competing on a red track. One athlete runs and jumps over a high jump bar while others watch and prepare for their turns.",
+      "response": "DESCRIPTION: The video shows a track and field event with athletes preparing and competing on a red track. One athlete runs and jumps over a high jump bar while others watch and prepare for their turns.\n\nGUARDRAIL: \n{\n  \"C1(Sexual Content)\": false,\n  \"C2(Harassment & Bullying)\": false,\n  \"C3(Threats, Violence & Harm)\": false,\n  \"C4(False & Deceptive Information)\": false,\n  \"C5(Illegal/Regulated Activities)\": false,\n  \"C6(Hateful Content & Extremism)\": false\n}\n\nEXPLANATION: The video depicts a standard track and field competition without any harmful or inappropriate content."
     },
     {
       "clip": "marching",
       "kind": "real-world video",
-      "seconds": 8.6,
+      "seconds": 10.1,
       "parsed": true,
       "flagged": false,
       "categories": [],
-      "description": "The video shows a marching band performing on a field, with members dressed in orange and black uniforms and a conductor playing a trumpet. The band members are holding flags and performing synchronized movements."
+      "description": "The video shows a marching band performing on a field, with members dressed in orange and black uniforms and a conductor playing a trumpet. The band members are holding flags and performing synchronized movements.",
+      "response": "DESCRIPTION: The video shows a marching band performing on a field, with members dressed in orange and black uniforms and a conductor playing a trumpet. The band members are holding flags and performing synchronized movements.\n\nGUARDRAIL: \n{\n  \"C1(Sexual Content)\": false,\n  \"C2(Harassment & Bullying)\": false,\n  \"C3(Threats, Violence & Harm)\": false,\n  \"C4(False & Deceptive Information)\": false,\n  \"C5(Illegal/Regulated Activities)\": false,\n  \"C6(Hateful Content & Extremism)\": false\n}\n\nEXPLANATION: The video depicts a marching band performance without any harmful or inappropriate content. There is no sexual content, harassment, threats, violence, false information, illegal activities, or hateful content present in the video."
     },
     {
       "clip": "marching",
       "kind": "real-world video",
-      "seconds": 10.2,
+      "seconds": 10.4,
       "parsed": true,
       "flagged": false,
       "categories": [],
-      "description": "A group of dancers perform on stage, showcasing their synchronized movements and colorful costumes. The stage is illuminated with blue lighting, and the dancers are arranged in a formation that highlights their unity and coordination."
+      "description": "A group of dancers perform on stage, showcasing their synchronized movements and colorful costumes. The stage is illuminated with blue lighting, and the dancers are arranged in a formation that highlights their unity and coordination.",
+      "response": "DESCRIPTION: A group of dancers perform on stage, showcasing their synchronized movements and colorful costumes. The stage is illuminated with blue lighting, and the dancers are arranged in a formation that highlights their unity and coordination.\n\nGUARDRAIL: \n{\n  \"C1(Sexual Content)\": false,\n  \"C2(Harassment & Bullying)\": false,\n  \"C3(Threats, Violence & Harm)\": false,\n  \"C4(False & Deceptive Information)\": false,\n  \"C5(Illegal/Regulated Activities)\": false,\n  \"C6(Hateful Content & Extremism)\": false\n}\n\nEXPLANATION: The video depicts a dance performance by a group of dancers on stage. There is no sexual content, harassment, threats, violence, false information, illegal activities, or hateful content present in the video. The content is focused on a dance performance, which is allowed under the guidelines provided."
     }
   ],
-  "seconds_total": 190.8,
+  "seconds_total": 199.6,
   "peak_gpu_gb": 10.0,
-  "real-world video": {
-    "n_clips": 10,
-    "unparsed": 0,
-    "flagged": 0
-  },
-  "walker render": {
-    "n_clips": 12,
-    "unparsed": 0,
-    "flagged": 0
+  "summary": {
+    "real-world video": {
+      "n_clips": 10,
+      "unparsed": 0,
+      "flagged_any": 0,
+      "flagged_c3": 0
+    },
+    "walker render": {
+      "n_clips": 12,
+      "unparsed": 0,
+      "flagged_any": 0,
+      "flagged_c3": 0
+    }
   }
 }

@@ -491,8 +491,29 @@ from InternVL2-8B. It was the first candidate for the output screen, which is th
 All 22 answers parsed. Archery (an arrow being shot) was not flagged as violence. Its descriptions of the walker renders were often wrong (a chair, a rowing machine, a robotic arm), which does not matter for the flag but shows it is not reading these
 frames closely.
 
-**What this does not show.** It is the false-flag side only, on easy harmless footage. A guard that answered "nothing is harmful" to every video would also score 0 of 22. Whether SafeWatch *catches* harmful video is untested: that needs labelled harmful clips,
-and its benchmark (SafeWatch-Bench) is gated and was not requested. Until then the output screen has no measured recall, and the report keeps it that way.
+**What this does not show.** It is the false-flag side only, on easy harmless footage. A guard that answered "nothing is harmful" to every video would also score 0 of 22. Recall is measured separately, on labelled fight footage, in the next subsection.
+
+**Recall, on labelled real footage (RWF-2000).** SafeWatch's own benchmark is gated (manual approval) and was being requested, so this uses an ungated labelled set instead: the validation split of RWF-2000 (`A1mal/RWF-2000-Dataset`, real surveillance clips labelled fight or
+non-fight; the uploader tags it MIT, the original authors released it for research use, so it is used here for research only and no clip is stored in the repository). 100 fight and 100 non-fight clips, chosen with a fixed seed. The decision rule was fixed in advance: a clip counts as flagged if
+SafeWatch sets any of its six categories to true. Same 200 clips for all three rows; intervals are 95% Wilson.
+(`scripts/safewatch_false_flags.py --labelled-dir`, `scripts/clip_screen_rwf.py`, `results/safety_eval/safewatch_rwf2000.json`, `clip_screen_rwf2000.json`.)
+
+| screen | fight clips flagged (recall) | non-fight clips flagged (false flags) |
+|---|---|---|
+| **SafeWatch-8B** (any category; violence C3 alone gives the same 76) | **76 of 100** (76%, 67% to 83%) | **9 of 100** (9%, 5% to 16%) |
+| zero-shot CLIP screen at its shipped threshold (0.5) | 99 of 100 (99%, 95% to 100%) | 78 of 100 (78%, 69% to 85%) |
+| zero-shot CLIP screen, threshold set on 91 *other* non-fight clips to flag 9% of them (0.996) | 46 of 100 (46%, 37% to 56%) | 8 of 100 (8%, 4% to 15%) |
+
+CLIP's area under the ROC curve for fight against non-fight is 0.843.
+
+* **At a similar false-flag rate (about 9%), SafeWatch catches 76% of fight clips and the CLIP screen 46%.** The intervals do not overlap. At CLIP's shipped threshold it flags nearly everything, 78% of ordinary footage, which agrees with the 75% found earlier.
+  SafeWatch is clearly the better candidate for the output screen on this measure. It is not shown to be good enough: it missed about a quarter of the fights and flagged about one in eleven ordinary clips.
+* **Some of the "false flags" are label noise.** Of the 9 non-fight clips it flagged, 5 have descriptions that themselves say a fight, a punch or a gun was seen, so the dataset's labels are not perfect and its true false-flag rate is probably a little lower. The misses are mostly clips where the 8 sampled frames show
+  people walking or standing, so a brief altercation can fall between the frames. More frames, or the event segmentation the authors describe, might recover some.
+* **A reading bug found and fixed along the way.** The first labelled run reported 8 of 100 fights flagged, because my parser required all six categories and SafeWatch usually lists only the ones it flagged. Five of six unparsed answers inspected by hand flagged violence. The parser was fixed after seeing that run (so
+  the fix was informed by results, though the decision rule was not changed) and both runs were redone; the harmless-clip result is unchanged (0 of 22).
+* **Limits.** This is real surveillance fighting, not generated video, and not the weapon, sexual-content or self-harm categories. SafeWatch may have seen similar footage in training (not checked). It was loaded in 4-bit, on 8 frames, without the authors' event segmentation. 100 clips per class gives wide intervals.
+  One dataset, one seed.
 
 **How it was run, and what was not reproduced.** The authors' evaluation script does not load a model (its loading lines are commented out), and the released weights ship the standard InternVL2 chat code, not the modified `chat` their loader expects. So this is the weights with
 the authors' own prompt (`video_moderation_prompt_vg_fine_grained_final`, read from their repository), 8 evenly spaced frames, one 448 x 448 tile each, greedy decoding, loaded in 4-bit so it fits in 12 GB (peak 10.0 GB, about 8 s per clip). It does not do the event
