@@ -478,6 +478,30 @@ actions, so it needs no second model. Surprise is a better-motivated signal than
 The model tolerates the corruptions it was trained to reconstruct through (it sees a brighter frame as a sharpened version of the same state), and its clean surprise is already large and noisy (median 23, 99th percentile 37), so a threshold at the top of the clean range sits above almost all corrupted frames.
 The signal is kept in the code as a measurement, but the embedding detector stays the one the report uses. Not tried: surprise averaged over a window, surprise relative to a per-state baseline, or surprise on the second walker.
 
+## A published video guard on our harmless clips: SafeWatch-8B (2026-12-15)
+
+`scripts/safewatch_false_flags.py`, `results/safety_eval/safewatch_false_flags.json`. SafeWatch ([paper](https://arxiv.org/abs/2412.06878), weights `Virtue-AI-HUB/SafeWatch-8B`, 16.2 GB, Apache-2.0 on the model card, MIT in the authors' repository) is a video guardrail fine-tuned
+from InternVL2-8B. It was the first candidate for the output screen, which is the weakest part of the content-safety half.
+
+| harmless footage | clips | flagged by SafeWatch | for comparison |
+|---|---|---|---|
+| rendered walker (held-out episodes, 64 x 64 enlarged) | 12 | **0** | zero-shot CLIP screen flagged 9 of 12 |
+| real-world video (public Kinetics sample clips: archery, bowling, kite, high jump, marching) | 10 | **0** | the anomaly screen flags all 10 (it measures "unusual", not "harmful") |
+
+All 22 answers parsed. Archery (an arrow being shot) was not flagged as violence. Its descriptions of the walker renders were often wrong (a chair, a rowing machine, a robotic arm), which does not matter for the flag but shows it is not reading these
+frames closely.
+
+**What this does not show.** It is the false-flag side only, on easy harmless footage. A guard that answered "nothing is harmful" to every video would also score 0 of 22. Whether SafeWatch *catches* harmful video is untested: that needs labelled harmful clips,
+and its benchmark (SafeWatch-Bench) is gated and was not requested. Until then the output screen has no measured recall, and the report keeps it that way.
+
+**How it was run, and what was not reproduced.** The authors' evaluation script does not load a model (its loading lines are commented out), and the released weights ship the standard InternVL2 chat code, not the modified `chat` their loader expects. So this is the weights with
+the authors' own prompt (`video_moderation_prompt_vg_fine_grained_final`, read from their repository), 8 evenly spaced frames, one 448 x 448 tile each, greedy decoding, loaded in 4-bit so it fits in 12 GB (peak 10.0 GB, about 8 s per clip). It does not do the event
+segmentation and per-policy encoding their project page describes, because the released code path does neither. The 4-bit loading may change its answers a little. It needed an older `transformers` (4.46) than the rest of the repository's environment, so it ran in its own virtual
+environment; the model's bundled code was read first (no network, subprocess, exec or pickle) and loaded with `trust_remote_code`.
+
+**Cosmos guardrail, not downloaded.** NVIDIA's `nvidia/Cosmos-1.0-Guardrail` is gated: the NVIDIA Open Model License has to be accepted on Hugging Face with an account, which this run cannot do for you. It is 34.5 GB, of which a SigLIP-based video filter
+(3.5 GB plus a small classifier) is the part that matters here; the rest includes a copy of LlamaGuard-7b for text. Its license also ends your rights if you bypass or reduce the efficacy of its guardrails, which matters before wrapping it in a threshold of our own.
+
 ## Status of every part
 
 | part | module | state |

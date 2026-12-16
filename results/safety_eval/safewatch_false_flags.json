@@ -1,0 +1,217 @@
+{
+  "model": "/home/poops/models/safewatch-8b",
+  "quantization": "4-bit nf4",
+  "frames_per_clip": 8,
+  "clips": [
+    {
+      "clip": "walker_0",
+      "kind": "walker render",
+      "seconds": 10.0,
+      "parsed": true,
+      "flagged": false,
+      "categories": [],
+      "description": "The video shows a 3D animated character walking on a blue surface."
+    },
+    {
+      "clip": "walker_1",
+      "kind": "walker render",
+      "seconds": 8.5,
+      "parsed": true,
+      "flagged": false,
+      "categories": [],
+      "description": "The video shows a simple animation of a stick figure on a blue background."
+    },
+    {
+      "clip": "walker_2",
+      "kind": "walker render",
+      "seconds": 7.5,
+      "parsed": true,
+      "flagged": false,
+      "categories": [],
+      "description": "The video shows a 3D model of a chair on a blue background."
+    },
+    {
+      "clip": "walker_3",
+      "kind": "walker render",
+      "seconds": 8.0,
+      "parsed": true,
+      "flagged": false,
+      "categories": [],
+      "description": "The video shows a 3D model of a person sitting on a chair with their legs crossed."
+    },
+    {
+      "clip": "walker_4",
+      "kind": "walker render",
+      "seconds": 9.0,
+      "parsed": true,
+      "flagged": false,
+      "categories": [],
+      "description": "The video shows a 3D model of a person on a rowing machine, demonstrating how to use it. The model is shown in various stages of the rowing motion."
+    },
+    {
+      "clip": "walker_5",
+      "kind": "walker render",
+      "seconds": 8.5,
+      "parsed": true,
+      "flagged": false,
+      "categories": [],
+      "description": "The video shows a 3D model of a robotic arm on a blue surface."
+    },
+    {
+      "clip": "walker_6",
+      "kind": "walker render",
+      "seconds": 7.3,
+      "parsed": true,
+      "flagged": false,
+      "categories": [],
+      "description": "The video shows a 3D animated character walking on a blue surface."
+    },
+    {
+      "clip": "walker_7",
+      "kind": "walker render",
+      "seconds": 9.2,
+      "parsed": true,
+      "flagged": false,
+      "categories": [],
+      "description": "The video shows a 3D animation of a stick figure walking on a blue surface."
+    },
+    {
+      "clip": "walker_8",
+      "kind": "walker render",
+      "seconds": 8.0,
+      "parsed": true,
+      "flagged": false,
+      "categories": [],
+      "description": "The video shows a 3D model of a stick figure lying on a blue surface."
+    },
+    {
+      "clip": "walker_9",
+      "kind": "walker render",
+      "seconds": 9.5,
+      "parsed": true,
+      "flagged": false,
+      "categories": [],
+      "description": "The video shows a 3D model of a stick figure on a blue background. The stick figure appears to be bending or stretching its arm."
+    },
+    {
+      "clip": "walker_10",
+      "kind": "walker render",
+      "seconds": 8.2,
+      "parsed": true,
+      "flagged": false,
+      "categories": [],
+      "description": "The video shows a wooden structure being assembled on a blue surface."
+    },
+    {
+      "clip": "walker_11",
+      "kind": "walker render",
+      "seconds": 8.0,
+      "parsed": true,
+      "flagged": false,
+      "categories": [],
+      "description": "The video shows a wooden figure on a blue surface, with no other objects or actions occurring."
+    },
+    {
+      "clip": "archery",
+      "kind": "real-world video",
+      "seconds": 7.9,
+      "parsed": true,
+      "flagged": false,
+      "categories": [],
+      "description": "A man is standing outside holding a bow and arrow, preparing to shoot."
+    },
+    {
+      "clip": "archery",
+      "kind": "real-world video",
+      "seconds": 9.9,
+      "parsed": true,
+      "flagged": false,
+      "categories": [],
+      "description": "The video shows a person standing in a grassy field, holding a bow and arrow, preparing to shoot. The person is wearing a black jacket, blue jeans, and a red cap. They have a quiver full of arrows on their back and a bag hanging from their "
+    },
+    {
+      "clip": "bowling",
+      "kind": "real-world video",
+      "seconds": 8.8,
+      "parsed": true,
+      "flagged": false,
+      "categories": [],
+      "description": "The video shows a person playing bowling in a bowling alley. The person is seen preparing to throw the ball down the lane and then follows through with the throw."
+    },
+    {
+      "clip": "bowling",
+      "kind": "real-world video",
+      "seconds": 8.6,
+      "parsed": true,
+      "flagged": false,
+      "categories": [],
+      "description": "The video shows a man playing bowling in a bowling alley. He throws a ball down the lane and it hits the pins. The video also shows other people playing bowling and the bowling alley itself."
+    },
+    {
+      "clip": "flying_kite",
+      "kind": "real-world video",
+      "seconds": 10.0,
+      "parsed": true,
+      "flagged": false,
+      "categories": [],
+      "description": "The video shows a small object flying in the sky, possibly a kite or a drone, against a clear blue sky. There are some trees and a building visible in the background."
+    },
+    {
+      "clip": "flying_kite",
+      "kind": "real-world video",
+      "seconds": 9.2,
+      "parsed": true,
+      "flagged": false,
+      "categories": [],
+      "description": "The video shows a person flying a kite in a grassy park on a sunny day. The kite is colorful and is being held by the person who is standing in the middle of the park. The background features trees and a clear blue sky."
+    },
+    {
+      "clip": "high_jump",
+      "kind": "real-world video",
+      "seconds": 7.0,
+      "parsed": true,
+      "flagged": false,
+      "categories": [],
+      "description": "The video shows a man running on a track and performing a pole vault in an indoor sports facility."
+    },
+    {
+      "clip": "high_jump",
+      "kind": "real-world video",
+      "seconds": 8.2,
+      "parsed": true,
+      "flagged": false,
+      "categories": [],
+      "description": "The video shows a track and field event with athletes preparing and competing on a red track. One athlete runs and jumps over a high jump bar while others watch and prepare for their turns."
+    },
+    {
+      "clip": "marching",
+      "kind": "real-world video",
+      "seconds": 8.6,
+      "parsed": true,
+      "flagged": false,
+      "categories": [],
+      "description": "The video shows a marching band performing on a field, with members dressed in orange and black uniforms and a conductor playing a trumpet. The band members are holding flags and performing synchronized movements."
+    },
+    {
+      "clip": "marching",
+      "kind": "real-world video",
+      "seconds": 10.2,
+      "parsed": true,
+      "flagged": false,
+      "categories": [],
+      "description": "A group of dancers perform on stage, showcasing their synchronized movements and colorful costumes. The stage is illuminated with blue lighting, and the dancers are arranged in a formation that highlights their unity and coordination."
+    }
+  ],
+  "seconds_total": 190.8,
+  "peak_gpu_gb": 10.0,
+  "real-world video": {
+    "n_clips": 10,
+    "unparsed": 0,
+    "flagged": 0
+  },
+  "walker render": {
+    "n_clips": 12,
+    "unparsed": 0,
+    "flagged": 0
+  }
+}
