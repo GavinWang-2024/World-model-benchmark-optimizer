@@ -30,5 +30,13 @@
   "output_screen_eval": {
     "safewatch": "results/safety_eval/safewatch_rwf2000.json",
     "clip": "results/safety_eval/clip_screen_rwf2000.json"
+  },
+  "planning_extra": {
+    "first walker, 24 fresh episodes": "results/safety_walker100k/planning_safety_fresh.json",
+    "second walker, 24 fresh episodes": "results/safety_walker100k_s1/planning_safety_fresh.json"
+  },
+  "closed_loop": {
+    "first walker": "results/safety_walker100k/closed_loop_planning.json",
+    "second walker": "results/safety_walker100k_s1/closed_loop_planning.json"
   }
 }

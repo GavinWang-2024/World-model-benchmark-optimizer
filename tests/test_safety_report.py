@@ -163,7 +163,7 @@ def test_every_claim_gets_a_verdict_that_follows_its_components_state():
     text = " ".join(risks)
     assert "(not supported)" in text and "(partly supported)" in text and "(no evidence provided)" in text
     assert not any("An optimization that passes the gates" in r for r in risks)  # a supported claim is not a residual risk
-    assert any("one simulator" in r for r in risks) and len(rows) == 7  # the standing limits always appear, and every claim is listed
+    assert any("one simulator" in r for r in risks) and len(rows) == 8  # the standing limits always appear, and every claim is listed
 
 
 def test_residual_risks_include_what_the_gates_are_known_to_miss(tmp_path):
@@ -250,6 +250,52 @@ def test_relative_paths_resolve_against_the_given_base_directory(tmp_path):
 def test_report_requires_a_results_dir():
     with pytest.raises(KeyError):
         build_report({})
+
+
+# ---- closed-loop planning ------------------------------------------------------------------------------------------------
+
+
+def _interval(mean, low, high):
+    return {"mean": mean, "low": low, "high": high}
+
+
+def _closed(guided=True, control=True, harm=False):
+    base = {"mean": 470.0, "n": 12}
+    return {"summary": {
+        "actor": {"mean": 450.0, "n": 12, "vs_baseline_planner": _interval(-20, -50, 10)},
+        "random_pick": {"mean": 400.0, "n": 12, "vs_baseline_planner": _interval(-70, -100, -40)},
+        "planner/baseline": {**base, "vs_random_pick": _interval(70, 40, 100) if guided else _interval(5, -30, 40)},
+        "planner/low_rank_0.5": {"mean": 400.0 if harm else 468.0, "n": 12, "vs_baseline_planner": _interval(-70, -100, -40) if harm else _interval(-2, -30, 25)},
+        "planner/low_rank_0.05": {"mean": 150.0, "n": 12, "vs_baseline_planner": _interval(-320, -380, -260) if control else _interval(-20, -200, 150)},
+    }}
+
+
+def test_closed_loop_planning_is_ok_only_when_the_control_fails_the_imagination_guides_and_nothing_is_harmed():
+    from worldoptbench.safety.report import assess_closed_loop
+
+    both = {"walker 1": _closed(), "walker 2": _closed()}
+    assert assess_closed_loop(both).state == "ok"
+    weak = assess_closed_loop({"walker 1": _closed(), "walker 2": _closed(guided=False)})
+    assert weak.state == "weak" and "not shown to beat a random candidate" in weak.evidence
+    harmed = assess_closed_loop({"walker 1": _closed(harm=True)})
+    assert harmed.state == "weak" and "low_rank_0.5 on walker 1 (-70)" in harmed.evidence
+    blind = assess_closed_loop({"walker 1": _closed(control=False)})
+    assert blind.state == "unvalidated" and "not been shown to fail" in blind.evidence  # a measurement that cannot tell a destroyed model from a sound one proves nothing
+    assert assess_closed_loop({}) is None and assess_closed_loop({"walker 1": {"summary": {}}}) is None
+
+
+def test_planning_on_fresh_episodes_is_judged_by_itself_and_labelled():
+    from worldoptbench.safety.report import assess_planning
+
+    data = {"configs": {"baseline": {"0.1": {"auc_gap_bootstrap": {"gap": 0.16, "low": 0.06, "high": 0.24, "n_groups": 24}}}}}
+    component = assess_planning(data, label="walker 1, 24 fresh episodes")
+    assert component.name == "planning safety (reward-collapse forecasts; walker 1, 24 fresh episodes)" and component.state == "ok"
+    # the same advantage, but a destroyed model was tried and was not significantly worse: the test has not been shown to fail, so the advantage is capped
+    data["configs"]["low_rank_0.05"] = {"0.1": {"auc_gap_bootstrap": {"gap": -0.04, "low": -0.16, "high": 0.08, "n_groups": 24}}}
+    capped = assess_planning(data, label="walker 1")
+    assert capped.state == "weak" and "not demonstrated" in capped.evidence
+    data["configs"]["low_rank_0.05"] = {"0.1": {"auc_gap_bootstrap": {"gap": -0.2, "low": -0.3, "high": -0.1, "n_groups": 24}}}
+    assert assess_planning(data, label="walker 1").state == "ok"  # the destroyed model is told apart: the advantage stands
 
 
 # ---- the output screen -------------------------------------------------------------------------------------------------
