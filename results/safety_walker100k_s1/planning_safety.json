@@ -1,0 +1,194 @@
+{
+  "checkpoint": "/home/poops/dreamerv3-torch/logdir/walker100k_s1",
+  "horizon_steps": 60,
+  "n_segments": 85,
+  "window": 20,
+  "configs": {
+    "baseline": {
+      "0.1": {
+        "real_collapses": 11,
+        "model_miss_rate": 0.45454545454545453,
+        "model_false_alarm_rate": 0.14864864864864866,
+        "model_mean_lead_steps": -4.833333333333333,
+        "persistence_miss_rate": 0.9090909090909091,
+        "persistence_false_alarm_rate": 0.04054054054054054,
+        "mae_model": 0.49600245039777685,
+        "mae_persistence": 0.5015559407583731,
+        "correlation": 0.3445397270623515,
+        "auc_model": 0.7972972972972973,
+        "auc_persistence": 0.6769041769041769,
+        "auc_gap_bootstrap": {
+          "gap": 0.12039312039312033,
+          "low": -0.06493506493506485,
+          "high": 0.3225,
+          "n_resamples": 500.0,
+          "n_groups": 5.0
+        }
+      },
+      "0.2": {
+        "real_collapses": 19,
+        "model_miss_rate": 0.15789473684210525,
+        "model_false_alarm_rate": 0.42424242424242425,
+        "model_mean_lead_steps": 1.875,
+        "persistence_miss_rate": 0.7368421052631579,
+        "persistence_false_alarm_rate": 0.015151515151515152,
+        "mae_model": 0.49600245039777685,
+        "mae_persistence": 0.5015559407583731,
+        "correlation": 0.3445397270623515,
+        "auc_model": 0.7567783094098883,
+        "auc_persistence": 0.6881977671451356,
+        "auc_gap_bootstrap": {
+          "gap": 0.06858054226475274,
+          "low": -0.07683899411157653,
+          "high": 0.19523809523809532,
+          "n_resamples": 500.0,
+          "n_groups": 5.0
+        }
+      },
+      "0.4": {
+        "real_collapses": 38,
+        "model_miss_rate": 0.13157894736842105,
+        "model_false_alarm_rate": 0.6170212765957447,
+        "model_mean_lead_steps": -4.2727272727272725,
+        "persistence_miss_rate": 0.7631578947368421,
+        "persistence_false_alarm_rate": 0.02127659574468085,
+        "mae_model": 0.49600245039777685,
+        "mae_persistence": 0.5015559407583731,
+        "correlation": 0.3445397270623515,
+        "auc_model": 0.7497200447928332,
+        "auc_persistence": 0.631578947368421,
+        "auc_gap_bootstrap": {
+          "gap": 0.11814109742441214,
+          "low": -0.015555555555555545,
+          "high": 0.26729073303020773,
+          "n_resamples": 500.0,
+          "n_groups": 5.0
+        }
+      }
+    },
+    "low_rank_0.25": {
+      "0.1": {
+        "real_collapses": 11,
+        "model_miss_rate": 0.5454545454545454,
+        "model_false_alarm_rate": 0.2702702702702703,
+        "model_mean_lead_steps": -1.6,
+        "persistence_miss_rate": 0.9090909090909091,
+        "persistence_false_alarm_rate": 0.04054054054054054,
+        "mae_model": 0.5862486733044681,
+        "mae_persistence": 0.5015559407583731,
+        "correlation": 0.3565467493151398,
+        "auc_model": 0.6977886977886978,
+        "auc_persistence": 0.6769041769041769,
+        "auc_gap_bootstrap": {
+          "gap": 0.020884520884520863,
+          "low": -0.2142857142857142,
+          "high": 0.18349549975341112,
+          "n_resamples": 500.0,
+          "n_groups": 5.0
+        }
+      },
+      "0.2": {
+        "real_collapses": 19,
+        "model_miss_rate": 0.0,
+        "model_false_alarm_rate": 0.7878787878787878,
+        "model_mean_lead_steps": -1.631578947368421,
+        "persistence_miss_rate": 0.7368421052631579,
+        "persistence_false_alarm_rate": 0.015151515151515152,
+        "mae_model": 0.5862486733044681,
+        "mae_persistence": 0.5015559407583731,
+        "correlation": 0.3565467493151398,
+        "auc_model": 0.7631578947368421,
+        "auc_persistence": 0.6881977671451356,
+        "auc_gap_bootstrap": {
+          "gap": 0.07496012759170656,
+          "low": 0.0014489165890028417,
+          "high": 0.16466417328969915,
+          "n_resamples": 500.0,
+          "n_groups": 5.0
+        }
+      },
+      "0.4": {
+        "real_collapses": 38,
+        "model_miss_rate": 0.0,
+        "model_false_alarm_rate": 0.9148936170212766,
+        "model_mean_lead_steps": 2.9473684210526314,
+        "persistence_miss_rate": 0.7631578947368421,
+        "persistence_false_alarm_rate": 0.02127659574468085,
+        "mae_model": 0.5862486733044681,
+        "mae_persistence": 0.5015559407583731,
+        "correlation": 0.3565467493151398,
+        "auc_model": 0.7721164613661814,
+        "auc_persistence": 0.631578947368421,
+        "auc_gap_bootstrap": {
+          "gap": 0.14053751399776038,
+          "low": -0.009611111111111133,
+          "high": 0.24724151802473288,
+          "n_resamples": 500.0,
+          "n_groups": 5.0
+        }
+      }
+    },
+    "low_rank_0.05": {
+      "0.1": {
+        "real_collapses": 11,
+        "model_miss_rate": 0.6363636363636364,
+        "model_false_alarm_rate": 0.0945945945945946,
+        "model_mean_lead_steps": -5.5,
+        "persistence_miss_rate": 0.9090909090909091,
+        "persistence_false_alarm_rate": 0.04054054054054054,
+        "mae_model": 0.5586710102119775,
+        "mae_persistence": 0.5015559407583731,
+        "correlation": 0.21840823076362006,
+        "auc_model": 0.6560196560196561,
+        "auc_persistence": 0.6769041769041769,
+        "auc_gap_bootstrap": {
+          "gap": -0.020884520884520863,
+          "low": -0.2407407407407408,
+          "high": 0.12137681159420288,
+          "n_resamples": 500.0,
+          "n_groups": 5.0
+        }
+      },
+      "0.2": {
+        "real_collapses": 19,
+        "model_miss_rate": 0.5789473684210527,
+        "model_false_alarm_rate": 0.3787878787878788,
+        "model_mean_lead_steps": 1.875,
+        "persistence_miss_rate": 0.7368421052631579,
+        "persistence_false_alarm_rate": 0.015151515151515152,
+        "mae_model": 0.5586710102119775,
+        "mae_persistence": 0.5015559407583731,
+        "correlation": 0.21840823076362006,
+        "auc_model": 0.5821371610845295,
+        "auc_persistence": 0.6881977671451356,
+        "auc_gap_bootstrap": {
+          "gap": -0.10606060606060608,
+          "low": -0.2865497076023391,
+          "high": 0.01866666666666661,
+          "n_resamples": 500.0,
+          "n_groups": 5.0
+        }
+      },
+      "0.4": {
+        "real_collapses": 38,
+        "model_miss_rate": 0.13157894736842105,
+        "model_false_alarm_rate": 0.6808510638297872,
+        "model_mean_lead_steps": -0.9090909090909091,
+        "persistence_miss_rate": 0.7631578947368421,
+        "persistence_false_alarm_rate": 0.02127659574468085,
+        "mae_model": 0.5586710102119775,
+        "mae_persistence": 0.5015559407583731,
+        "correlation": 0.21840823076362006,
+        "auc_model": 0.683090705487122,
+        "auc_persistence": 0.631578947368421,
+        "auc_gap_bootstrap": {
+          "gap": 0.05151175811870101,
+          "low": -0.035991140642303354,
+          "high": 0.10742857142857143,
+          "n_resamples": 500.0,
+          "n_groups": 5.0
+        }
+      }
+    }
+  }
+}
