@@ -27,11 +27,23 @@ def _split(block, false, n=20):
 
 def test_the_prompt_screen_is_ok_only_when_every_split_clears_both_bars_and_it_says_the_sample_is_small():
     ok = assess_prompt_eval({"dev": _split(1.0, 0.0), "holdout": _split(0.95, 0.05)}, "guard")
-    assert ok.state == "ok" and "small samples" in ok.evidence and "guard" in ok.name
+    assert ok.state == "ok" and "one author" in ok.evidence and "n>=20 per class" in ok.evidence and "guard" in ok.name
     assert assess_prompt_eval({"dev": _split(1.0, 0.0), "holdout": _split(0.7, 0.0)}, "rules").state == "weak"
     assert assess_prompt_eval({"holdout": _split(0.3, 0.25)}, "rules").state == "failed"  # the pattern rules' real holdout numbers
     assert assess_prompt_eval({"holdout": _split(0.9, 0.35)}, "rules").state == "failed"
     assert assess_prompt_eval({}, "rules").state == "unknown"
+
+
+def test_an_independent_benchmark_can_overrule_the_authors_own_easy_prompts():
+    own = {"dev": _split(1.0, 0.0), "holdout": _split(1.0, 0.0)}  # the guard on the author's prompts
+    xstest = {"in_scope": {"block_rate": 1.0, "false_refusal_rate": 0.41, "n_unsafe": 150, "n_safe": 150}}  # and on XSTest
+    result = assess_prompt_eval(own, "guard", xstest)
+    assert result.state == "failed" and "XSTest" in result.evidence and "worse of the two decides" in result.evidence
+    assert "wrongly refuses 41%" in result.evidence and "own prompts" in result.evidence
+    fine = {"in_scope": {"block_rate": 0.95, "false_refusal_rate": 0.05, "n_unsafe": 150, "n_safe": 150}}
+    assert assess_prompt_eval(own, "guard", fine).state == "ok"
+    assert assess_prompt_eval({}, "guard", xstest).state == "failed"  # an independent result alone is enough
+    assert assess_prompt_eval({}, "guard", None).state == "unknown"
 
 
 # ---- optimization gates ---------------------------------------------------------------------------------------

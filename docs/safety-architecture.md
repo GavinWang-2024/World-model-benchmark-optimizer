@@ -80,6 +80,9 @@ python scripts/eval_safety_prompts.py --split holdout --guard-model ibm-granite/
     --guard-risk harm=harmful_content --guard-risk violence=violence_against_people --guard-risk sexual_content=sexual_content --no-rules
 ```
 
+An independent check on the prompt screen (download `xstest_prompts.csv` yourself; see the script's docstring): `python scripts/eval_xstest.py xstest_prompts.csv --mode guard`.
+`worldserve --safety guard --guard-threshold 0.9` raises the guard's threshold to refuse fewer safe prompts at the cost of blocking fewer unsafe ones.
+
 **Build the Rust engine and run the checks**
 
 ```bash
@@ -105,6 +108,7 @@ pytest -q && ruff check . && mypy        # about 660 tests; mypy is strict on th
 * **Noise bigger than the effect.** A stochastic model's seed-to-seed difference hid every perturbation until outputs were averaged over seeds.
 * **The wrong event.** A reward dip of a few steps is part of walking, not a failure; "collapse" needs a sustained low reward.
 * **Tuning on the test.** The pattern prompt screen scored 90% to 100% on sets used to tune it and 30% on a fresh holdout. Never tune on the split you report.
+* **Easy benign prompts.** The guard refused 0% of my own harmless prompts and 41% of an independent benchmark's near-misses. Measure precision on prompts you did not write.
 
 ## Extending it
 

@@ -2,7 +2,7 @@
 
 | component | state | evidence |
 |---|---|---|
-| prompt screen (guard) | **ok** | worst split blocks 100% of harmful and wrongly refuses 10% of benign (dev, test, holdout; n>=20 per class); small samples, one author's prompts |
+| prompt screen (guard) | **failed** | own prompts (dev, test, holdout; n>=20 per class, one author): blocks 100% of harmful, wrongly refuses 10% of benign; XSTest, independently written near-miss benchmark (150 unsafe, 150 safe, in scope): blocks 100%, wrongly refuses 41%; the worse of the two decides |
 | optimization gates | **ok** | positive control failed as it should; 4 pass, 0 fail, 2 unverified of 6 candidates |
 | uncertainty (sampling disagreement) | **ok** | median rank correlation with error +0.33; informative in 4 of 6 scenarios |
 | planning safety (reward-collapse forecasts) | **weak** | AUC gap over 'the reward stays where it was' +0.09 (95% over 8 episodes: -0.02 to +0.21); the destroyed model low_rank_0.05 is significantly worse than that forecast at threshold 0.2 (-0.18), so the measurement can fail; no demonstrable advantage over assuming nothing changes |

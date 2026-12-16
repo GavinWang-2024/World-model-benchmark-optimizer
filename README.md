@@ -87,8 +87,8 @@ base64 PNGs. No auth or TLS (put a proxy in front). The `Dockerfile` builds and 
 - **Safety screen** (on by default from the command line): refuses prompts that ask to simulate violence against people, gore,
   sexual content, self-harm or weapon construction before the model runs (HTTP 422, no prompt echoed). The default is a
   pattern screen, which is weak: on a fresh holdout of 40 prompts it blocked 30% of the harmful ones and wrongly refused 25% of the harmless ones.
-  `--safety guard` uses IBM's Granite Guardian 3.1 2B instead (Apache-2.0, about 5 GB, about 190 ms per prompt), which blocked 20 of 20 and refused
-  0 of 20 on the same holdout (one author's prompts, so strong evidence rather than an error rate). Details, limits and how to measure it in [`SAFETY.md`](SAFETY.md).
+  `--safety guard` uses IBM's Granite Guardian 3.1 2B instead (Apache-2.0, about 5 GB, about 190 ms per prompt): it blocked 20 of 20 on the same holdout and
+  100% of XSTest's unsafe prompts, but it wrongly refuses 41% of XSTest's in-scope safe near-misses (`--guard-threshold` trades one against the other). Details, limits and how to measure it in [`SAFETY.md`](SAFETY.md).
   The matching engine is also available as a Rust extension (`bash rust/build.sh`, `rust/worldsafety`), which `SafetyPolicy` uses
   when installed; the rules stay in Python and a test checks both engines agree.
 - **FastAPI front end**: `worldserve --api fastapi` (needs `pip install -e ".[api]"`) serves the same queue, cache and safety screen

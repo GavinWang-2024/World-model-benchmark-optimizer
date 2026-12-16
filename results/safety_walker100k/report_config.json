@@ -23,5 +23,6 @@
   },
   "markdown": "results/safety_report_walker100k.md",
   "json": "results/safety_walker100k/report.json",
-  "planning": "results/safety_walker100k/planning_safety.json"
+  "planning": "results/safety_walker100k/planning_safety.json",
+  "independent_prompt_eval": "results/safety_eval/xstest_guard.json"
 }

@@ -510,3 +510,12 @@ def _plain_response():
         return server.generate({"prompt": "A red ball rolls.", "horizon": 1})
     finally:
         server.stop()
+
+
+def test_the_guard_threshold_reaches_the_policy_without_loading_the_model():
+    from worldoptbench.serve import _safety_policy
+
+    policy = _safety_policy("guard", 0.9)
+    assert policy.classifier.threshold == 0.9 and policy.rules == []
+    assert _safety_policy("guard").classifier.threshold == 0.5  # the measured default
+    assert _safety_policy("off") is None and _safety_policy("on").rules  # the pattern screen keeps its rules

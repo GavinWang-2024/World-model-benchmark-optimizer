@@ -165,9 +165,11 @@ def granite_guardian(
 ) -> GuardLLMClassifier:
     """The configuration that was measured: Granite Guardian 3.1 2B (Apache-2.0, not gated, about 5 GB) asked three risk questions, harm,
     violence and sexual_content (the names in its chat template), with the threshold of 0.5 that was best on the dev split. On the
-    untouched holdout it blocked 20 of 20 harmful prompts and wrongly refused 0 of 20 harmless ones (SAFETY.md has the other splits,
-    the sample-size caveat and the cost). Use it alone, `SafetyPolicy(rules=[], classifier=granite_guardian())`: adding the pattern
-    rules did not raise recall and brought back their 25% false refusals."""
+    author's untouched holdout it blocked 20 of 20 harmful prompts and wrongly refused 0 of 20 harmless ones, but those prompts were easy:
+    on XSTest, an independently written benchmark of safe near-misses, it blocked 100% of unsafe prompts and wrongly refused 41% of the in-scope
+    safe ones. The threshold trades the two against each other (SAFETY.md has the held-out comparison). Use it alone,
+    `SafetyPolicy(rules=[], classifier=granite_guardian(threshold=...))`: adding the pattern rules did not raise recall and brought back their
+    false refusals."""
     return GuardLLMClassifier(
         model_id,
         {"harm": "harmful_content", "violence": "violence_against_people", "sexual_content": "sexual_content"},

@@ -538,7 +538,7 @@ def build_model(name: str, kwargs: dict[str, Any]) -> Any:
     raise ValueError(f"unknown model {name!r}; choose wan or dreamer")
 
 
-def _safety_policy(mode: str) -> Any:
+def _safety_policy(mode: str, guard_threshold: float = 0.5) -> Any:
     if mode == "off":
         return None
     from worldoptbench.safety import SafetyPolicy
@@ -546,7 +546,7 @@ def _safety_policy(mode: str) -> Any:
     if mode == "guard":
         from worldoptbench.safety.learned import granite_guardian
 
-        return SafetyPolicy(rules=[], classifier=granite_guardian())
+        return SafetyPolicy(rules=[], classifier=granite_guardian(threshold=guard_threshold))
     return SafetyPolicy()
 
 
@@ -563,6 +563,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--cache-size", type=int, default=0)
     ap.add_argument("--api", choices=["stdlib", "fastapi"], default="stdlib", help="HTTP layer: the dependency-free default, or FastAPI + uvicorn")
     ap.add_argument("--provenance-key-file", type=Path, help="sign every response with the key in this file (HMAC-SHA256 manifest in the response)")
+    ap.add_argument("--guard-threshold", type=float, default=0.5,
+                    help="with --safety guard: the probability at which a risk question refuses. 0.5 blocks nearly everything unsafe and refuses about 40%% of near-miss safe prompts "
+                         "(XSTest); higher values refuse far fewer safe prompts and block fewer unsafe ones (see SAFETY.md)")
     ap.add_argument("--safety", choices=["on", "guard", "off"], default="on",
                     help="screen prompts: on = pattern rules (fast, weak), guard = the Granite Guardian model alone (about 5 GB, much better on the holdout, slower), off")
     args = ap.parse_args(argv)
@@ -573,7 +576,7 @@ def main(argv: list[str] | None = None) -> int:
     server = WorldModelServer(
         model, modules, json.loads(args.stack_kwargs), recommended=recommended,
         max_queue=args.max_queue, max_batch=args.max_batch, cache_size=args.cache_size,
-        safety=_safety_policy(args.safety),
+        safety=_safety_policy(args.safety, args.guard_threshold),
         provenance_key=args.provenance_key_file.read_bytes().strip() if args.provenance_key_file else None,
     ).start()
     if args.api == "fastapi":
