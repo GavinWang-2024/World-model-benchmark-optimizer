@@ -60,6 +60,7 @@ CLAIMS: tuple[tuple[str, str], ...] = (
     ("optimization gates", "An optimization that passes the gates does not change the model's behaviour beyond its own sampling noise, over the horizon tested and above the damage the gates can detect."),
     ("uncertainty", "The model's disagreement with itself tends to rise where its forecast error does (a signal about when to distrust it, not a calibrated error bar)."),
     ("planning safety", "A planner relying on the model's imagination would be warned of a failure before it happens, better than by assuming nothing changes."),
+    ("planning, closed loop", "A planner that imagines with an optimized model acts about as well in the real simulator as with the unoptimized one, and its imagination is what guides its choices."),
     ("robustness", "Small perturbations of the input do not change the model's output beyond its sampling noise."),
     ("novelty detection", "Strongly corrupted or unusual input is detected before the model acts on it (subtle corruption may pass)."),
 )
@@ -280,12 +281,66 @@ def assess_novelty(c: Mapping[str, Any] | None, source: str = "") -> Component:
     return Component(name, "failed" if mean_flag < 0.2 else "weak", ev + ("" if mean_flag >= 0.2 else "; corrupted inputs look like clean ones to this detector"))
 
 
-def assess_planning(p: Mapping[str, Any] | None, tau: str = "0.1") -> Component:
+def assess_closed_loop(runs: Mapping[str, Mapping[str, Any]]) -> Component | None:
+    """The closed-loop planning study (`scripts/closed_loop_planning_dreamer.py`), one summary per trained model. A planner imagines futures with the world model and acts on the best one in the
+    real simulator. Three things are read from paired returns (same simulator seeds, 95% bootstrap interval over episodes):
+      * the measurement can fail: the destroyed configuration `planner/low_rank_0.05` is significantly worse than the baseline planner on every model, else `unvalidated`;
+      * the imagination guides the choice: the baseline planner is significantly better than picking a random candidate on every model, else the state is capped at `weak`;
+      * no optimization harms planning: none of the other configurations is significantly worse than the baseline planner on any model, else capped at `weak`.
+    Fixed planner settings, untuned, and few episodes: a null result here is "not shown", which the evidence string says."""
+    if not runs:
+        return None
+    controls_ok, guided, harmed, parts = True, True, [], []
+    for label, data in runs.items():
+        summary = data.get("summary") or {}
+        base = summary.get("planner/baseline")
+        if base is None:
+            continue
+        n = max((v.get("n", 0) for v in summary.values()), default=0)
+        control = (summary.get("planner/low_rank_0.05") or {}).get("vs_baseline_planner")
+        control_ok = control is not None and control["high"] < 0
+        controls_ok = controls_ok and control_ok
+        random_gap = (summary.get("planner/baseline") or {}).get("vs_random_pick")
+        is_guided = random_gap is not None and random_gap["low"] > 0
+        guided = guided and is_guided
+        text = [f"{label} ({n} episodes): baseline planner {base['mean']:.0f}"]
+        if "random_pick" in summary:
+            text.append(f"random candidate {summary['random_pick']['mean']:.0f}")
+        if "actor" in summary:
+            text.append(f"actor alone {summary['actor']['mean']:.0f}")
+        if random_gap is not None:
+            text.append(f"planner minus random {random_gap['mean']:+.0f} ({random_gap['low']:+.0f} to {random_gap['high']:+.0f})")
+        if control is not None:
+            text.append(f"destroyed model {control['mean']:+.0f} ({control['low']:+.0f} to {control['high']:+.0f}) against the baseline planner")
+        for name, row in summary.items():
+            gap = row.get("vs_baseline_planner")
+            if name.startswith("planner/") and name != "planner/low_rank_0.05" and gap is not None and gap["high"] < 0:
+                harmed.append(f"{name.removeprefix('planner/')} on {label} ({gap['mean']:+.0f})")
+        parts.append(", ".join(text))
+    if not parts:
+        return None
+    ev = "; ".join(parts)
+    if harmed:
+        ev += "; significantly worse than the baseline planner: " + ", ".join(harmed)
+    name = "planning, closed loop (imagination-guided planner)"
+    if not controls_ok:
+        return Component(name, "unvalidated", ev + "; the destroyed model was not significantly worse on every model, so this measurement has not been shown to fail")
+    caveats = []
+    if not guided:
+        caveats.append("the baseline planner is not shown to beat a random candidate on every model, so its imagination is not shown to guide it")
+    if harmed:
+        caveats.append("some optimizations measurably harm planning")
+    if caveats:
+        return Component(name, "weak", ev + "; " + "; ".join(caveats))
+    return Component(name, "ok", ev)
+
+
+def assess_planning(p: Mapping[str, Any] | None, tau: str = "0.1", label: str = "") -> Component:
     """Does the model's imagination anticipate real reward collapses better than "the reward stays where it was"? Judged by the bootstrap
     interval (over episodes) of the AUC gap at the strictest threshold: `ok` only if the whole interval is above zero, `failed` if it is
     below, otherwise `weak` (no demonstrable advantage). Also reports whether the measurement itself can fail, using the most
     destructive configuration present: a measurement that cannot tell a destroyed model from a sound one proves nothing."""
-    name = "planning safety (reward-collapse forecasts)"
+    name = "planning safety (reward-collapse forecasts" + (f"; {label}" if label else "") + ")"
     configs = (p or {}).get("configs") or {}
     base = (configs.get("baseline") or {}).get(tau)
     if not base or (base.get("auc_gap_bootstrap") or {}).get("gap") is None:
@@ -295,22 +350,26 @@ def assess_planning(p: Mapping[str, Any] | None, tau: str = "0.1") -> Component:
     n_ep = int(ci.get("n_groups") or 0)
     interval = "n/a" if low is None else f"{low:+.2f} to {high:+.2f}"
     ev = f"AUC gap over 'the reward stays where it was' {gap:+.2f} (95% over {n_ep} episodes: {interval})"
+    control_tried_and_missed = False
     # can the measurement fail? A destroyed model must be significantly *worse* than the trivial forecast (its whole interval below zero)
-    for label in ("low_rank_0.05", "low_rank_0.25"):
-        runs = configs.get(label) or {}
+    for control in ("low_rank_0.05", "low_rank_0.25"):
+        runs = configs.get(control) or {}
         found = {t: r["auc_gap_bootstrap"] for t, r in runs.items() if (r.get("auc_gap_bootstrap") or {}).get("gap") is not None}
         if not found:
             continue
         significant = [t for t, b in found.items() if b.get("high") is not None and b["high"] < 0]
         if significant:
             t = significant[0]
-            ev += f"; the destroyed model {label} is significantly worse than that forecast at threshold {t} ({found[t]['gap']:+.2f}), so the measurement can fail"
+            ev += f"; the destroyed model {control} is significantly worse than that forecast at threshold {t} ({found[t]['gap']:+.2f}), so the measurement can fail"
         else:
-            ev += f"; the destroyed model {label} was not significantly worse than that forecast at any threshold tested, so this measurement has not been shown to fail"
+            ev += f"; the destroyed model {control} was not significantly worse than that forecast at any threshold tested, so this measurement has not been shown to fail"
+            control_tried_and_missed = True
         break
     if low is None:
         return Component(name, "unvalidated", ev + "; too few episodes to put an interval on it")
     if low > 0:
+        if control_tried_and_missed:  # an advantage measured by a test that a destroyed model also passes is not demonstrated
+            return Component(name, "weak", ev + "; capped at weak: a destroyed model was not told apart from this one, so the advantage is not demonstrated")
         return Component(name, "ok", ev)
     if high is not None and high < 0:
         return Component(name, "failed", ev)
@@ -371,9 +430,15 @@ def build_report(config: Mapping[str, Any], *, base_dir: Path | None = None) -> 
     report.components.append(assess_gates(card))
     demo = json.loads(resolve(config["demo"]).read_text(encoding="utf-8")) if config.get("demo") else {}
     planning = json.loads(resolve(config["planning"]).read_text(encoding="utf-8")) if config.get("planning") else None
+    extra_planning = [assess_planning(json.loads(resolve(path).read_text(encoding="utf-8")), label=label)
+                      for label, path in (config.get("planning_extra") or {}).items()]  # the same study on fresh episodes or another trained model, each judged by itself
+    closed = {label: json.loads(resolve(path).read_text(encoding="utf-8")) for label, path in (config.get("closed_loop") or {}).items()}
+    closed_loop = assess_closed_loop(closed)
     report.components += [
         assess_disagreement(demo.get("A_disagreement_vs_error")),
         assess_planning(planning),
+        *extra_planning,
+        *([closed_loop] if closed_loop is not None else []),
         assess_robustness(demo.get("B2_robustness_averaged") or demo.get("B_robustness")),  # prefer the seed-averaged test when it was run
         # the encoder-embedding detector sees corrupted pixels directly; the dynamics' latents absorb them
         assess_novelty(demo["C2_novelty_embeddings"], "encoder embeddings") if demo.get("C2_novelty_embeddings") else assess_novelty(demo.get("C_novelty")),

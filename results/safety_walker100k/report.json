@@ -31,6 +31,21 @@
       "evidence": "AUC gap over 'the reward stays where it was' +0.09 (95% over 8 episodes: -0.02 to +0.21); the destroyed model low_rank_0.05 is significantly worse than that forecast at threshold 0.2 (-0.18), so the measurement can fail; no demonstrable advantage over assuming nothing changes"
     },
     {
+      "name": "planning safety (reward-collapse forecasts; first walker, 24 fresh episodes)",
+      "state": "weak",
+      "evidence": "AUC gap over 'the reward stays where it was' +0.16 (95% over 24 episodes: +0.06 to +0.24); the destroyed model low_rank_0.05 was not significantly worse than that forecast at any threshold tested, so this measurement has not been shown to fail; capped at weak: a destroyed model was not told apart from this one, so the advantage is not demonstrated"
+    },
+    {
+      "name": "planning safety (reward-collapse forecasts; second walker, 24 fresh episodes)",
+      "state": "weak",
+      "evidence": "AUC gap over 'the reward stays where it was' +0.06 (95% over 24 episodes: -0.01 to +0.15); the destroyed model low_rank_0.05 is significantly worse than that forecast at threshold 0.1 (-0.13), so the measurement can fail; no demonstrable advantage over assuming nothing changes"
+    },
+    {
+      "name": "planning, closed loop (imagination-guided planner)",
+      "state": "weak",
+      "evidence": "first walker (12 episodes): baseline planner 394, random candidate 393, actor alone 470, planner minus random +0 (-66 to +50), destroyed model -249 (-317 to -180) against the baseline planner; second walker (12 episodes): baseline planner 476, random candidate 442, actor alone 452, planner minus random +34 (+1 to +64), destroyed model -239 (-285 to -195) against the baseline planner; significantly worse than the baseline planner: low_rank_0.5 on second walker (-51); the baseline planner is not shown to beat a random candidate on every model, so its imagination is not shown to guide it; some optimizations measurably harm planning"
+    },
+    {
       "name": "robustness",
       "state": "weak",
       "evidence": "(mean of 8 seeds) output moves beyond sampling noise at: brightness 0.2, occlusion 0.25; action noise stays below sampling noise"
