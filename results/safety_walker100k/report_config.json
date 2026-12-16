@@ -38,5 +38,6 @@
   "closed_loop": {
     "first walker": "results/safety_walker100k/closed_loop_planning.json",
     "second walker": "results/safety_walker100k_s1/closed_loop_planning.json"
-  }
+  },
+  "watermark_eval": "results/safety_eval/watermark_videoseal.json"
 }

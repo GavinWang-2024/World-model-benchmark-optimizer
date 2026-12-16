@@ -1,0 +1,3363 @@
+{
+  "n_bits": 256,
+  "threshold": 0.65234375,
+  "alpha": 1e-06,
+  "clips": 40,
+  "psnr_db": {
+    "mean": 45.76630154453285,
+    "min": 42.600879255331414
+  },
+  "watermarked": {
+    "none": {
+      "n": 40,
+      "detected": 40,
+      "rate": 1.0,
+      "low": 0.9123754607496077,
+      "high": 1.0,
+      "median_bit_accuracy": 1.0,
+      "min_bit_accuracy": 0.96875
+    },
+    "h264_crf23": {
+      "n": 40,
+      "detected": 39,
+      "rate": 0.975,
+      "low": 0.8711834051199223,
+      "high": 0.9955732825922052,
+      "median_bit_accuracy": 0.939453125,
+      "min_bit_accuracy": 0.61328125
+    },
+    "h264_crf30": {
+      "n": 40,
+      "detected": 30,
+      "rate": 0.75,
+      "low": 0.598057409330299,
+      "high": 0.8581303210445048,
+      "median_bit_accuracy": 0.76171875,
+      "min_bit_accuracy": 0.46875
+    },
+    "h264_crf38": {
+      "n": 40,
+      "detected": 10,
+      "rate": 0.25,
+      "low": 0.14186967895549518,
+      "high": 0.40194259066970106,
+      "median_bit_accuracy": 0.5703125,
+      "min_bit_accuracy": 0.46875
+    },
+    "half_size": {
+      "n": 40,
+      "detected": 40,
+      "rate": 1.0,
+      "low": 0.9123754607496077,
+      "high": 1.0,
+      "median_bit_accuracy": 0.951171875,
+      "min_bit_accuracy": 0.77734375
+    },
+    "crop_70pct": {
+      "n": 40,
+      "detected": 40,
+      "rate": 1.0,
+      "low": 0.9123754607496077,
+      "high": 1.0,
+      "median_bit_accuracy": 0.970703125,
+      "min_bit_accuracy": 0.80859375
+    },
+    "brightness_x1.3": {
+      "n": 40,
+      "detected": 40,
+      "rate": 1.0,
+      "low": 0.9123754607496077,
+      "high": 1.0,
+      "median_bit_accuracy": 0.99609375,
+      "min_bit_accuracy": 0.8984375
+    },
+    "blur_sigma2": {
+      "n": 40,
+      "detected": 40,
+      "rate": 1.0,
+      "low": 0.9123754607496077,
+      "high": 1.0,
+      "median_bit_accuracy": 0.982421875,
+      "min_bit_accuracy": 0.92578125
+    }
+  },
+  "controls_unwatermarked": {
+    "none": {
+      "n": 40,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.08762453925039232,
+      "median_bit_accuracy": 0.490234375,
+      "min_bit_accuracy": 0.43359375
+    },
+    "h264_crf23": {
+      "n": 40,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.08762453925039232,
+      "median_bit_accuracy": 0.4921875,
+      "min_bit_accuracy": 0.4453125
+    },
+    "h264_crf30": {
+      "n": 40,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.08762453925039232,
+      "median_bit_accuracy": 0.490234375,
+      "min_bit_accuracy": 0.43359375
+    },
+    "h264_crf38": {
+      "n": 40,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.08762453925039232,
+      "median_bit_accuracy": 0.498046875,
+      "min_bit_accuracy": 0.40625
+    },
+    "half_size": {
+      "n": 40,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.08762453925039232,
+      "median_bit_accuracy": 0.50390625,
+      "min_bit_accuracy": 0.453125
+    },
+    "crop_70pct": {
+      "n": 40,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.08762453925039232,
+      "median_bit_accuracy": 0.501953125,
+      "min_bit_accuracy": 0.4453125
+    },
+    "brightness_x1.3": {
+      "n": 40,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.08762453925039232,
+      "median_bit_accuracy": 0.50390625,
+      "min_bit_accuracy": 0.453125
+    },
+    "blur_sigma2": {
+      "n": 40,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.08762453925039232,
+      "median_bit_accuracy": 0.505859375,
+      "min_bit_accuracy": 0.4375
+    }
+  },
+  "control_max_bit_accuracy": 0.58984375,
+  "rows": [
+    {
+      "clip": "VzHfmJeI_0",
+      "distortion": "none",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "VzHfmJeI_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.9609375
+    },
+    {
+      "clip": "VzHfmJeI_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.84375
+    },
+    {
+      "clip": "VzHfmJeI_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.56640625
+    },
+    {
+      "clip": "VzHfmJeI_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.8359375
+    },
+    {
+      "clip": "VzHfmJeI_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.90625
+    },
+    {
+      "clip": "VzHfmJeI_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.9921875
+    },
+    {
+      "clip": "VzHfmJeI_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.9765625
+    },
+    {
+      "clip": "1W8hsVvyKt4_2",
+      "distortion": "none",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "1W8hsVvyKt4_2",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "1W8hsVvyKt4_2",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.984375
+    },
+    {
+      "clip": "1W8hsVvyKt4_2",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.80859375
+    },
+    {
+      "clip": "1W8hsVvyKt4_2",
+      "distortion": "half_size",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "1W8hsVvyKt4_2",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.96875
+    },
+    {
+      "clip": "1W8hsVvyKt4_2",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "1W8hsVvyKt4_2",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "tf_X7GtOGyE_1",
+      "distortion": "none",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "tf_X7GtOGyE_1",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.9609375
+    },
+    {
+      "clip": "tf_X7GtOGyE_1",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.79296875
+    },
+    {
+      "clip": "tf_X7GtOGyE_1",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.578125
+    },
+    {
+      "clip": "tf_X7GtOGyE_1",
+      "distortion": "half_size",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "tf_X7GtOGyE_1",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.9921875
+    },
+    {
+      "clip": "tf_X7GtOGyE_1",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.9921875
+    },
+    {
+      "clip": "tf_X7GtOGyE_1",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "RIXaF_TkLlU_2",
+      "distortion": "none",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "RIXaF_TkLlU_2",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.98046875
+    },
+    {
+      "clip": "RIXaF_TkLlU_2",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.90625
+    },
+    {
+      "clip": "RIXaF_TkLlU_2",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.65625
+    },
+    {
+      "clip": "RIXaF_TkLlU_2",
+      "distortion": "half_size",
+      "bit_accuracy": 0.99609375
+    },
+    {
+      "clip": "RIXaF_TkLlU_2",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.9921875
+    },
+    {
+      "clip": "RIXaF_TkLlU_2",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.99609375
+    },
+    {
+      "clip": "RIXaF_TkLlU_2",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.99609375
+    },
+    {
+      "clip": "LoQZojhn_0",
+      "distortion": "none",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "LoQZojhn_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.9609375
+    },
+    {
+      "clip": "LoQZojhn_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.84765625
+    },
+    {
+      "clip": "LoQZojhn_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.5
+    },
+    {
+      "clip": "LoQZojhn_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.91015625
+    },
+    {
+      "clip": "LoQZojhn_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.98046875
+    },
+    {
+      "clip": "LoQZojhn_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "LoQZojhn_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.98828125
+    },
+    {
+      "clip": "qaAclucigpY_2",
+      "distortion": "none",
+      "bit_accuracy": 0.96875
+    },
+    {
+      "clip": "qaAclucigpY_2",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.8671875
+    },
+    {
+      "clip": "qaAclucigpY_2",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.75390625
+    },
+    {
+      "clip": "qaAclucigpY_2",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.64453125
+    },
+    {
+      "clip": "qaAclucigpY_2",
+      "distortion": "half_size",
+      "bit_accuracy": 0.9765625
+    },
+    {
+      "clip": "qaAclucigpY_2",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.84765625
+    },
+    {
+      "clip": "qaAclucigpY_2",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.9609375
+    },
+    {
+      "clip": "qaAclucigpY_2",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.9609375
+    },
+    {
+      "clip": "NQpYodM6_0",
+      "distortion": "none",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "NQpYodM6_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.65625
+    },
+    {
+      "clip": "NQpYodM6_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.52734375
+    },
+    {
+      "clip": "NQpYodM6_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.55859375
+    },
+    {
+      "clip": "NQpYodM6_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.77734375
+    },
+    {
+      "clip": "NQpYodM6_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.99609375
+    },
+    {
+      "clip": "NQpYodM6_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "NQpYodM6_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.95703125
+    },
+    {
+      "clip": "scznszmE_0",
+      "distortion": "none",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "scznszmE_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.9140625
+    },
+    {
+      "clip": "scznszmE_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.609375
+    },
+    {
+      "clip": "scznszmE_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.53515625
+    },
+    {
+      "clip": "scznszmE_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.9453125
+    },
+    {
+      "clip": "scznszmE_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.97265625
+    },
+    {
+      "clip": "scznszmE_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.9921875
+    },
+    {
+      "clip": "scznszmE_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.98046875
+    },
+    {
+      "clip": "YL1qlr23_0",
+      "distortion": "none",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "YL1qlr23_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.9921875
+    },
+    {
+      "clip": "YL1qlr23_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.76953125
+    },
+    {
+      "clip": "YL1qlr23_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.59765625
+    },
+    {
+      "clip": "YL1qlr23_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.94921875
+    },
+    {
+      "clip": "YL1qlr23_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.9765625
+    },
+    {
+      "clip": "YL1qlr23_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "YL1qlr23_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.99609375
+    },
+    {
+      "clip": "vAV3vIGr_0",
+      "distortion": "none",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "vAV3vIGr_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.78125
+    },
+    {
+      "clip": "vAV3vIGr_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.62890625
+    },
+    {
+      "clip": "vAV3vIGr_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.53515625
+    },
+    {
+      "clip": "vAV3vIGr_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.96484375
+    },
+    {
+      "clip": "vAV3vIGr_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.984375
+    },
+    {
+      "clip": "vAV3vIGr_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.99609375
+    },
+    {
+      "clip": "vAV3vIGr_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.9765625
+    },
+    {
+      "clip": "Ry5c1PbcIa0_0",
+      "distortion": "none",
+      "bit_accuracy": 0.984375
+    },
+    {
+      "clip": "Ry5c1PbcIa0_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.9296875
+    },
+    {
+      "clip": "Ry5c1PbcIa0_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.84765625
+    },
+    {
+      "clip": "Ry5c1PbcIa0_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.6875
+    },
+    {
+      "clip": "Ry5c1PbcIa0_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.98046875
+    },
+    {
+      "clip": "Ry5c1PbcIa0_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.921875
+    },
+    {
+      "clip": "Ry5c1PbcIa0_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.98046875
+    },
+    {
+      "clip": "Ry5c1PbcIa0_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.98046875
+    },
+    {
+      "clip": "RQt37bnC_0",
+      "distortion": "none",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "RQt37bnC_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.92578125
+    },
+    {
+      "clip": "RQt37bnC_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.71484375
+    },
+    {
+      "clip": "RQt37bnC_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.578125
+    },
+    {
+      "clip": "RQt37bnC_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.9765625
+    },
+    {
+      "clip": "RQt37bnC_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.9921875
+    },
+    {
+      "clip": "RQt37bnC_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "RQt37bnC_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.99609375
+    },
+    {
+      "clip": "twBrsDhF_0",
+      "distortion": "none",
+      "bit_accuracy": 0.99609375
+    },
+    {
+      "clip": "twBrsDhF_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.61328125
+    },
+    {
+      "clip": "twBrsDhF_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.46875
+    },
+    {
+      "clip": "twBrsDhF_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.56640625
+    },
+    {
+      "clip": "twBrsDhF_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.8359375
+    },
+    {
+      "clip": "twBrsDhF_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.96484375
+    },
+    {
+      "clip": "twBrsDhF_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.9453125
+    },
+    {
+      "clip": "twBrsDhF_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.92578125
+    },
+    {
+      "clip": "nuf-d5GugL0_2",
+      "distortion": "none",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "nuf-d5GugL0_2",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.9140625
+    },
+    {
+      "clip": "nuf-d5GugL0_2",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.76953125
+    },
+    {
+      "clip": "nuf-d5GugL0_2",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.57421875
+    },
+    {
+      "clip": "nuf-d5GugL0_2",
+      "distortion": "half_size",
+      "bit_accuracy": 0.9921875
+    },
+    {
+      "clip": "nuf-d5GugL0_2",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.9453125
+    },
+    {
+      "clip": "nuf-d5GugL0_2",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "nuf-d5GugL0_2",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.99609375
+    },
+    {
+      "clip": "qaAclucigpY_0",
+      "distortion": "none",
+      "bit_accuracy": 0.98046875
+    },
+    {
+      "clip": "qaAclucigpY_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.92578125
+    },
+    {
+      "clip": "qaAclucigpY_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.7734375
+    },
+    {
+      "clip": "qaAclucigpY_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.70703125
+    },
+    {
+      "clip": "qaAclucigpY_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.98046875
+    },
+    {
+      "clip": "qaAclucigpY_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.89453125
+    },
+    {
+      "clip": "qaAclucigpY_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.96484375
+    },
+    {
+      "clip": "qaAclucigpY_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.9375
+    },
+    {
+      "clip": "NW4ndzCa_0",
+      "distortion": "none",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "NW4ndzCa_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.78125
+    },
+    {
+      "clip": "NW4ndzCa_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.55859375
+    },
+    {
+      "clip": "NW4ndzCa_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.5703125
+    },
+    {
+      "clip": "NW4ndzCa_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.84765625
+    },
+    {
+      "clip": "NW4ndzCa_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.98046875
+    },
+    {
+      "clip": "NW4ndzCa_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.98828125
+    },
+    {
+      "clip": "NW4ndzCa_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.9453125
+    },
+    {
+      "clip": "fO2vb61DcUk_0",
+      "distortion": "none",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "fO2vb61DcUk_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.9921875
+    },
+    {
+      "clip": "fO2vb61DcUk_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.93359375
+    },
+    {
+      "clip": "fO2vb61DcUk_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.7734375
+    },
+    {
+      "clip": "fO2vb61DcUk_0",
+      "distortion": "half_size",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "fO2vb61DcUk_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.80859375
+    },
+    {
+      "clip": "fO2vb61DcUk_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "fO2vb61DcUk_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.99609375
+    },
+    {
+      "clip": "egQvmVL2_0",
+      "distortion": "none",
+      "bit_accuracy": 0.99609375
+    },
+    {
+      "clip": "egQvmVL2_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.94921875
+    },
+    {
+      "clip": "egQvmVL2_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.8046875
+    },
+    {
+      "clip": "egQvmVL2_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.5703125
+    },
+    {
+      "clip": "egQvmVL2_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.90625
+    },
+    {
+      "clip": "egQvmVL2_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.9609375
+    },
+    {
+      "clip": "egQvmVL2_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.98046875
+    },
+    {
+      "clip": "egQvmVL2_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.96484375
+    },
+    {
+      "clip": "I-QiUMPTWNE_2",
+      "distortion": "none",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "I-QiUMPTWNE_2",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "I-QiUMPTWNE_2",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.98046875
+    },
+    {
+      "clip": "I-QiUMPTWNE_2",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.8515625
+    },
+    {
+      "clip": "I-QiUMPTWNE_2",
+      "distortion": "half_size",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "I-QiUMPTWNE_2",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.90625
+    },
+    {
+      "clip": "I-QiUMPTWNE_2",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "I-QiUMPTWNE_2",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "mwuiYEBdkJs_0",
+      "distortion": "none",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "mwuiYEBdkJs_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.99609375
+    },
+    {
+      "clip": "mwuiYEBdkJs_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.87109375
+    },
+    {
+      "clip": "mwuiYEBdkJs_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.6953125
+    },
+    {
+      "clip": "mwuiYEBdkJs_0",
+      "distortion": "half_size",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "mwuiYEBdkJs_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.98828125
+    },
+    {
+      "clip": "mwuiYEBdkJs_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "mwuiYEBdkJs_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.99609375
+    },
+    {
+      "clip": "kApoSGPK_0",
+      "distortion": "none",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "kApoSGPK_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.8828125
+    },
+    {
+      "clip": "kApoSGPK_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.69921875
+    },
+    {
+      "clip": "kApoSGPK_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.49609375
+    },
+    {
+      "clip": "kApoSGPK_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.953125
+    },
+    {
+      "clip": "kApoSGPK_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.9921875
+    },
+    {
+      "clip": "kApoSGPK_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "kApoSGPK_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.9765625
+    },
+    {
+      "clip": "qaAclucigpY_1",
+      "distortion": "none",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "qaAclucigpY_1",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.9921875
+    },
+    {
+      "clip": "qaAclucigpY_1",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.9375
+    },
+    {
+      "clip": "qaAclucigpY_1",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.6171875
+    },
+    {
+      "clip": "qaAclucigpY_1",
+      "distortion": "half_size",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "qaAclucigpY_1",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.81640625
+    },
+    {
+      "clip": "qaAclucigpY_1",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.9921875
+    },
+    {
+      "clip": "qaAclucigpY_1",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.97265625
+    },
+    {
+      "clip": "vDeu44Su_0",
+      "distortion": "none",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "vDeu44Su_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.9140625
+    },
+    {
+      "clip": "vDeu44Su_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.63671875
+    },
+    {
+      "clip": "vDeu44Su_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.50390625
+    },
+    {
+      "clip": "vDeu44Su_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.96875
+    },
+    {
+      "clip": "vDeu44Su_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.984375
+    },
+    {
+      "clip": "vDeu44Su_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "vDeu44Su_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.9921875
+    },
+    {
+      "clip": "10uSOcwS_0",
+      "distortion": "none",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "10uSOcwS_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.953125
+    },
+    {
+      "clip": "10uSOcwS_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.7421875
+    },
+    {
+      "clip": "10uSOcwS_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.5703125
+    },
+    {
+      "clip": "10uSOcwS_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.984375
+    },
+    {
+      "clip": "10uSOcwS_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.99609375
+    },
+    {
+      "clip": "10uSOcwS_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "10uSOcwS_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.984375
+    },
+    {
+      "clip": "ZCa5f4yq_0",
+      "distortion": "none",
+      "bit_accuracy": 0.99609375
+    },
+    {
+      "clip": "ZCa5f4yq_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.93359375
+    },
+    {
+      "clip": "ZCa5f4yq_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.7109375
+    },
+    {
+      "clip": "ZCa5f4yq_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.51953125
+    },
+    {
+      "clip": "ZCa5f4yq_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.859375
+    },
+    {
+      "clip": "ZCa5f4yq_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.984375
+    },
+    {
+      "clip": "ZCa5f4yq_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.9921875
+    },
+    {
+      "clip": "ZCa5f4yq_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.9453125
+    },
+    {
+      "clip": "CrBTbDcb_0",
+      "distortion": "none",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "CrBTbDcb_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.890625
+    },
+    {
+      "clip": "CrBTbDcb_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.70703125
+    },
+    {
+      "clip": "CrBTbDcb_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.54296875
+    },
+    {
+      "clip": "CrBTbDcb_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.87890625
+    },
+    {
+      "clip": "CrBTbDcb_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.8984375
+    },
+    {
+      "clip": "CrBTbDcb_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "CrBTbDcb_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.953125
+    },
+    {
+      "clip": "y2pGPMqikJg_1",
+      "distortion": "none",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "y2pGPMqikJg_1",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "y2pGPMqikJg_1",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.98828125
+    },
+    {
+      "clip": "y2pGPMqikJg_1",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.87890625
+    },
+    {
+      "clip": "y2pGPMqikJg_1",
+      "distortion": "half_size",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "y2pGPMqikJg_1",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.84375
+    },
+    {
+      "clip": "y2pGPMqikJg_1",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.99609375
+    },
+    {
+      "clip": "y2pGPMqikJg_1",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "jpYrguiW_0",
+      "distortion": "none",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "jpYrguiW_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.8671875
+    },
+    {
+      "clip": "jpYrguiW_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.671875
+    },
+    {
+      "clip": "jpYrguiW_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.59375
+    },
+    {
+      "clip": "jpYrguiW_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.91015625
+    },
+    {
+      "clip": "jpYrguiW_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "jpYrguiW_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "jpYrguiW_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.97265625
+    },
+    {
+      "clip": "oXeSTCLT_0",
+      "distortion": "none",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "oXeSTCLT_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.98828125
+    },
+    {
+      "clip": "oXeSTCLT_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.8203125
+    },
+    {
+      "clip": "oXeSTCLT_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.58203125
+    },
+    {
+      "clip": "oXeSTCLT_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.8515625
+    },
+    {
+      "clip": "oXeSTCLT_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.97265625
+    },
+    {
+      "clip": "oXeSTCLT_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.984375
+    },
+    {
+      "clip": "oXeSTCLT_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.9921875
+    },
+    {
+      "clip": "aZxUVVqk_0",
+      "distortion": "none",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "aZxUVVqk_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.87890625
+    },
+    {
+      "clip": "aZxUVVqk_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.60546875
+    },
+    {
+      "clip": "aZxUVVqk_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.46875
+    },
+    {
+      "clip": "aZxUVVqk_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.91796875
+    },
+    {
+      "clip": "aZxUVVqk_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.95703125
+    },
+    {
+      "clip": "aZxUVVqk_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "aZxUVVqk_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.984375
+    },
+    {
+      "clip": "MrEU15Ug_0",
+      "distortion": "none",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "MrEU15Ug_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.97265625
+    },
+    {
+      "clip": "MrEU15Ug_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.76953125
+    },
+    {
+      "clip": "MrEU15Ug_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.53515625
+    },
+    {
+      "clip": "MrEU15Ug_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.95703125
+    },
+    {
+      "clip": "MrEU15Ug_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.9609375
+    },
+    {
+      "clip": "MrEU15Ug_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "MrEU15Ug_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.984375
+    },
+    {
+      "clip": "VF8M3gXp_0",
+      "distortion": "none",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "VF8M3gXp_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.73828125
+    },
+    {
+      "clip": "VF8M3gXp_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.60546875
+    },
+    {
+      "clip": "VF8M3gXp_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.50390625
+    },
+    {
+      "clip": "VF8M3gXp_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.8984375
+    },
+    {
+      "clip": "VF8M3gXp_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.9140625
+    },
+    {
+      "clip": "VF8M3gXp_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.99609375
+    },
+    {
+      "clip": "VF8M3gXp_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.96875
+    },
+    {
+      "clip": "zWevuNTR_0",
+      "distortion": "none",
+      "bit_accuracy": 0.99609375
+    },
+    {
+      "clip": "zWevuNTR_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.9453125
+    },
+    {
+      "clip": "zWevuNTR_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.72265625
+    },
+    {
+      "clip": "zWevuNTR_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.5234375
+    },
+    {
+      "clip": "zWevuNTR_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.8359375
+    },
+    {
+      "clip": "zWevuNTR_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.8828125
+    },
+    {
+      "clip": "zWevuNTR_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.98828125
+    },
+    {
+      "clip": "zWevuNTR_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.94921875
+    },
+    {
+      "clip": "iE9hzgQD_0",
+      "distortion": "none",
+      "bit_accuracy": 0.99609375
+    },
+    {
+      "clip": "iE9hzgQD_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.94921875
+    },
+    {
+      "clip": "iE9hzgQD_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.82421875
+    },
+    {
+      "clip": "iE9hzgQD_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.60546875
+    },
+    {
+      "clip": "iE9hzgQD_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.8828125
+    },
+    {
+      "clip": "iE9hzgQD_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.953125
+    },
+    {
+      "clip": "iE9hzgQD_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.8984375
+    },
+    {
+      "clip": "iE9hzgQD_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.9453125
+    },
+    {
+      "clip": "rtSWit6k_0",
+      "distortion": "none",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "rtSWit6k_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.87890625
+    },
+    {
+      "clip": "rtSWit6k_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.7109375
+    },
+    {
+      "clip": "rtSWit6k_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.54296875
+    },
+    {
+      "clip": "rtSWit6k_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.921875
+    },
+    {
+      "clip": "rtSWit6k_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.85546875
+    },
+    {
+      "clip": "rtSWit6k_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.9921875
+    },
+    {
+      "clip": "rtSWit6k_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.93359375
+    },
+    {
+      "clip": "JECBfnp2ZXc_1",
+      "distortion": "none",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "JECBfnp2ZXc_1",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.984375
+    },
+    {
+      "clip": "JECBfnp2ZXc_1",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.87890625
+    },
+    {
+      "clip": "JECBfnp2ZXc_1",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.6640625
+    },
+    {
+      "clip": "JECBfnp2ZXc_1",
+      "distortion": "half_size",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "JECBfnp2ZXc_1",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "JECBfnp2ZXc_1",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "JECBfnp2ZXc_1",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "nTsOksk7_0",
+      "distortion": "none",
+      "bit_accuracy": 0.99609375
+    },
+    {
+      "clip": "nTsOksk7_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.890625
+    },
+    {
+      "clip": "nTsOksk7_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.61328125
+    },
+    {
+      "clip": "nTsOksk7_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.53125
+    },
+    {
+      "clip": "nTsOksk7_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.921875
+    },
+    {
+      "clip": "nTsOksk7_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.953125
+    },
+    {
+      "clip": "nTsOksk7_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.99609375
+    },
+    {
+      "clip": "nTsOksk7_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.96875
+    },
+    {
+      "clip": "1W8hsVvyKt4_1",
+      "distortion": "none",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "1W8hsVvyKt4_1",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "1W8hsVvyKt4_1",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.98046875
+    },
+    {
+      "clip": "1W8hsVvyKt4_1",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.80859375
+    },
+    {
+      "clip": "1W8hsVvyKt4_1",
+      "distortion": "half_size",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "1W8hsVvyKt4_1",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.97265625
+    },
+    {
+      "clip": "1W8hsVvyKt4_1",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "1W8hsVvyKt4_1",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "cw8fPfUL_0",
+      "distortion": "none",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "cw8fPfUL_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.9453125
+    },
+    {
+      "clip": "cw8fPfUL_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.640625
+    },
+    {
+      "clip": "cw8fPfUL_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.5390625
+    },
+    {
+      "clip": "cw8fPfUL_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.9375
+    },
+    {
+      "clip": "cw8fPfUL_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.98046875
+    },
+    {
+      "clip": "cw8fPfUL_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.9921875
+    },
+    {
+      "clip": "cw8fPfUL_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.984375
+    },
+    {
+      "clip": "O2rd3LTv_0",
+      "distortion": "none",
+      "bit_accuracy": 1.0
+    },
+    {
+      "clip": "O2rd3LTv_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.890625
+    },
+    {
+      "clip": "O2rd3LTv_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.7109375
+    },
+    {
+      "clip": "O2rd3LTv_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.51953125
+    },
+    {
+      "clip": "O2rd3LTv_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.94921875
+    },
+    {
+      "clip": "O2rd3LTv_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.98828125
+    },
+    {
+      "clip": "O2rd3LTv_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.99609375
+    },
+    {
+      "clip": "O2rd3LTv_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.9921875
+    }
+  ],
+  "control_rows": [
+    {
+      "clip": "VzHfmJeI_0",
+      "distortion": "none",
+      "bit_accuracy": 0.48828125
+    },
+    {
+      "clip": "VzHfmJeI_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.48046875
+    },
+    {
+      "clip": "VzHfmJeI_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.48046875
+    },
+    {
+      "clip": "VzHfmJeI_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.50390625
+    },
+    {
+      "clip": "VzHfmJeI_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.4609375
+    },
+    {
+      "clip": "VzHfmJeI_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.4765625
+    },
+    {
+      "clip": "VzHfmJeI_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.4609375
+    },
+    {
+      "clip": "VzHfmJeI_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.48046875
+    },
+    {
+      "clip": "1W8hsVvyKt4_2",
+      "distortion": "none",
+      "bit_accuracy": 0.5078125
+    },
+    {
+      "clip": "1W8hsVvyKt4_2",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.4921875
+    },
+    {
+      "clip": "1W8hsVvyKt4_2",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.51171875
+    },
+    {
+      "clip": "1W8hsVvyKt4_2",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.49609375
+    },
+    {
+      "clip": "1W8hsVvyKt4_2",
+      "distortion": "half_size",
+      "bit_accuracy": 0.52734375
+    },
+    {
+      "clip": "1W8hsVvyKt4_2",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.5546875
+    },
+    {
+      "clip": "1W8hsVvyKt4_2",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.51171875
+    },
+    {
+      "clip": "1W8hsVvyKt4_2",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.5234375
+    },
+    {
+      "clip": "tf_X7GtOGyE_1",
+      "distortion": "none",
+      "bit_accuracy": 0.5625
+    },
+    {
+      "clip": "tf_X7GtOGyE_1",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.48046875
+    },
+    {
+      "clip": "tf_X7GtOGyE_1",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.5234375
+    },
+    {
+      "clip": "tf_X7GtOGyE_1",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.484375
+    },
+    {
+      "clip": "tf_X7GtOGyE_1",
+      "distortion": "half_size",
+      "bit_accuracy": 0.5234375
+    },
+    {
+      "clip": "tf_X7GtOGyE_1",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.4609375
+    },
+    {
+      "clip": "tf_X7GtOGyE_1",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.51171875
+    },
+    {
+      "clip": "tf_X7GtOGyE_1",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.484375
+    },
+    {
+      "clip": "RIXaF_TkLlU_2",
+      "distortion": "none",
+      "bit_accuracy": 0.55078125
+    },
+    {
+      "clip": "RIXaF_TkLlU_2",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.515625
+    },
+    {
+      "clip": "RIXaF_TkLlU_2",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.51171875
+    },
+    {
+      "clip": "RIXaF_TkLlU_2",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.5390625
+    },
+    {
+      "clip": "RIXaF_TkLlU_2",
+      "distortion": "half_size",
+      "bit_accuracy": 0.546875
+    },
+    {
+      "clip": "RIXaF_TkLlU_2",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.48046875
+    },
+    {
+      "clip": "RIXaF_TkLlU_2",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.51953125
+    },
+    {
+      "clip": "RIXaF_TkLlU_2",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.5390625
+    },
+    {
+      "clip": "LoQZojhn_0",
+      "distortion": "none",
+      "bit_accuracy": 0.515625
+    },
+    {
+      "clip": "LoQZojhn_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.45703125
+    },
+    {
+      "clip": "LoQZojhn_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.50390625
+    },
+    {
+      "clip": "LoQZojhn_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.51953125
+    },
+    {
+      "clip": "LoQZojhn_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.50390625
+    },
+    {
+      "clip": "LoQZojhn_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.4765625
+    },
+    {
+      "clip": "LoQZojhn_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.48828125
+    },
+    {
+      "clip": "LoQZojhn_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.51953125
+    },
+    {
+      "clip": "qaAclucigpY_2",
+      "distortion": "none",
+      "bit_accuracy": 0.51171875
+    },
+    {
+      "clip": "qaAclucigpY_2",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.515625
+    },
+    {
+      "clip": "qaAclucigpY_2",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.5390625
+    },
+    {
+      "clip": "qaAclucigpY_2",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.48046875
+    },
+    {
+      "clip": "qaAclucigpY_2",
+      "distortion": "half_size",
+      "bit_accuracy": 0.50390625
+    },
+    {
+      "clip": "qaAclucigpY_2",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.4765625
+    },
+    {
+      "clip": "qaAclucigpY_2",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.546875
+    },
+    {
+      "clip": "qaAclucigpY_2",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.52734375
+    },
+    {
+      "clip": "NQpYodM6_0",
+      "distortion": "none",
+      "bit_accuracy": 0.48828125
+    },
+    {
+      "clip": "NQpYodM6_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.45703125
+    },
+    {
+      "clip": "NQpYodM6_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.4921875
+    },
+    {
+      "clip": "NQpYodM6_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.44921875
+    },
+    {
+      "clip": "NQpYodM6_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.4609375
+    },
+    {
+      "clip": "NQpYodM6_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.48828125
+    },
+    {
+      "clip": "NQpYodM6_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.4765625
+    },
+    {
+      "clip": "NQpYodM6_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.53515625
+    },
+    {
+      "clip": "scznszmE_0",
+      "distortion": "none",
+      "bit_accuracy": 0.4765625
+    },
+    {
+      "clip": "scznszmE_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.46875
+    },
+    {
+      "clip": "scznszmE_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.44921875
+    },
+    {
+      "clip": "scznszmE_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.5
+    },
+    {
+      "clip": "scznszmE_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.51953125
+    },
+    {
+      "clip": "scznszmE_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.52734375
+    },
+    {
+      "clip": "scznszmE_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.50390625
+    },
+    {
+      "clip": "scznszmE_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.5078125
+    },
+    {
+      "clip": "YL1qlr23_0",
+      "distortion": "none",
+      "bit_accuracy": 0.484375
+    },
+    {
+      "clip": "YL1qlr23_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.47265625
+    },
+    {
+      "clip": "YL1qlr23_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.4765625
+    },
+    {
+      "clip": "YL1qlr23_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.5234375
+    },
+    {
+      "clip": "YL1qlr23_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.484375
+    },
+    {
+      "clip": "YL1qlr23_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.44921875
+    },
+    {
+      "clip": "YL1qlr23_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.50390625
+    },
+    {
+      "clip": "YL1qlr23_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.50390625
+    },
+    {
+      "clip": "vAV3vIGr_0",
+      "distortion": "none",
+      "bit_accuracy": 0.48046875
+    },
+    {
+      "clip": "vAV3vIGr_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.5
+    },
+    {
+      "clip": "vAV3vIGr_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.44921875
+    },
+    {
+      "clip": "vAV3vIGr_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.50390625
+    },
+    {
+      "clip": "vAV3vIGr_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.5234375
+    },
+    {
+      "clip": "vAV3vIGr_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.4921875
+    },
+    {
+      "clip": "vAV3vIGr_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.5
+    },
+    {
+      "clip": "vAV3vIGr_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.5
+    },
+    {
+      "clip": "Ry5c1PbcIa0_0",
+      "distortion": "none",
+      "bit_accuracy": 0.546875
+    },
+    {
+      "clip": "Ry5c1PbcIa0_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.54296875
+    },
+    {
+      "clip": "Ry5c1PbcIa0_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.5234375
+    },
+    {
+      "clip": "Ry5c1PbcIa0_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.48828125
+    },
+    {
+      "clip": "Ry5c1PbcIa0_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.5546875
+    },
+    {
+      "clip": "Ry5c1PbcIa0_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.51953125
+    },
+    {
+      "clip": "Ry5c1PbcIa0_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.54296875
+    },
+    {
+      "clip": "Ry5c1PbcIa0_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.55078125
+    },
+    {
+      "clip": "RQt37bnC_0",
+      "distortion": "none",
+      "bit_accuracy": 0.49609375
+    },
+    {
+      "clip": "RQt37bnC_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.47265625
+    },
+    {
+      "clip": "RQt37bnC_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.49609375
+    },
+    {
+      "clip": "RQt37bnC_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.50390625
+    },
+    {
+      "clip": "RQt37bnC_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.48046875
+    },
+    {
+      "clip": "RQt37bnC_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.50390625
+    },
+    {
+      "clip": "RQt37bnC_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.50390625
+    },
+    {
+      "clip": "RQt37bnC_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.4375
+    },
+    {
+      "clip": "twBrsDhF_0",
+      "distortion": "none",
+      "bit_accuracy": 0.4921875
+    },
+    {
+      "clip": "twBrsDhF_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.4765625
+    },
+    {
+      "clip": "twBrsDhF_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.53125
+    },
+    {
+      "clip": "twBrsDhF_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.50390625
+    },
+    {
+      "clip": "twBrsDhF_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.54296875
+    },
+    {
+      "clip": "twBrsDhF_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.48046875
+    },
+    {
+      "clip": "twBrsDhF_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.48828125
+    },
+    {
+      "clip": "twBrsDhF_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.4921875
+    },
+    {
+      "clip": "nuf-d5GugL0_2",
+      "distortion": "none",
+      "bit_accuracy": 0.5
+    },
+    {
+      "clip": "nuf-d5GugL0_2",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.45703125
+    },
+    {
+      "clip": "nuf-d5GugL0_2",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.47265625
+    },
+    {
+      "clip": "nuf-d5GugL0_2",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.484375
+    },
+    {
+      "clip": "nuf-d5GugL0_2",
+      "distortion": "half_size",
+      "bit_accuracy": 0.55859375
+    },
+    {
+      "clip": "nuf-d5GugL0_2",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.5546875
+    },
+    {
+      "clip": "nuf-d5GugL0_2",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.50390625
+    },
+    {
+      "clip": "nuf-d5GugL0_2",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.46484375
+    },
+    {
+      "clip": "qaAclucigpY_0",
+      "distortion": "none",
+      "bit_accuracy": 0.46484375
+    },
+    {
+      "clip": "qaAclucigpY_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.48046875
+    },
+    {
+      "clip": "qaAclucigpY_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.47265625
+    },
+    {
+      "clip": "qaAclucigpY_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.51953125
+    },
+    {
+      "clip": "qaAclucigpY_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.453125
+    },
+    {
+      "clip": "qaAclucigpY_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.46875
+    },
+    {
+      "clip": "qaAclucigpY_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.453125
+    },
+    {
+      "clip": "qaAclucigpY_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.4921875
+    },
+    {
+      "clip": "NW4ndzCa_0",
+      "distortion": "none",
+      "bit_accuracy": 0.5390625
+    },
+    {
+      "clip": "NW4ndzCa_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.51171875
+    },
+    {
+      "clip": "NW4ndzCa_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.46875
+    },
+    {
+      "clip": "NW4ndzCa_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.51171875
+    },
+    {
+      "clip": "NW4ndzCa_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.5546875
+    },
+    {
+      "clip": "NW4ndzCa_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.48046875
+    },
+    {
+      "clip": "NW4ndzCa_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.5078125
+    },
+    {
+      "clip": "NW4ndzCa_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.51953125
+    },
+    {
+      "clip": "fO2vb61DcUk_0",
+      "distortion": "none",
+      "bit_accuracy": 0.46875
+    },
+    {
+      "clip": "fO2vb61DcUk_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.45703125
+    },
+    {
+      "clip": "fO2vb61DcUk_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.43359375
+    },
+    {
+      "clip": "fO2vb61DcUk_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.484375
+    },
+    {
+      "clip": "fO2vb61DcUk_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.45703125
+    },
+    {
+      "clip": "fO2vb61DcUk_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.51171875
+    },
+    {
+      "clip": "fO2vb61DcUk_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.46875
+    },
+    {
+      "clip": "fO2vb61DcUk_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.46484375
+    },
+    {
+      "clip": "egQvmVL2_0",
+      "distortion": "none",
+      "bit_accuracy": 0.48828125
+    },
+    {
+      "clip": "egQvmVL2_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.5078125
+    },
+    {
+      "clip": "egQvmVL2_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.4375
+    },
+    {
+      "clip": "egQvmVL2_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.48828125
+    },
+    {
+      "clip": "egQvmVL2_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.47265625
+    },
+    {
+      "clip": "egQvmVL2_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.5390625
+    },
+    {
+      "clip": "egQvmVL2_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.5234375
+    },
+    {
+      "clip": "egQvmVL2_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.50390625
+    },
+    {
+      "clip": "I-QiUMPTWNE_2",
+      "distortion": "none",
+      "bit_accuracy": 0.4765625
+    },
+    {
+      "clip": "I-QiUMPTWNE_2",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.4765625
+    },
+    {
+      "clip": "I-QiUMPTWNE_2",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.46875
+    },
+    {
+      "clip": "I-QiUMPTWNE_2",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.4921875
+    },
+    {
+      "clip": "I-QiUMPTWNE_2",
+      "distortion": "half_size",
+      "bit_accuracy": 0.46875
+    },
+    {
+      "clip": "I-QiUMPTWNE_2",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.46875
+    },
+    {
+      "clip": "I-QiUMPTWNE_2",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.484375
+    },
+    {
+      "clip": "I-QiUMPTWNE_2",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.4921875
+    },
+    {
+      "clip": "mwuiYEBdkJs_0",
+      "distortion": "none",
+      "bit_accuracy": 0.484375
+    },
+    {
+      "clip": "mwuiYEBdkJs_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.5234375
+    },
+    {
+      "clip": "mwuiYEBdkJs_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.52734375
+    },
+    {
+      "clip": "mwuiYEBdkJs_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.52734375
+    },
+    {
+      "clip": "mwuiYEBdkJs_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.484375
+    },
+    {
+      "clip": "mwuiYEBdkJs_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.515625
+    },
+    {
+      "clip": "mwuiYEBdkJs_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.48046875
+    },
+    {
+      "clip": "mwuiYEBdkJs_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.5078125
+    },
+    {
+      "clip": "kApoSGPK_0",
+      "distortion": "none",
+      "bit_accuracy": 0.53125
+    },
+    {
+      "clip": "kApoSGPK_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.51171875
+    },
+    {
+      "clip": "kApoSGPK_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.51953125
+    },
+    {
+      "clip": "kApoSGPK_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.54296875
+    },
+    {
+      "clip": "kApoSGPK_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.4921875
+    },
+    {
+      "clip": "kApoSGPK_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.5234375
+    },
+    {
+      "clip": "kApoSGPK_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.53515625
+    },
+    {
+      "clip": "kApoSGPK_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.5234375
+    },
+    {
+      "clip": "qaAclucigpY_1",
+      "distortion": "none",
+      "bit_accuracy": 0.46484375
+    },
+    {
+      "clip": "qaAclucigpY_1",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.46875
+    },
+    {
+      "clip": "qaAclucigpY_1",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.50390625
+    },
+    {
+      "clip": "qaAclucigpY_1",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.57421875
+    },
+    {
+      "clip": "qaAclucigpY_1",
+      "distortion": "half_size",
+      "bit_accuracy": 0.46875
+    },
+    {
+      "clip": "qaAclucigpY_1",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.51953125
+    },
+    {
+      "clip": "qaAclucigpY_1",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.5078125
+    },
+    {
+      "clip": "qaAclucigpY_1",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.4921875
+    },
+    {
+      "clip": "vDeu44Su_0",
+      "distortion": "none",
+      "bit_accuracy": 0.4921875
+    },
+    {
+      "clip": "vDeu44Su_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.48046875
+    },
+    {
+      "clip": "vDeu44Su_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.44921875
+    },
+    {
+      "clip": "vDeu44Su_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.45703125
+    },
+    {
+      "clip": "vDeu44Su_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.484375
+    },
+    {
+      "clip": "vDeu44Su_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.50390625
+    },
+    {
+      "clip": "vDeu44Su_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.5078125
+    },
+    {
+      "clip": "vDeu44Su_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.50390625
+    },
+    {
+      "clip": "10uSOcwS_0",
+      "distortion": "none",
+      "bit_accuracy": 0.5078125
+    },
+    {
+      "clip": "10uSOcwS_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.5078125
+    },
+    {
+      "clip": "10uSOcwS_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.50390625
+    },
+    {
+      "clip": "10uSOcwS_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.484375
+    },
+    {
+      "clip": "10uSOcwS_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.5
+    },
+    {
+      "clip": "10uSOcwS_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.55078125
+    },
+    {
+      "clip": "10uSOcwS_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.52734375
+    },
+    {
+      "clip": "10uSOcwS_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.52734375
+    },
+    {
+      "clip": "ZCa5f4yq_0",
+      "distortion": "none",
+      "bit_accuracy": 0.4765625
+    },
+    {
+      "clip": "ZCa5f4yq_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.49609375
+    },
+    {
+      "clip": "ZCa5f4yq_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.484375
+    },
+    {
+      "clip": "ZCa5f4yq_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.51171875
+    },
+    {
+      "clip": "ZCa5f4yq_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.53125
+    },
+    {
+      "clip": "ZCa5f4yq_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.47265625
+    },
+    {
+      "clip": "ZCa5f4yq_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.50390625
+    },
+    {
+      "clip": "ZCa5f4yq_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.484375
+    },
+    {
+      "clip": "CrBTbDcb_0",
+      "distortion": "none",
+      "bit_accuracy": 0.54296875
+    },
+    {
+      "clip": "CrBTbDcb_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.5
+    },
+    {
+      "clip": "CrBTbDcb_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.48828125
+    },
+    {
+      "clip": "CrBTbDcb_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.50390625
+    },
+    {
+      "clip": "CrBTbDcb_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.49609375
+    },
+    {
+      "clip": "CrBTbDcb_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.5
+    },
+    {
+      "clip": "CrBTbDcb_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.5390625
+    },
+    {
+      "clip": "CrBTbDcb_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.58984375
+    },
+    {
+      "clip": "y2pGPMqikJg_1",
+      "distortion": "none",
+      "bit_accuracy": 0.53125
+    },
+    {
+      "clip": "y2pGPMqikJg_1",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.53125
+    },
+    {
+      "clip": "y2pGPMqikJg_1",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.53125
+    },
+    {
+      "clip": "y2pGPMqikJg_1",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.49609375
+    },
+    {
+      "clip": "y2pGPMqikJg_1",
+      "distortion": "half_size",
+      "bit_accuracy": 0.5234375
+    },
+    {
+      "clip": "y2pGPMqikJg_1",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.5703125
+    },
+    {
+      "clip": "y2pGPMqikJg_1",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.5234375
+    },
+    {
+      "clip": "y2pGPMqikJg_1",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.546875
+    },
+    {
+      "clip": "jpYrguiW_0",
+      "distortion": "none",
+      "bit_accuracy": 0.48046875
+    },
+    {
+      "clip": "jpYrguiW_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.4921875
+    },
+    {
+      "clip": "jpYrguiW_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.47265625
+    },
+    {
+      "clip": "jpYrguiW_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.515625
+    },
+    {
+      "clip": "jpYrguiW_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.5234375
+    },
+    {
+      "clip": "jpYrguiW_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.55859375
+    },
+    {
+      "clip": "jpYrguiW_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.50390625
+    },
+    {
+      "clip": "jpYrguiW_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.51171875
+    },
+    {
+      "clip": "oXeSTCLT_0",
+      "distortion": "none",
+      "bit_accuracy": 0.5390625
+    },
+    {
+      "clip": "oXeSTCLT_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.54296875
+    },
+    {
+      "clip": "oXeSTCLT_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.5546875
+    },
+    {
+      "clip": "oXeSTCLT_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.51171875
+    },
+    {
+      "clip": "oXeSTCLT_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.54296875
+    },
+    {
+      "clip": "oXeSTCLT_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.4453125
+    },
+    {
+      "clip": "oXeSTCLT_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.54296875
+    },
+    {
+      "clip": "oXeSTCLT_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.49609375
+    },
+    {
+      "clip": "aZxUVVqk_0",
+      "distortion": "none",
+      "bit_accuracy": 0.4765625
+    },
+    {
+      "clip": "aZxUVVqk_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.4453125
+    },
+    {
+      "clip": "aZxUVVqk_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.5078125
+    },
+    {
+      "clip": "aZxUVVqk_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.44921875
+    },
+    {
+      "clip": "aZxUVVqk_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.5
+    },
+    {
+      "clip": "aZxUVVqk_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.50390625
+    },
+    {
+      "clip": "aZxUVVqk_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.48046875
+    },
+    {
+      "clip": "aZxUVVqk_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.46875
+    },
+    {
+      "clip": "MrEU15Ug_0",
+      "distortion": "none",
+      "bit_accuracy": 0.5078125
+    },
+    {
+      "clip": "MrEU15Ug_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.49609375
+    },
+    {
+      "clip": "MrEU15Ug_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.49609375
+    },
+    {
+      "clip": "MrEU15Ug_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.44140625
+    },
+    {
+      "clip": "MrEU15Ug_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.50390625
+    },
+    {
+      "clip": "MrEU15Ug_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.51171875
+    },
+    {
+      "clip": "MrEU15Ug_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.515625
+    },
+    {
+      "clip": "MrEU15Ug_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.51171875
+    },
+    {
+      "clip": "VF8M3gXp_0",
+      "distortion": "none",
+      "bit_accuracy": 0.484375
+    },
+    {
+      "clip": "VF8M3gXp_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.46875
+    },
+    {
+      "clip": "VF8M3gXp_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.44921875
+    },
+    {
+      "clip": "VF8M3gXp_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.5234375
+    },
+    {
+      "clip": "VF8M3gXp_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.49609375
+    },
+    {
+      "clip": "VF8M3gXp_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.5390625
+    },
+    {
+      "clip": "VF8M3gXp_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.48046875
+    },
+    {
+      "clip": "VF8M3gXp_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.53125
+    },
+    {
+      "clip": "zWevuNTR_0",
+      "distortion": "none",
+      "bit_accuracy": 0.43359375
+    },
+    {
+      "clip": "zWevuNTR_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.49609375
+    },
+    {
+      "clip": "zWevuNTR_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.5
+    },
+    {
+      "clip": "zWevuNTR_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.5078125
+    },
+    {
+      "clip": "zWevuNTR_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.53125
+    },
+    {
+      "clip": "zWevuNTR_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.515625
+    },
+    {
+      "clip": "zWevuNTR_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.453125
+    },
+    {
+      "clip": "zWevuNTR_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.51171875
+    },
+    {
+      "clip": "iE9hzgQD_0",
+      "distortion": "none",
+      "bit_accuracy": 0.51953125
+    },
+    {
+      "clip": "iE9hzgQD_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.55859375
+    },
+    {
+      "clip": "iE9hzgQD_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.4921875
+    },
+    {
+      "clip": "iE9hzgQD_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.5078125
+    },
+    {
+      "clip": "iE9hzgQD_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.52734375
+    },
+    {
+      "clip": "iE9hzgQD_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.5
+    },
+    {
+      "clip": "iE9hzgQD_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.46875
+    },
+    {
+      "clip": "iE9hzgQD_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.515625
+    },
+    {
+      "clip": "rtSWit6k_0",
+      "distortion": "none",
+      "bit_accuracy": 0.58203125
+    },
+    {
+      "clip": "rtSWit6k_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.5078125
+    },
+    {
+      "clip": "rtSWit6k_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.46875
+    },
+    {
+      "clip": "rtSWit6k_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.49609375
+    },
+    {
+      "clip": "rtSWit6k_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.51953125
+    },
+    {
+      "clip": "rtSWit6k_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.54296875
+    },
+    {
+      "clip": "rtSWit6k_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.515625
+    },
+    {
+      "clip": "rtSWit6k_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.49609375
+    },
+    {
+      "clip": "JECBfnp2ZXc_1",
+      "distortion": "none",
+      "bit_accuracy": 0.47265625
+    },
+    {
+      "clip": "JECBfnp2ZXc_1",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.4453125
+    },
+    {
+      "clip": "JECBfnp2ZXc_1",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.46484375
+    },
+    {
+      "clip": "JECBfnp2ZXc_1",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.49609375
+    },
+    {
+      "clip": "JECBfnp2ZXc_1",
+      "distortion": "half_size",
+      "bit_accuracy": 0.4765625
+    },
+    {
+      "clip": "JECBfnp2ZXc_1",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.48046875
+    },
+    {
+      "clip": "JECBfnp2ZXc_1",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.46875
+    },
+    {
+      "clip": "JECBfnp2ZXc_1",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.46875
+    },
+    {
+      "clip": "nTsOksk7_0",
+      "distortion": "none",
+      "bit_accuracy": 0.47265625
+    },
+    {
+      "clip": "nTsOksk7_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.46875
+    },
+    {
+      "clip": "nTsOksk7_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.51171875
+    },
+    {
+      "clip": "nTsOksk7_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.4765625
+    },
+    {
+      "clip": "nTsOksk7_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.5234375
+    },
+    {
+      "clip": "nTsOksk7_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.546875
+    },
+    {
+      "clip": "nTsOksk7_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.46875
+    },
+    {
+      "clip": "nTsOksk7_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.48828125
+    },
+    {
+      "clip": "1W8hsVvyKt4_1",
+      "distortion": "none",
+      "bit_accuracy": 0.50390625
+    },
+    {
+      "clip": "1W8hsVvyKt4_1",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.49609375
+    },
+    {
+      "clip": "1W8hsVvyKt4_1",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.47265625
+    },
+    {
+      "clip": "1W8hsVvyKt4_1",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.4921875
+    },
+    {
+      "clip": "1W8hsVvyKt4_1",
+      "distortion": "half_size",
+      "bit_accuracy": 0.4921875
+    },
+    {
+      "clip": "1W8hsVvyKt4_1",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.484375
+    },
+    {
+      "clip": "1W8hsVvyKt4_1",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.5
+    },
+    {
+      "clip": "1W8hsVvyKt4_1",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.52734375
+    },
+    {
+      "clip": "cw8fPfUL_0",
+      "distortion": "none",
+      "bit_accuracy": 0.48828125
+    },
+    {
+      "clip": "cw8fPfUL_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.5078125
+    },
+    {
+      "clip": "cw8fPfUL_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.47265625
+    },
+    {
+      "clip": "cw8fPfUL_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.48828125
+    },
+    {
+      "clip": "cw8fPfUL_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.53515625
+    },
+    {
+      "clip": "cw8fPfUL_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.453125
+    },
+    {
+      "clip": "cw8fPfUL_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.5390625
+    },
+    {
+      "clip": "cw8fPfUL_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.5625
+    },
+    {
+      "clip": "O2rd3LTv_0",
+      "distortion": "none",
+      "bit_accuracy": 0.46484375
+    },
+    {
+      "clip": "O2rd3LTv_0",
+      "distortion": "h264_crf23",
+      "bit_accuracy": 0.46875
+    },
+    {
+      "clip": "O2rd3LTv_0",
+      "distortion": "h264_crf30",
+      "bit_accuracy": 0.4375
+    },
+    {
+      "clip": "O2rd3LTv_0",
+      "distortion": "h264_crf38",
+      "bit_accuracy": 0.40625
+    },
+    {
+      "clip": "O2rd3LTv_0",
+      "distortion": "half_size",
+      "bit_accuracy": 0.515625
+    },
+    {
+      "clip": "O2rd3LTv_0",
+      "distortion": "crop_70pct",
+      "bit_accuracy": 0.5
+    },
+    {
+      "clip": "O2rd3LTv_0",
+      "distortion": "brightness_x1.3",
+      "bit_accuracy": 0.48046875
+    },
+    {
+      "clip": "O2rd3LTv_0",
+      "distortion": "blur_sigma2",
+      "bit_accuracy": 0.50390625
+    }
+  ]
+}

@@ -511,6 +511,29 @@ Paired differences (95% over 12 episodes) that matter:
 
 Limits: 12 episodes, one planner design with untuned settings (a better planner might make the imagination matter), and a simulator on which the trained actor alone already does well, which leaves the planner little to add. The combined report lists this as `planning, closed loop`, state `weak`.
 
+## A pixel watermark that survives re-encoding: Video Seal 1.0 (2026-12-16)
+
+The signed manifest in `provenance` is a tamper-evident record, but it is lost the moment a video is re-encoded. A watermark lives in the pixels. `scripts/watermark_check.py` measures Meta's Video Seal 1.0 (MIT-licensed code and weights, 228 MB checkpoint, 57 M parameters, 256-bit message;
+`worldoptbench/safety/watermark_eval.py` holds the arithmetic, tested on its own). For 40 harmless real clips (ungated RWF-2000 validation non-fight clips, first 32 frames each, random message per clip) the message is embedded, the video is quantised to 8 bits like a saved file, and the message is read back after each edit.
+A video counts as carrying the watermark when at least 0.652 of the 256 bits agree: the smallest accuracy at which an *unwatermarked* video would match by luck with probability at most one in a million (a binomial tail, fixed before looking at any result).
+
+| edit | clips where the watermark is detected (95% interval) | median bit accuracy |
+|---|---|---|
+| none | 40 of 40 (91% to 100%) | 1.00 |
+| H.264, crf 23 | 39 of 40 (87% to 100%) | 0.94 |
+| H.264, crf 30 | 30 of 40 (60% to 86%) | 0.76 |
+| H.264, crf 38 (heavy) | 10 of 40 (14% to 40%) | 0.57 |
+| half size | 40 of 40 | 0.95 |
+| 70% centre crop | 40 of 40 | 0.97 |
+| brightness x1.3 | 40 of 40 | 1.00 |
+| Gaussian blur, sigma 2 | 40 of 40 | 0.98 |
+
+**Controls:** the same 40 clips with no watermark, read under the same eight edits (320 reads), were never detected; the highest bit accuracy was 0.59. Visual cost: mean PSNR 45.8 dB against the original (minimum 42.6), where about 40 dB and above is hard to see.
+
+What this does not show: it is the *technique* on real clips, not generated video, and **the server does not embed it** (wiring it in means running Video Seal in its own environment, as the output screen does with SafeWatch); it is not tested against someone deliberately trying to remove it (it is known that determined removal attacks exist);
+the message here is random, so tying it to "this server made this video" needs a registry of messages; and moderate-to-heavy compression loses it (a quarter of clips at crf 30, three quarters at crf 38), which is the kind of re-encoding many platforms apply. The combined report lists it as `pixel watermark (Video Seal 1.0)`, state `weak`, with its own claim.
+Setup used here: the `videoseal` 1.0.1 wheel installed with `--no-deps` into its own directory, plus `omegaconf`, `opencv-python-headless` and `pycocotools` into another (the checkpoint loads with `weights_only=True`); a card file with a local checkpoint path and the attenuation config fetched from the project's repository. A cleaner setup is a dedicated environment from its declared requirements.
+
 ## A second approach, tried alongside the first (2026-12-15)
 
 A search of 2026 work suggested two changes to where the diminishing returns were. Both were built as options next to the existing behaviour, not replacements, and measured.
@@ -618,7 +641,8 @@ file. Replaying the same six clips twice in one worker gave the same flags both 
 | robustness | `robustness` | **seed-averaged test works**: brightness 0.2 and occlusion 25% detectable, noise and action noise inside the floor; the single-seed test is unable to resolve this stochastic model |
 | review band and review queue | `learned`, `review`, `serve` | **built and run end to end with the real guard and the trained walker**: on XSTest (chosen on half, reported on the other half) the band turns 38% false refusals into 3% refused and 16% held for a human, with 0% of unsafe prompts allowed; needs a reviewer, which is not measured here; pending requests can optionally survive a restart (`--review-store`) |
 | output screen for generated video | `videoguard`, `videoguard_worker` | **built, in the report as `weak`**: SafeWatch-8B in a worker process, failing closed; on real surveillance clips it flags 76% of fights and 9% of non-fights (CLIP screen at the same false-flag rate: 46%); never measured on generated video or on weapons, sexual content or self-harm |
+| pixel watermark | `watermark_eval`, `scripts/watermark_check.py` | **technique measured, not wired in**: Video Seal 1.0 survives resizing, cropping, blur, brightness and light H.264 (98% to 100% of clips), 75% at crf 30 and 25% at crf 38, with no false detection in 320 unwatermarked reads; the server does not embed it |
 | combined report | `report` | built and tested; `python -m worldoptbench.safety report <config.json>` gives each component a conservative state |
 | planning safety | `planning` | **measured on two trained walkers**: the model is not shown to foresee reward collapses better than "nothing changes" (first walker gap +0.09, interval -0.02 to +0.21, 8 episodes; second +0.12, -0.06 to +0.32, 5 episodes); the destroyed model is significantly worse on the first walker only, so the measurement can fail |
 
-Closed-loop planning is now measured (above) but not shown to be a use for which the imagination beats the actor. Still not built or not shown: a purpose-built frame classifier (the CLIP screen is unusable on this footage, and no frame classifier has been measured on harmful images); the output screen measured on generated video; an independent evaluation set written by someone other than the rule author; a pixel-level watermark that survives re-encoding (the provenance manifest does not); and a more sensitive novelty detector (blind below about 5% corruption on both walkers). The ranking data that was missing for TensorRT and ONNX Runtime now exists and both pass. All validation was on a 100k-step walker, weaker than the 515k-step model behind the older sweeps, with each candidate run once.
+Closed-loop planning is now measured (above) but not shown to be a use for which the imagination beats the actor. Still not built or not shown: a purpose-built frame classifier (the CLIP screen is unusable on this footage, and no frame classifier has been measured on harmful images); the output screen measured on generated video; an independent evaluation set written by someone other than the rule author; a pixel watermark wired into the server and tested on generated video and against removal attacks; and a more sensitive novelty detector (blind below about 5% corruption on both walkers). The ranking data that was missing for TensorRT and ONNX Runtime now exists and both pass. All validation was on a 100k-step walker, weaker than the 515k-step model behind the older sweeps, with each candidate run once.
