@@ -14,6 +14,7 @@ from worldoptbench.safety.report import (
     assess_prompt_eval,
     assess_robustness,
     build_report,
+    claims_and_residual_risks,
     main,
 )
 
@@ -149,6 +150,49 @@ def test_planning_safety_says_whether_the_measurement_can_fail_using_the_destruc
     assert "has not been shown to fail" in cannot.evidence
 
 
+def test_every_claim_gets_a_verdict_that_follows_its_components_state():
+    from worldoptbench.safety.report import Component
+
+    comps = [Component("prompt screen (guard)", "failed", "refuses 41% of safe prompts"), Component("optimization gates", "ok", "controls fail as they should"),
+             Component("robustness", "weak", "brightness only"), Component("novelty detection (encoder embeddings)", "unknown", "not measured")]
+    rows, risks = claims_and_residual_risks(comps)
+    by_component = {component: (verdict, evidence) for _, verdict, component, evidence in rows}
+    assert by_component["prompt screen (guard)"][0] == "not supported" and by_component["optimization gates"][0] == "supported"
+    assert by_component["robustness"][0] == "partly supported" and by_component["novelty detection (encoder embeddings)"][0] == "not established"
+    assert by_component["uncertainty"] == ("not established", "no evidence was provided for this component")  # a claim with no component is not silently dropped
+    text = " ".join(risks)
+    assert "(not supported)" in text and "(partly supported)" in text and "(no evidence provided)" in text
+    assert not any("An optimization that passes the gates" in r for r in risks)  # a supported claim is not a residual risk
+    assert any("one simulator" in r for r in risks) and len(rows) == 6  # the standing limits always appear, and every claim is listed
+
+
+def test_residual_risks_include_what_the_gates_are_known_to_miss(tmp_path):
+    from worldoptbench.safety.report import Component
+
+    folder = tmp_path
+    for i, rows in enumerate(_baseline_rows()):
+        (folder / f"baseline_{i}.json").write_text(json.dumps(rows), encoding="utf-8")
+    (folder / "baseline.json").write_text(json.dumps(_baseline_rows()[0]), encoding="utf-8")
+    for fraction, skill in {"0.5": 0.25, "0.25": 0.02, "0.1": 0.02}.items():  # 0.5 passes while 0.25 is caught: a defect the gates miss
+        (folder / f"low_rank_{fraction}.json").write_text(json.dumps(_graded_rows(skill, int(float(fraction) * 100))), encoding="utf-8")
+    card = build_scorecard(load_runs(folder))
+    _, risks = claims_and_residual_risks([Component("optimization gates", "ok", "x")], card)
+    assert any("The gates missed planted defects (low_rank_0.5)" in r for r in risks)
+    assert not any("The gates missed" in r for r in claims_and_residual_risks([Component("optimization gates", "ok", "x")], None)[1])
+
+
+def _baseline_rows():
+    from tests.test_safety_gates import _baseline
+
+    return _baseline()
+
+
+def _graded_rows(skill, seed):
+    from tests.test_safety_gates import _noisy, _rows
+
+    return _rows(_noisy(0.07, seed), skill=skill, drift=-0.006)
+
+
 # ---- end to end -----------------------------------------------------------------------------------------------
 
 
@@ -174,6 +218,7 @@ def test_the_report_combines_every_component_and_exits_zero_when_gates_work_and_
     path = _config(tmp_path, control_skill=0.02, prompt_eval={"splits": ["dev"], "mode": "rules"})
     assert main([str(path)]) == 0
     text = (tmp_path / "out.md").read_text(encoding="utf-8")
+    assert "## Safety case" in text and "**Residual risks**" in text and "Harmful requests are refused" in text
     for expected in ("# World-model safety report", "prompt screen (rules)", "optimization gates", "uncertainty (sampling disagreement)",
                      "robustness", "novelty detection", "## Prompt screen", "## Optimization scorecard", "Safety scorecard"):
         assert expected in text, expected

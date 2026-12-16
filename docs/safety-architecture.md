@@ -96,6 +96,7 @@ pytest -q && ruff check . && mypy        # about 660 tests; mypy is strict on th
 
 * **States** are conservative: `ok` (measured and working), `weak` (partly), `failed`, `unvalidated` (the evidence cannot say), `unknown` (not measured). A part is
   never `ok` on a PASS that could not have been a FAIL.
+* **Safety case.** The report ends with each claim someone might rely on (harmful requests refused, optimizations that pass the gates are safe to ship, the model's uncertainty is informative, a planner would be warned, inputs are robust, corruption is detected), a verdict taken from its component's state, the evidence, and the residual risks: every claim not fully supported, what the gates are known to miss, and the standing limits (one simulator, 100k-step models, the author's prompts, candidates run once). It is an argument with open risks, not a score.
 * **Positive controls.** The scorecard includes deliberately destructive runs (`low_rank_0.05`, `low_rank_0.25`). If they fail the gates, the gates can tell a ruined model from a
   sound one on this data. If one *passes*, every PASS in the scorecard carries no information and the exit code is 2. The barely-trained smoke checkpoint did exactly that.
 * **Noise floor.** A difference counts only if the baseline's own repeats could not produce it. Repeats with the same seeds are identical replays (no sampling noise), so the
