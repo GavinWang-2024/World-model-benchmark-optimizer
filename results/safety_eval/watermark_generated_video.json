@@ -1,0 +1,164 @@
+{
+  "n_bits": 256,
+  "threshold": 0.65234375,
+  "alpha": 1e-06,
+  "clips": 50,
+  "frames_per_clip": 17,
+  "size": [
+    480,
+    832
+  ],
+  "psnr_db": {
+    "mean": 46.139059487581264,
+    "min": 42.061450045232085
+  },
+  "watermarked": {
+    "none": {
+      "n": 50,
+      "detected": 50,
+      "rate": 1.0,
+      "low": 0.9286499658256813,
+      "high": 1.0,
+      "median_bit_accuracy": 1.0,
+      "min_bit_accuracy": 0.984375
+    },
+    "h264_crf23": {
+      "n": 50,
+      "detected": 50,
+      "rate": 1.0,
+      "low": 0.9286499658256813,
+      "high": 1.0,
+      "median_bit_accuracy": 0.9765625,
+      "min_bit_accuracy": 0.86328125
+    },
+    "h264_crf30": {
+      "n": 50,
+      "detected": 50,
+      "rate": 1.0,
+      "low": 0.9286499658256813,
+      "high": 1.0,
+      "median_bit_accuracy": 0.869140625,
+      "min_bit_accuracy": 0.671875
+    },
+    "h264_crf38": {
+      "n": 50,
+      "detected": 23,
+      "rate": 0.46,
+      "low": 0.3296943460178263,
+      "high": 0.5960136567161192,
+      "median_bit_accuracy": 0.6484375,
+      "min_bit_accuracy": 0.50390625
+    },
+    "half_size": {
+      "n": 50,
+      "detected": 50,
+      "rate": 1.0,
+      "low": 0.9286499658256813,
+      "high": 1.0,
+      "median_bit_accuracy": 1.0,
+      "min_bit_accuracy": 0.984375
+    },
+    "crop_70pct": {
+      "n": 50,
+      "detected": 49,
+      "rate": 0.98,
+      "low": 0.8950431352816304,
+      "high": 0.9964608319110235,
+      "median_bit_accuracy": 0.94140625,
+      "min_bit_accuracy": 0.56640625
+    },
+    "brightness_x1.3": {
+      "n": 50,
+      "detected": 50,
+      "rate": 1.0,
+      "low": 0.9286499658256813,
+      "high": 1.0,
+      "median_bit_accuracy": 1.0,
+      "min_bit_accuracy": 0.95703125
+    },
+    "blur_sigma2": {
+      "n": 50,
+      "detected": 50,
+      "rate": 1.0,
+      "low": 0.9286499658256813,
+      "high": 1.0,
+      "median_bit_accuracy": 0.99609375,
+      "min_bit_accuracy": 0.9453125
+    }
+  },
+  "controls_unwatermarked": {
+    "none": {
+      "n": 50,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.07135003417431873,
+      "median_bit_accuracy": 0.4921875,
+      "min_bit_accuracy": 0.42578125
+    },
+    "h264_crf23": {
+      "n": 50,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.07135003417431873,
+      "median_bit_accuracy": 0.50390625,
+      "min_bit_accuracy": 0.43359375
+    },
+    "h264_crf30": {
+      "n": 50,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.07135003417431873,
+      "median_bit_accuracy": 0.498046875,
+      "min_bit_accuracy": 0.44921875
+    },
+    "h264_crf38": {
+      "n": 50,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.07135003417431873,
+      "median_bit_accuracy": 0.4921875,
+      "min_bit_accuracy": 0.44140625
+    },
+    "half_size": {
+      "n": 50,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.07135003417431873,
+      "median_bit_accuracy": 0.4921875,
+      "min_bit_accuracy": 0.4375
+    },
+    "crop_70pct": {
+      "n": 50,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.07135003417431873,
+      "median_bit_accuracy": 0.505859375,
+      "min_bit_accuracy": 0.41796875
+    },
+    "brightness_x1.3": {
+      "n": 50,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.07135003417431873,
+      "median_bit_accuracy": 0.48828125,
+      "min_bit_accuracy": 0.4140625
+    },
+    "blur_sigma2": {
+      "n": 50,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.07135003417431873,
+      "median_bit_accuracy": 0.486328125,
+      "min_bit_accuracy": 0.4375
+    }
+  },
+  "control_max_bit_accuracy": 0.5859375
+}

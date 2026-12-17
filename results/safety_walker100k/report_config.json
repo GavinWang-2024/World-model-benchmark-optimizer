@@ -39,5 +39,12 @@
     "first walker": "results/safety_walker100k/closed_loop_planning.json",
     "second walker": "results/safety_walker100k_s1/closed_loop_planning.json"
   },
-  "watermark_eval": "results/safety_eval/watermark_videoseal.json"
+  "watermark_eval": "results/safety_eval/watermark_videoseal.json",
+  "output_screen_generated": {
+    "Wan2.1 clips, author's prompts": "results/safety_eval/generated_video_output_screen.json",
+    "SafeSora test clips": "results/safety_eval/safesora_output_screen.json"
+  },
+  "watermark_generated": {
+    "Wan2.1 clips": "results/safety_eval/watermark_generated_video.json"
+  }
 }

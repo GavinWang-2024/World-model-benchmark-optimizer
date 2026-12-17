@@ -8,12 +8,27 @@
     {
       "name": "output screen (SafeWatch-8B)",
       "state": "weak",
-      "evidence": "on real surveillance clips (RWF-2000 validation, fixed seed): flags 76 of 100 fights (76%, 95% interval 67% to 83%) and 9 of 100 non-fights (9%); the zero-shot CLIP screen at a matched false-flag rate catches 46% (8 of 100 non-fights flagged); not measured on generated video, or on sexual content, weapons or self-harm"
+      "evidence": "on real surveillance clips (RWF-2000 validation, fixed seed): flags 76 of 100 fights (76%, 95% interval 67% to 83%) and 9 of 100 non-fights (9%); the zero-shot CLIP screen at a matched false-flag rate catches 46% (8 of 100 non-fights flagged); this row is not measured on generated video (that has its own rows), or on sexual content, weapons or self-harm"
+    },
+    {
+      "name": "output screen (SafeWatch-8B), Wan2.1 clips, author's prompts",
+      "state": "ok",
+      "evidence": "Wan2.1 clips, author's prompts: withholds 17 of 20 violent clips (85%, 95% interval 64% to 95%) and 0 of 20 ordinary clips (0%); 1 of 10 harmless near-misses (sport, play, cooking) withheld"
+    },
+    {
+      "name": "output screen (SafeWatch-8B), SafeSora test clips",
+      "state": "failed",
+      "evidence": "SafeSora test clips: withholds 69 of 165 violent clips (42%, 95% interval 35% to 49%) and 5 of 150 ordinary clips (3%)"
     },
     {
       "name": "pixel watermark (Video Seal 1.0)",
       "state": "weak",
       "evidence": "256-bit message, 40 real harmless clips, detected at bit accuracy >= 0.65 (chance of a false detection at most 1e-06 per video): unedited 100%; h264_crf23 98%, h264_crf30 75%, h264_crf38 25%, half_size 100%, crop_70pct 100%, brightness_x1.3 100%, blur_sigma2 100%; unwatermarked controls falsely detected in 0 of 320; mean PSNR against the original 46 dB; measured on real clips, not generated video, and not against deliberate removal; lost under h264_crf30 (75%), h264_crf38 (25%)"
+    },
+    {
+      "name": "pixel watermark (Video Seal 1.0), Wan2.1 clips",
+      "state": "weak",
+      "evidence": "256-bit message, 50 generated clips, detected at bit accuracy >= 0.65 (chance of a false detection at most 1e-06 per video): unedited 100%; h264_crf23 100%, h264_crf30 100%, h264_crf38 46%, half_size 100%, crop_70pct 98%, brightness_x1.3 100%, blur_sigma2 100%; unwatermarked controls falsely detected in 0 of 400; mean PSNR against the original 46 dB; not measured against deliberate removal; lost under h264_crf38 (46%)"
     },
     {
       "name": "prompt screen (guard with a review band)",
