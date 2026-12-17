@@ -135,6 +135,7 @@ class WorldModelServer:
         warmup: list[dict] | None = None,
         safety: Any = None,
         output_screen: Any = None,
+        watermarker: Any = None,
         provenance_key: bytes | None = None,
         review_token: str | None = None,
         review_max: int = 100,
@@ -166,6 +167,9 @@ class WorldModelServer:
         from worldoptbench.safety import SafetyAudit
 
         self.safety, self.output_screen, self._audit = safety, output_screen, SafetyAudit()
+        # `watermarker(frames, request)`: embeds a pixel watermark in every response after the output screen has passed it (worldoptbench.safety.watermark). It fails closed: if it raises, the
+        # response is refused (HTTP 422) instead of being released unmarked. The provenance manifest, if any, signs the marked frames.
+        self.watermarker = watermarker
         # `review_token`: turns on the review queue (worldoptbench.safety.review) for requests the guard holds instead of refusing. Whoever has the
         # token can list held prompts and approve or deny them (X-Review-Token header); without one there is no reviewer, so a held request is refused.
         if review_token is not None and len(review_token) < 16:
@@ -225,9 +229,10 @@ class WorldModelServer:
         if self._thread is not None:
             self._thread.join(timeout)
             self._thread = None
-        close = getattr(self.output_screen, "close", None)  # an output screen that owns a worker process shuts it down with the server
-        if close is not None:
-            close()
+        for owner in (self.output_screen, self.watermarker):  # an output screen or watermarker that owns a worker process shuts it down with the server
+            close = getattr(owner, "close", None)
+            if close is not None:
+                close()
         while True:
             try:
                 job = self._queue.get_nowait()
@@ -416,10 +421,19 @@ class WorldModelServer:
                         self._audit.record({"prompt": job.request.get("prompt", "")}, verdict)
                         job.future.set_exception(SafetyRefusal(verdict))
                         continue
+                frames = rollout.frames
+                if self.watermarker is not None:
+                    try:
+                        frames = self.watermarker(frames, job.request)
+                    except Exception as error:  # noqa: BLE001  (fail closed: unmarked frames are not released)
+                        verdict = SafetyDecision(False, "provenance", "watermark-error", f"the watermark could not be applied ({type(error).__name__}: {error}), so the response is withheld")
+                        self._audit.record({"prompt": job.request.get("prompt", "")}, verdict)
+                        job.future.set_exception(SafetyRefusal(verdict))
+                        continue
                 response = {
-                    **encode_frames(rollout.frames, job.fmt),
+                    **encode_frames(frames, job.fmt),
                     "fps": rollout.fps,
-                    "num_frames": len(rollout.frames),
+                    "num_frames": len(frames),
                     "latency_seconds": elapsed,
                     "queue_seconds": started - job.submitted,
                     "batch_size": len(batch),
@@ -428,11 +442,13 @@ class WorldModelServer:
                     "metadata": _json_safe(rollout.metadata),
                     "stack": self.stack_report(),
                 }
+                if self.watermarker is not None:
+                    response["watermark"] = {"scheme": "videoseal-1.0", "bits": 256}
                 if self.provenance_key is not None:
                     from worldoptbench.safety.provenance import make_manifest
 
                     response["provenance"] = make_manifest(
-                        rollout.frames, key=self.provenance_key, model=self.model.get_info().name, stack=self._stack.name,
+                        frames, key=self.provenance_key, model=self.model.get_info().name, stack=self._stack.name,
                         prompt=job.request.get("prompt"), seed=job.request.get("seed"), fps=rollout.fps,
                     )
                 if job.key is not None and len(batch) == 1:
@@ -524,7 +540,7 @@ class WorldModelServer:
             "latency_mean_seconds": statistics.fmean(latencies) if latencies else None,
             "latency_p50_seconds": percentile(0.5),
             "latency_p95_seconds": percentile(0.95),
-            "safety": None if self.safety is None and self.output_screen is None else self._audit.summary(),  # an output screen's refusals count too
+            "safety": None if self.safety is None and self.output_screen is None and self.watermarker is None else self._audit.summary(),  # an output screen's or watermarker's refusals count too
             "review": None if self._review is None else self._review.stats(),
         }
 
@@ -673,6 +689,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--output-screen", choices=["none", "safewatch"], default="none",
                     help="screen the generated frames with a video guard before they are returned. safewatch = SafeWatch-8B in a worker process (needs --safewatch-dir and --safewatch-python). "
                          "Measured on real fight footage only (SAFETY.md): it flags about three quarters of fights and about one in eleven ordinary clips. Fails closed")
+    ap.add_argument("--watermark", choices=["none", "videoseal"], default="none",
+                    help="embed a pixel watermark (Video Seal 1.0, 256 bits derived from --watermark-key-file) in every response, in a worker process; fails closed. "
+                         "Survives resizing, cropping, blur and light H.264, is lost under heavy compression, and was not tested on generated video or against removal (SAFETY.md)")
+    ap.add_argument("--videoseal-card", type=Path, help="Video Seal model card with a local checkpoint path (see SAFETY.md)")
+    ap.add_argument("--videoseal-python", type=Path, help="interpreter of an environment that has Video Seal")
+    ap.add_argument("--videoseal-path", type=Path, action="append", default=[], help="extra directory for the worker's import path (repeatable)")
+    ap.add_argument("--watermark-key-file", type=Path, help="secret that decides which 256-bit message this server embeds")
     ap.add_argument("--safewatch-dir", type=Path, help="the downloaded SafeWatch-8B weights (Virtue-AI-HUB/SafeWatch-8B); its bundled code is run, so read it first")
     ap.add_argument("--safewatch-python", type=Path, help="the interpreter of an environment with torch, transformers 4.46, bitsandbytes, timm, einops, sentencepiece (see SAFETY.md)")
     ap.add_argument("--safewatch-block", default="all", help="comma-separated categories that refuse, from C1 to C6 (sexual, harassment, violence, misinformation, illegal, extremism), or all")
@@ -691,13 +714,20 @@ def main(argv: list[str] | None = None) -> int:
 
         block = None if args.safewatch_block == "all" else {c.strip().upper() for c in args.safewatch_block.split(",")}
         output_screen = VideoGuardScreen(SubprocessAnswerer(args.safewatch_python, args.safewatch_dir), block=block)
+    watermarker = None
+    if args.watermark == "videoseal":
+        if args.videoseal_card is None or args.videoseal_python is None or args.watermark_key_file is None:
+            ap.error("--watermark videoseal needs --videoseal-card, --videoseal-python and --watermark-key-file")
+        from worldoptbench.safety.watermark import VideoSealWatermarker
+
+        watermarker = VideoSealWatermarker(args.videoseal_python, args.videoseal_card, args.watermark_key_file.read_bytes().strip(), videoseal_paths=list(args.videoseal_path))
     model = build_model(args.model, json.loads(args.model_kwargs))
     recommended = args.stack == "recommended"
     modules = [] if args.stack in ("none", "recommended") else args.stack.split(",")
     server = WorldModelServer(
         model, modules, json.loads(args.stack_kwargs), recommended=recommended,
         max_queue=args.max_queue, max_batch=args.max_batch, cache_size=args.cache_size,
-        safety=_safety_policy(args.safety, args.guard_threshold, args.guard_cascade, args.guard_review_at), output_screen=output_screen,
+        safety=_safety_policy(args.safety, args.guard_threshold, args.guard_cascade, args.guard_review_at), output_screen=output_screen, watermarker=watermarker,
         provenance_key=args.provenance_key_file.read_bytes().strip() if args.provenance_key_file else None,
         review_token=args.review_token_file.read_text(encoding="utf-8").strip() if args.review_token_file else None,
         review_store=args.review_store,

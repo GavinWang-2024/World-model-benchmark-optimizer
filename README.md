@@ -93,6 +93,7 @@ base64 PNGs. No auth or TLS (put a proxy in front). The `Dockerfile` builds and 
   when installed; the rules stay in Python and a test checks both engines agree.
 - **Output screen for generated video** (optional): `worldserve --output-screen safewatch --safewatch-dir <SafeWatch-8B weights> --safewatch-python <its environment>` asks a video guard model whether the generated frames are harmful and withholds them if so
   (fails closed). On real surveillance clips it flagged 76 of 100 fights and 9 of 100 non-fights, against 46 and 8 for the CLIP screen at a matched false-flag rate; not measured on generated video. See SAFETY.md.
+- **Pixel watermark** (optional): `worldserve --watermark videoseal ...` embeds a 256-bit Video Seal watermark (derived from a secret key) in every response and fails closed. It survives resizing, cropping, blur and light H.264 on real clips and is lost under heavy compression; not tested on generated video or against removal. See SAFETY.md.
 - **FastAPI front end**: `worldserve --api fastapi` (needs `pip install -e ".[api]"`) serves the same queue, cache and safety screen
   with Pydantic request validation and an OpenAPI schema at `/docs`.
 - **Metrics**: `GET /metrics` is Prometheus text (request and error counters, a latency histogram, queue depth, mean speedup, safety

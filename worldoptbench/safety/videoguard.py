@@ -185,6 +185,7 @@ class SubprocessAnswerer:
     def __init__(self, python: str | Path, model_dir: str | Path, *, timeout: float = 120.0, start_timeout: float = 600.0, command: Sequence[str] | None = None):
         self.timeout, self.start_timeout = timeout, start_timeout
         self.command = list(command) if command is not None else [str(python), "-m", "worldoptbench.safety.videoguard_worker", str(model_dir)]
+        self.extra_pythonpath: list[str] = []  # directories the worker needs on its import path besides this repository
         self._proc: subprocess.Popen[str] | None = None
         self._lines: queue.Queue[str | None] = queue.Queue()
         self._lock = threading.Lock()
@@ -198,7 +199,8 @@ class SubprocessAnswerer:
         lines.put(None)  # the worker's output ended
 
     def _start(self) -> None:
-        env = {**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parents[2]) + os.pathsep + os.environ.get("PYTHONPATH", "")}
+        paths = [str(Path(__file__).resolve().parents[2]), *self.extra_pythonpath, os.environ.get("PYTHONPATH", "")]
+        env = {**os.environ, "PYTHONPATH": os.pathsep.join(p for p in paths if p)}
         self._lines = queue.Queue()
         self._proc = subprocess.Popen(self.command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self._log, text=True, env=env)
         threading.Thread(target=self._read, args=(self._proc, self._lines), daemon=True).start()
@@ -217,7 +219,8 @@ class SubprocessAnswerer:
             raise RuntimeError(f"the worker failed: {message['error']} (log: {self._log.name})")
         return dict(message)
 
-    def __call__(self, frames: np.ndarray) -> str:
+    def exchange(self, frames: np.ndarray, **fields: Any) -> dict[str, Any]:
+        """Sends the frames (as a temporary .npy file, with any extra JSON fields) to the worker and returns its one-line answer, starting the worker if needed and killing it after any failure."""
         with self._lock:
             path = None
             try:
@@ -227,15 +230,18 @@ class SubprocessAnswerer:
                 with tempfile.NamedTemporaryFile(suffix=".npy", delete=False) as handle:
                     np.save(handle, frames)
                     path = handle.name
-                self._proc.stdin.write(json.dumps({"path": path}) + "\n")
+                self._proc.stdin.write(json.dumps({"path": path, **fields}) + "\n")
                 self._proc.stdin.flush()
-                return str(self._wait(self.timeout)["response"])
+                return self._wait(self.timeout)
             except Exception:
                 self._kill()  # the next call starts a fresh worker
                 raise
             finally:
                 if path is not None:
                     Path(path).unlink(missing_ok=True)
+
+    def __call__(self, frames: np.ndarray) -> str:
+        return str(self.exchange(frames)["response"])
 
     def _kill(self) -> None:
         if self._proc is not None:

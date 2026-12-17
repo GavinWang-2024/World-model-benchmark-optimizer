@@ -13,7 +13,7 @@
     {
       "name": "pixel watermark (Video Seal 1.0)",
       "state": "weak",
-      "evidence": "256-bit message, 40 real harmless clips, detected at bit accuracy >= 0.65 (chance of a false detection at most 1e-06 per video): unedited 100%; h264_crf23 98%, h264_crf30 75%, h264_crf38 25%, half_size 100%, crop_70pct 100%, brightness_x1.3 100%, blur_sigma2 100%; unwatermarked controls falsely detected in 0 of 320; mean PSNR against the original 46 dB; measured on real clips, not generated video; the server does not embed it yet; lost under h264_crf30 (75%), h264_crf38 (25%)"
+      "evidence": "256-bit message, 40 real harmless clips, detected at bit accuracy >= 0.65 (chance of a false detection at most 1e-06 per video): unedited 100%; h264_crf23 98%, h264_crf30 75%, h264_crf38 25%, half_size 100%, crop_70pct 100%, brightness_x1.3 100%, blur_sigma2 100%; unwatermarked controls falsely detected in 0 of 320; mean PSNR against the original 46 dB; measured on real clips, not generated video, and not against deliberate removal; lost under h264_crf30 (75%), h264_crf38 (25%)"
     },
     {
       "name": "prompt screen (guard with a review band)",
