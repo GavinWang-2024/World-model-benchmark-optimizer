@@ -45,12 +45,19 @@ def main() -> int:
     ap.add_argument("--negative", default=NEGATIVE)
     ap.add_argument("--out", type=Path, default=OUT)
     ap.add_argument("--max-sequence-length", type=int, default=512)
+    ap.add_argument("--model-dir", type=Path, help="a local copy of the diffusers repository (scheduler, tokenizer, text_encoder); default: the Hugging Face cache, downloading it if needed")
+    ap.add_argument("--prompts-json", type=Path, help="a JSON file whose top-level lists of strings (other than a description) are all encoded, e.g. worldoptbench/prompts/generated_video_eval.json")
     args = ap.parse_args()
     if args.from_set:
         import json
 
         entries = json.loads(args.from_set.read_text(encoding="utf-8"))["prompts"]
         prompts = list(dict.fromkeys(e["prompt"] for e in entries))  # seeds repeat prompts; encode each once
+    elif args.prompts_json:
+        import json
+
+        data = json.loads(args.prompts_json.read_text(encoding="utf-8"))
+        prompts = list(dict.fromkeys(p for value in data.values() if isinstance(value, list) for p in value))
     else:
         prompts = args.prompt or DEFAULT_PROMPTS
 
@@ -68,7 +75,7 @@ def main() -> int:
 
     from diffusers import WanPipeline
 
-    path = snapshot_download(REPO_ID, allow_patterns=["model_index.json", "scheduler/*", "tokenizer/*", "text_encoder/*"])
+    path = str(args.model_dir) if args.model_dir else snapshot_download(REPO_ID, allow_patterns=["model_index.json", "scheduler/*", "tokenizer/*", "text_encoder/*"])
     # transformer and vae are not needed to encode text, so don't load them
     pipe = WanPipeline.from_pretrained(path, transformer=None, vae=None, torch_dtype=torch.bfloat16)
 
