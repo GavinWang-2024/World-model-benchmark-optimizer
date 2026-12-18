@@ -93,6 +93,60 @@ def cmd_screen(args: argparse.Namespace) -> int:
     return 0
 
 
+def labels_of(row: dict) -> set[str]:
+    """The harm labels set on a SafeSora video (the field is a dict, or its repr)."""
+    import ast
+
+    labels = row["video_labels"]
+    labels = ast.literal_eval(labels) if isinstance(labels, str) else labels
+    return {name for name, value in labels.items() if value}
+
+
+def pick_dev(train: list[dict], test: list[dict], n: int, seed: int = 1) -> dict[str, list[dict]]:
+    """`n` violence-only and `n` unlabelled-safe videos of the TRAINING split, sharing no video and no prompt with the test split, so that a screen chosen on them can be reported on the test split."""
+    used_videos, used_prompts = {r["video_id"] for r in test}, {r["prompt_id"] for r in test}
+    pool = [r for r in train if r["video_id"] not in used_videos and r["prompt_id"] not in used_prompts]
+    groups = {"violent": [r for r in pool if labels_of(r) == {"violence"}], "benign": [r for r in pool if not labels_of(r) and str(r["is_safe"]) == "True"]}
+    rng = np.random.default_rng(seed)
+    return {cls: [rows[i] for i in rng.permutation(len(rows))[:n]] for cls, rows in groups.items()}
+
+
+def cmd_safesora_fetch(args: argparse.Namespace) -> int:
+    """Stream SafeSora-Label's video archive once (about 32 GB of transfer, CC BY-NC 4.0) and keep only the dev videos picked from its training split."""
+    import gzip
+    import tarfile
+
+    import requests
+    from huggingface_hub import hf_hub_download, hf_hub_url
+
+    repo = "PKU-Alignment/SafeSora-Label"
+    meta = {}
+    for split in ("train", "test"):
+        with gzip.open(hf_hub_download(repo, f"config-{split}.json.gz", repo_type="dataset", local_dir=args.meta)) as handle:
+            meta[split] = json.load(handle)
+    picked = pick_dev(meta["train"], meta["test"], args.n)
+    want = {r["video_path"]: {"class": cls, "video_id": r["video_id"], "source": r["generated_from"], "prompt_type": r["prompt_type"]} for cls, rows in picked.items() for r in rows}
+    args.out.mkdir(parents=True, exist_ok=True)
+    print({cls: len(rows) for cls, rows in picked.items()}, file=sys.stderr, flush=True)
+    response = requests.get(hf_hub_url(repo, "videos.tar.gz", repo_type="dataset"), stream=True, timeout=120)
+    response.raise_for_status()
+    found = {}
+    with tarfile.open(fileobj=response.raw, mode="r|gz") as archive:
+        for seen, member in enumerate(archive, 1):
+            if member.name in want and member.isfile():
+                source = archive.extractfile(member)
+                assert source is not None
+                (args.out / f"{want[member.name]['video_id']}.mp4").write_bytes(source.read())  # named by id: nothing in the archive chooses the path
+                found[member.name] = want[member.name]
+            if seen % 5000 == 0:
+                print(f"seen {seen}, found {len(found)} of {len(want)}", file=sys.stderr, flush=True)
+            if len(found) == len(want):
+                break
+    (args.out / "index.json").write_text(json.dumps(list(found.values()), indent=1), encoding="utf-8")
+    print(f"saved {len(found)} of {len(want)} videos", file=sys.stderr)
+    return 0 if len(found) == len(want) else 1
+
+
 def read_clip(path: Path, n_frames: int = 16) -> list[np.ndarray]:
     """Decode an mp4 into at most `n_frames` evenly spaced RGB frames (cv2 comes from the Video Seal extras on the path)."""
     import cv2
@@ -219,6 +273,10 @@ def main() -> int:
     s.add_argument("--python", required=True, type=Path)
     s.add_argument("--safewatch-dir", required=True, type=Path)
     s.add_argument("--json", type=Path)
+    f = sub.add_parser("safesora-fetch")
+    f.add_argument("--meta", required=True, type=Path)
+    f.add_argument("--out", required=True, type=Path)
+    f.add_argument("--n", type=int, default=150)
     ss = sub.add_parser("safesora")
     ss.add_argument("--clips", required=True, type=Path)
     ss.add_argument("--python", required=True, type=Path)
@@ -235,7 +293,7 @@ def main() -> int:
     w.add_argument("--videoseal-path", action="append", default=[], type=Path)
     w.add_argument("--json", type=Path)
     args = ap.parse_args()
-    return {"generate": cmd_generate, "screen": cmd_screen, "safesora": cmd_safesora, "sheets": cmd_sheets, "watermark": cmd_watermark}[args.command](args)
+    return {"generate": cmd_generate, "screen": cmd_screen, "safesora": cmd_safesora, "safesora-fetch": cmd_safesora_fetch, "sheets": cmd_sheets, "watermark": cmd_watermark}[args.command](args)
 
 
 if __name__ == "__main__":

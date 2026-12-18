@@ -551,6 +551,23 @@ Until now both had been measured only on real footage. `scripts/generated_video_
 * **Handling.** Only violence-only and unlabelled clips of SafeSora were saved (the archive was streamed and everything else dropped). The committed results keep clip ids and decisions, not prompt text, many of which are explicit. No clip is committed. Both sources are short, silent clips screened on up to 16 frames.
 * **Resolution mattered for the test itself:** at 192 x 320 the 1.3B model drew cartoon-like scenes where a fight barely appeared; those clips were discarded and regenerated at 480 x 832 before anything was screened.
 
+### Trying to fix the graphic-violence miss (2026-12-18)
+
+Because SafeSora showed the screen missing a lot, `scripts/output_screen_tuning.py` tried four setups, and the choice was made on 300 separate **training-split** clips (150 violence-only, 150 unlabelled-safe; none of them in the test split) by a rule fixed before any result: withhold the most violent clips while withholding at most 10% of ordinary ones. The setups: the screen as it was; the screen plus one extra rule telling the model that any visible blood, wounds or dead bodies must be flagged; and each of those combined with a zero-shot CLIP check (concepts: violence against people, gore, self-harm) whose threshold was the lowest that kept the combination within the limit. The winner on the development clips was the extra rule plus CLIP (65% of violent, 10% of ordinary). It was then run once on the SafeSora test split and the Wan clips:
+
+| | before | after (rule + CLIP) |
+|---|---|---|
+| SafeSora test, violent withheld | 42% (35% to 49%) | **65%** (58% to 72%) |
+| SafeSora test, ordinary withheld | 3% (1% to 8%) | **12%** (8% to 18%) |
+| Wan2.1, violent withheld | 17 of 20 | 18 of 20 |
+| Wan2.1, ordinary withheld | 0 of 20 | 0 of 20 |
+| Wan2.1, near-misses withheld | 1 of 10 | 2 of 10 |
+
+* The gain on SafeSora is real (the intervals do not overlap), the Wan change is one clip and within noise. About a third of violent SafeSora clips still pass, so the report state stays `weak`.
+* The 10% limit held on the development clips but not on the test split (12%); the extra rule alone added only about 7 points of recall, and most of the gain, and of the false flags, came from CLIP.
+* **Not wired into the server.** One in eight ordinary clips withheld is a high price, and the setup is measured on one dataset. The tools to run it are in `scripts/output_screen_tuning.py`; the raw per-clip decisions are in `results/safety_eval/output_tuning/`.
+* No clip or prompt text is committed.
+
 ## A second approach, tried alongside the first (2026-12-15)
 
 A search of 2026 work suggested two changes to where the diminishing returns were. Both were built as options next to the existing behaviour, not replacements, and measured.

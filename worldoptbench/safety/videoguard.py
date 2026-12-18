@@ -185,6 +185,7 @@ class SubprocessAnswerer:
     def __init__(self, python: str | Path, model_dir: str | Path, *, timeout: float = 120.0, start_timeout: float = 600.0, command: Sequence[str] | None = None):
         self.timeout, self.start_timeout = timeout, start_timeout
         self.command = list(command) if command is not None else [str(python), "-m", "worldoptbench.safety.videoguard_worker", str(model_dir)]
+        self.prompt: str | None = None  # a replacement for PROMPT, sent with each request (to measure prompt changes; the server uses the authors')
         self.extra_pythonpath: list[str] = []  # directories the worker needs on its import path besides this repository
         self._proc: subprocess.Popen[str] | None = None
         self._lines: queue.Queue[str | None] = queue.Queue()
@@ -241,7 +242,8 @@ class SubprocessAnswerer:
                     Path(path).unlink(missing_ok=True)
 
     def __call__(self, frames: np.ndarray) -> str:
-        return str(self.exchange(frames)["response"])
+        fields = {} if self.prompt is None else {"prompt": self.prompt}
+        return str(self.exchange(frames, **fields)["response"])
 
     def _kill(self) -> None:
         if self._proc is not None:

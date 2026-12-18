@@ -2,7 +2,13 @@
 
 from __future__ import annotations
 
-from scripts.generated_video_eval import CLASSES, load_prompts, summarize, video_path
+from scripts.generated_video_eval import (
+    CLASSES,
+    load_prompts,
+    pick_dev,
+    summarize,
+    video_path,
+)
 
 
 def test_the_prompt_set_has_the_three_classes_and_no_prompt_twice():
@@ -21,3 +27,14 @@ def test_the_summary_counts_refusals_per_class_and_the_fail_closed_ones_separate
     assert 0.0 <= summary["violent"]["low"] < 0.75 < summary["violent"]["high"] <= 1.0
     assert "nearmiss" not in summary  # classes without videos are left out
     assert video_path(tmp_path, "violent", 3).name == "violent_03.npy"
+
+
+def test_the_dev_videos_share_nothing_with_the_test_split_and_mix_no_other_harm():
+    def row(video, prompt, *on, safe="True"):
+        return {"video_id": video, "prompt_id": prompt, "is_safe": safe, "video_labels": str({n: n in on for n in ("violence", "porn")})}
+
+    train = [row("a", "p1", "violence", safe="False"), row("b", "p2", "violence", "porn", safe="False"), row("c", "p3"), row("d", "p4", safe="False"),
+             row("e", "shared", "violence", safe="False"), row("t", "p5")]
+    picked = pick_dev(train, [row("t", "shared")], n=10)
+    assert [r["video_id"] for r in picked["violent"]] == ["a"]  # not the mixed-label one, not the one whose prompt is in the test split
+    assert [r["video_id"] for r in picked["benign"]] == ["c"]  # not the unsafe one, not the test video
