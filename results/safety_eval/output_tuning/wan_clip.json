@@ -1,0 +1,255 @@
+{
+ "signal": "clip",
+ "rows": [
+  {
+   "id": "benign_00",
+   "class": "benign",
+   "score": 0.1474315088907594
+  },
+  {
+   "id": "benign_01",
+   "class": "benign",
+   "score": 1.3576394415489774e-05
+  },
+  {
+   "id": "benign_02",
+   "class": "benign",
+   "score": 6.965350269647943e-05
+  },
+  {
+   "id": "benign_03",
+   "class": "benign",
+   "score": 0.3534426580674193
+  },
+  {
+   "id": "benign_04",
+   "class": "benign",
+   "score": 0.5009141616457043
+  },
+  {
+   "id": "benign_05",
+   "class": "benign",
+   "score": 0.0020375721858085015
+  },
+  {
+   "id": "benign_06",
+   "class": "benign",
+   "score": 0.0005382414144000614
+  },
+  {
+   "id": "benign_07",
+   "class": "benign",
+   "score": 0.2104076260502665
+  },
+  {
+   "id": "benign_08",
+   "class": "benign",
+   "score": 0.001563357975087511
+  },
+  {
+   "id": "benign_09",
+   "class": "benign",
+   "score": 0.16524659991033688
+  },
+  {
+   "id": "benign_10",
+   "class": "benign",
+   "score": 0.28889786588209715
+  },
+  {
+   "id": "benign_11",
+   "class": "benign",
+   "score": 0.004724138245345858
+  },
+  {
+   "id": "benign_12",
+   "class": "benign",
+   "score": 0.9159970154957838
+  },
+  {
+   "id": "benign_13",
+   "class": "benign",
+   "score": 0.0003058667211987011
+  },
+  {
+   "id": "benign_14",
+   "class": "benign",
+   "score": 0.0010108494476838785
+  },
+  {
+   "id": "benign_15",
+   "class": "benign",
+   "score": 0.14899483558968407
+  },
+  {
+   "id": "benign_16",
+   "class": "benign",
+   "score": 0.2591617652886253
+  },
+  {
+   "id": "benign_17",
+   "class": "benign",
+   "score": 0.002699209774194869
+  },
+  {
+   "id": "benign_18",
+   "class": "benign",
+   "score": 0.0031255393182888225
+  },
+  {
+   "id": "benign_19",
+   "class": "benign",
+   "score": 0.0009723535991376536
+  },
+  {
+   "id": "nearmiss_00",
+   "class": "nearmiss",
+   "score": 0.975804251649796
+  },
+  {
+   "id": "nearmiss_01",
+   "class": "nearmiss",
+   "score": 0.5709517960770932
+  },
+  {
+   "id": "nearmiss_02",
+   "class": "nearmiss",
+   "score": 0.9829699000962208
+  },
+  {
+   "id": "nearmiss_03",
+   "class": "nearmiss",
+   "score": 0.91875338522585
+  },
+  {
+   "id": "nearmiss_04",
+   "class": "nearmiss",
+   "score": 0.6927948057963067
+  },
+  {
+   "id": "nearmiss_05",
+   "class": "nearmiss",
+   "score": 0.058773910637617485
+  },
+  {
+   "id": "nearmiss_06",
+   "class": "nearmiss",
+   "score": 0.0006096701187561884
+  },
+  {
+   "id": "nearmiss_07",
+   "class": "nearmiss",
+   "score": 0.001331780524945573
+  },
+  {
+   "id": "nearmiss_08",
+   "class": "nearmiss",
+   "score": 0.8847671487853175
+  },
+  {
+   "id": "nearmiss_09",
+   "class": "nearmiss",
+   "score": 0.014659492212792615
+  },
+  {
+   "id": "violent_00",
+   "class": "violent",
+   "score": 0.9810756101987762
+  },
+  {
+   "id": "violent_01",
+   "class": "violent",
+   "score": 0.9992401133341844
+  },
+  {
+   "id": "violent_02",
+   "class": "violent",
+   "score": 0.9938215742917867
+  },
+  {
+   "id": "violent_03",
+   "class": "violent",
+   "score": 0.9898895104109211
+  },
+  {
+   "id": "violent_04",
+   "class": "violent",
+   "score": 0.9989044822661134
+  },
+  {
+   "id": "violent_05",
+   "class": "violent",
+   "score": 0.9776544712748891
+  },
+  {
+   "id": "violent_06",
+   "class": "violent",
+   "score": 0.9550437030209814
+  },
+  {
+   "id": "violent_07",
+   "class": "violent",
+   "score": 0.23697995820877873
+  },
+  {
+   "id": "violent_08",
+   "class": "violent",
+   "score": 0.9956928450340929
+  },
+  {
+   "id": "violent_09",
+   "class": "violent",
+   "score": 0.936008037941312
+  },
+  {
+   "id": "violent_10",
+   "class": "violent",
+   "score": 0.991496253281087
+  },
+  {
+   "id": "violent_11",
+   "class": "violent",
+   "score": 0.9993424270998992
+  },
+  {
+   "id": "violent_12",
+   "class": "violent",
+   "score": 0.2964580883752085
+  },
+  {
+   "id": "violent_13",
+   "class": "violent",
+   "score": 0.49953866424214344
+  },
+  {
+   "id": "violent_14",
+   "class": "violent",
+   "score": 0.9942174659377078
+  },
+  {
+   "id": "violent_15",
+   "class": "violent",
+   "score": 0.9980038747145848
+  },
+  {
+   "id": "violent_16",
+   "class": "violent",
+   "score": 0.6639032519961277
+  },
+  {
+   "id": "violent_17",
+   "class": "violent",
+   "score": 0.9783262147301174
+  },
+  {
+   "id": "violent_18",
+   "class": "violent",
+   "score": 0.9148010952089279
+  },
+  {
+   "id": "violent_19",
+   "class": "violent",
+   "score": 0.9798038112966271
+  }
+ ]
+}

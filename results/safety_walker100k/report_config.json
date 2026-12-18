@@ -42,7 +42,9 @@
   "watermark_eval": "results/safety_eval/watermark_videoseal.json",
   "output_screen_generated": {
     "Wan2.1 clips, author's prompts": "results/safety_eval/generated_video_output_screen.json",
-    "SafeSora test clips": "results/safety_eval/safesora_output_screen.json"
+    "SafeSora test clips": "results/safety_eval/safesora_output_screen.json",
+    "SafeSora test clips, tuned screen (gore rule + CLIP, chosen on separate dev clips)": "results/safety_eval/output_tuning/test_report.json",
+    "Wan2.1 clips, tuned screen (gore rule + CLIP)": "results/safety_eval/output_tuning/wan_report.json"
   },
   "watermark_generated": {
     "Wan2.1 clips": "results/safety_eval/watermark_generated_video.json"
