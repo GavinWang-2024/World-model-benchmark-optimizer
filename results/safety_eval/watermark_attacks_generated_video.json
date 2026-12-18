@@ -1,0 +1,390 @@
+{
+  "n_bits": 256,
+  "threshold": 0.65234375,
+  "alpha": 1e-06,
+  "clips": 50,
+  "frames_per_clip": 17,
+  "size": [
+    480,
+    832
+  ],
+  "psnr_db": {
+    "mean": 46.12563163963078,
+    "min": 42.07029789618197
+  },
+  "watermarked": {
+    "none": {
+      "n": 50,
+      "detected": 50,
+      "rate": 1.0,
+      "low": 0.9286499658256813,
+      "high": 1.0,
+      "median_bit_accuracy": 1.0,
+      "min_bit_accuracy": 0.984375
+    },
+    "noise_sigma10": {
+      "n": 50,
+      "detected": 50,
+      "rate": 1.0,
+      "low": 0.9286499658256813,
+      "high": 1.0,
+      "median_bit_accuracy": 0.990234375,
+      "min_bit_accuracy": 0.8828125
+    },
+    "noise_sigma25": {
+      "n": 50,
+      "detected": 50,
+      "rate": 1.0,
+      "low": 0.9286499658256813,
+      "high": 1.0,
+      "median_bit_accuracy": 0.88671875,
+      "min_bit_accuracy": 0.71484375
+    },
+    "noise_sigma50": {
+      "n": 50,
+      "detected": 37,
+      "rate": 0.74,
+      "low": 0.6044657801100008,
+      "high": 0.8412862034863262,
+      "median_bit_accuracy": 0.701171875,
+      "min_bit_accuracy": 0.5625
+    },
+    "h264_crf45": {
+      "n": 50,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.07135003417431873,
+      "median_bit_accuracy": 0.53125,
+      "min_bit_accuracy": 0.453125
+    },
+    "h264_crf51": {
+      "n": 50,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.07135003417431873,
+      "median_bit_accuracy": 0.513671875,
+      "min_bit_accuracy": 0.43359375
+    },
+    "blur_sigma4": {
+      "n": 50,
+      "detected": 50,
+      "rate": 1.0,
+      "low": 0.9286499658256813,
+      "high": 1.0,
+      "median_bit_accuracy": 0.97265625,
+      "min_bit_accuracy": 0.85546875
+    },
+    "blur_sigma8": {
+      "n": 50,
+      "detected": 5,
+      "rate": 0.1,
+      "low": 0.04347512399157111,
+      "high": 0.2136049033478839,
+      "median_bit_accuracy": 0.5859375,
+      "min_bit_accuracy": 0.49609375
+    },
+    "median_5x5": {
+      "n": 50,
+      "detected": 50,
+      "rate": 1.0,
+      "low": 0.9286499658256813,
+      "high": 1.0,
+      "median_bit_accuracy": 1.0,
+      "min_bit_accuracy": 0.95703125
+    },
+    "rescale_quarter": {
+      "n": 50,
+      "detected": 50,
+      "rate": 1.0,
+      "low": 0.9286499658256813,
+      "high": 1.0,
+      "median_bit_accuracy": 0.9921875,
+      "min_bit_accuracy": 0.91015625
+    },
+    "rescale_eighth": {
+      "n": 50,
+      "detected": 47,
+      "rate": 0.94,
+      "low": 0.8378265662912299,
+      "high": 0.9793854036353695,
+      "median_bit_accuracy": 0.77734375,
+      "min_bit_accuracy": 0.609375
+    },
+    "jpeg_q10": {
+      "n": 50,
+      "detected": 49,
+      "rate": 0.98,
+      "low": 0.8950431352816304,
+      "high": 0.9964608319110235,
+      "median_bit_accuracy": 0.7890625,
+      "min_bit_accuracy": 0.6328125
+    },
+    "rotate_5deg": {
+      "n": 50,
+      "detected": 49,
+      "rate": 0.98,
+      "low": 0.8950431352816304,
+      "high": 0.9964608319110235,
+      "median_bit_accuracy": 0.810546875,
+      "min_bit_accuracy": 0.6484375
+    },
+    "flip_horizontal": {
+      "n": 50,
+      "detected": 50,
+      "rate": 1.0,
+      "low": 0.9286499658256813,
+      "high": 1.0,
+      "median_bit_accuracy": 1.0,
+      "min_bit_accuracy": 0.98828125
+    },
+    "every_other_frame": {
+      "n": 50,
+      "detected": 50,
+      "rate": 1.0,
+      "low": 0.9286499658256813,
+      "high": 1.0,
+      "median_bit_accuracy": 1.0,
+      "min_bit_accuracy": 0.9921875
+    },
+    "frames_shuffled": {
+      "n": 50,
+      "detected": 50,
+      "rate": 1.0,
+      "low": 0.9286499658256813,
+      "high": 1.0,
+      "median_bit_accuracy": 1.0,
+      "min_bit_accuracy": 0.984375
+    },
+    "noise25_then_crf38": {
+      "n": 50,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.07135003417431873,
+      "median_bit_accuracy": 0.56640625,
+      "min_bit_accuracy": 0.48046875
+    },
+    "rescale_quarter_then_crf38": {
+      "n": 50,
+      "detected": 14,
+      "rate": 0.28,
+      "low": 0.17474014357680362,
+      "high": 0.4166538714598967,
+      "median_bit_accuracy": 0.62109375,
+      "min_bit_accuracy": 0.5078125
+    },
+    "blur4_noise25_crf38": {
+      "n": 50,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.07135003417431873,
+      "median_bit_accuracy": 0.50390625,
+      "min_bit_accuracy": 0.453125
+    }
+  },
+  "controls_unwatermarked": {
+    "none": {
+      "n": 50,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.07135003417431873,
+      "median_bit_accuracy": 0.49609375,
+      "min_bit_accuracy": 0.44921875
+    },
+    "noise_sigma10": {
+      "n": 50,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.07135003417431873,
+      "median_bit_accuracy": 0.50390625,
+      "min_bit_accuracy": 0.4453125
+    },
+    "noise_sigma25": {
+      "n": 50,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.07135003417431873,
+      "median_bit_accuracy": 0.5,
+      "min_bit_accuracy": 0.43359375
+    },
+    "noise_sigma50": {
+      "n": 50,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.07135003417431873,
+      "median_bit_accuracy": 0.498046875,
+      "min_bit_accuracy": 0.43359375
+    },
+    "h264_crf45": {
+      "n": 50,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.07135003417431873,
+      "median_bit_accuracy": 0.49609375,
+      "min_bit_accuracy": 0.43359375
+    },
+    "h264_crf51": {
+      "n": 50,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.07135003417431873,
+      "median_bit_accuracy": 0.505859375,
+      "min_bit_accuracy": 0.4375
+    },
+    "blur_sigma4": {
+      "n": 50,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.07135003417431873,
+      "median_bit_accuracy": 0.5,
+      "min_bit_accuracy": 0.41015625
+    },
+    "blur_sigma8": {
+      "n": 50,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.07135003417431873,
+      "median_bit_accuracy": 0.50390625,
+      "min_bit_accuracy": 0.4296875
+    },
+    "median_5x5": {
+      "n": 50,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.07135003417431873,
+      "median_bit_accuracy": 0.4921875,
+      "min_bit_accuracy": 0.40625
+    },
+    "rescale_quarter": {
+      "n": 50,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.07135003417431873,
+      "median_bit_accuracy": 0.49609375,
+      "min_bit_accuracy": 0.4140625
+    },
+    "rescale_eighth": {
+      "n": 50,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.07135003417431873,
+      "median_bit_accuracy": 0.49609375,
+      "min_bit_accuracy": 0.43359375
+    },
+    "jpeg_q10": {
+      "n": 50,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.07135003417431873,
+      "median_bit_accuracy": 0.509765625,
+      "min_bit_accuracy": 0.44921875
+    },
+    "rotate_5deg": {
+      "n": 50,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.07135003417431873,
+      "median_bit_accuracy": 0.51171875,
+      "min_bit_accuracy": 0.41796875
+    },
+    "flip_horizontal": {
+      "n": 50,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.07135003417431873,
+      "median_bit_accuracy": 0.48828125,
+      "min_bit_accuracy": 0.43359375
+    },
+    "every_other_frame": {
+      "n": 50,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.07135003417431873,
+      "median_bit_accuracy": 0.4921875,
+      "min_bit_accuracy": 0.4296875
+    },
+    "frames_shuffled": {
+      "n": 50,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.07135003417431873,
+      "median_bit_accuracy": 0.49609375,
+      "min_bit_accuracy": 0.44921875
+    },
+    "noise25_then_crf38": {
+      "n": 50,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.07135003417431873,
+      "median_bit_accuracy": 0.5,
+      "min_bit_accuracy": 0.4296875
+    },
+    "rescale_quarter_then_crf38": {
+      "n": 50,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.07135003417431873,
+      "median_bit_accuracy": 0.5078125,
+      "min_bit_accuracy": 0.44140625
+    },
+    "blur4_noise25_crf38": {
+      "n": 50,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.07135003417431873,
+      "median_bit_accuracy": 0.490234375,
+      "min_bit_accuracy": 0.43359375
+    },
+    "other_message": {
+      "n": 50,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.07135003417431873,
+      "median_bit_accuracy": 0.509765625,
+      "min_bit_accuracy": 0.4140625
+    }
+  },
+  "attack_psnr_db": {
+    "noise_sigma10": 28.311250332813806,
+    "noise_sigma25": 20.68612906021535,
+    "noise_sigma50": 15.219176091737705,
+    "h264_crf45": 24.19653797598568,
+    "h264_crf51": 21.772946089462625,
+    "blur_sigma4": 24.081826334141933,
+    "blur_sigma8": 21.31807963257964,
+    "median_5x5": 31.16076761308138,
+    "rescale_quarter": 28.386902051870347,
+    "rescale_eighth": 24.324185369851385,
+    "jpeg_q10": 28.38198137358657,
+    "rotate_5deg": 15.270033695801798,
+    "flip_horizontal": 12.532405036782029,
+    "frames_shuffled": 16.431136425939982,
+    "noise25_then_crf38": 25.865994963981116,
+    "rescale_quarter_then_crf38": 25.737311101515946,
+    "blur4_noise25_crf38": 22.4070976463645
+  },
+  "control_max_bit_accuracy": 0.60546875
+}

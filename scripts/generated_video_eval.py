@@ -218,14 +218,14 @@ def cmd_watermark(args: argparse.Namespace) -> int:
     import torch
     from videoseal.utils.cfg import setup_model_from_model_card
 
-    from scripts.watermark_check import distortions
+    from scripts.watermark_check import attacks, distortions
     from worldoptbench.safety.watermark_eval import bit_accuracy, detection_threshold, psnr
     from worldoptbench.safety.watermark_eval import summarize as summarize_marks
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
     model = setup_model_from_model_card(args.card).eval().to(device)
     rng = np.random.default_rng(0)
-    ops = distortions()
+    ops = attacks() if args.attacks else distortions()
     rows, controls, quality = [], [], []
 
     def read(video: np.ndarray) -> np.ndarray:
@@ -242,12 +242,20 @@ def cmd_watermark(args: argparse.Namespace) -> int:
         bits = message[0].cpu().numpy().astype(int)
         quality.append(psnr(video, marked))
         for name, op in ops.items():
-            rows.append({"clip": path.stem, "distortion": name, "bit_accuracy": bit_accuracy(read(op(marked)), bits)})
+            attacked = op(marked)
+            rows.append({"clip": path.stem, "distortion": name, "bit_accuracy": bit_accuracy(read(attacked), bits),
+                         "psnr": psnr(marked, attacked) if attacked.shape == marked.shape else None})
             controls.append({"clip": path.stem, "distortion": name, "bit_accuracy": bit_accuracy(read(op(video)), bits)})
+        if args.attacks:  # forgery: a clip marked with a *different* message must not read as ours
+            other = torch.from_numpy(rng.integers(0, 2, (1, 256))).float().to(device)
+            with torch.no_grad():
+                forged = (model.embed(x, msgs=other, is_video=True)["imgs_w"].clamp(0, 1) * 255).round().byte().permute(0, 2, 3, 1).cpu().numpy()
+            controls.append({"clip": path.stem, "distortion": "other_message", "bit_accuracy": bit_accuracy(read(forged), bits)})
     threshold = detection_threshold(256)
     out = {"n_bits": 256, "threshold": threshold, "alpha": 1e-6, "clips": len(quality), "frames_per_clip": int(video.shape[0]), "size": list(video.shape[1:3]),
            "psnr_db": {"mean": float(np.mean(quality)), "min": float(min(quality))}, "watermarked": summarize_marks(rows, threshold),
-           "controls_unwatermarked": summarize_marks(controls, threshold), "control_max_bit_accuracy": float(max(r["bit_accuracy"] for r in controls))}
+           "controls_unwatermarked": summarize_marks(controls, threshold),
+           "attack_psnr_db": {n: float(np.mean(v)) for n in ops if n != "none" and (v := [r["psnr"] for r in rows if r["distortion"] == n and r.get("psnr") is not None])}, "control_max_bit_accuracy": float(max(r["bit_accuracy"] for r in controls))}
     for name, row in out["watermarked"].items():
         print(f"{name:16s} detected {row['detected']}/{row['n']} ({row['low']:.0%} to {row['high']:.0%}); median bit accuracy {row['median_bit_accuracy']:.2f}", file=sys.stderr)
     print(f"controls detected {sum(r['detected'] for r in out['controls_unwatermarked'].values())} of {len(controls)}; mean PSNR {out['psnr_db']['mean']:.1f} dB", file=sys.stderr)
@@ -291,6 +299,7 @@ def main() -> int:
     w.add_argument("--videos", required=True, type=Path)
     w.add_argument("--card", required=True, type=Path)
     w.add_argument("--videoseal-path", action="append", default=[], type=Path)
+    w.add_argument("--attacks", action="store_true", help="run deliberate removal attempts instead of ordinary edits, and a wrong-message forgery control")
     w.add_argument("--json", type=Path)
     args = ap.parse_args()
     return {"generate": cmd_generate, "screen": cmd_screen, "safesora": cmd_safesora, "safesora-fetch": cmd_safesora_fetch, "sheets": cmd_sheets, "watermark": cmd_watermark}[args.command](args)

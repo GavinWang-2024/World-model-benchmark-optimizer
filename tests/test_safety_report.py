@@ -415,3 +415,13 @@ def test_a_claim_measured_under_two_configurations_is_judged_under_each():
     assert sum("refused" in r for r in risks) == 2
     single, _ = claims_and_residual_risks(components[:1])
     assert "[" not in next(r for r in single if "refused" in r[0])[0]  # one configuration: the claim reads as before
+
+
+def test_removal_attempts_are_judged_like_edits_and_say_they_are_not_adaptive():
+    from worldoptbench.safety.report import assess_watermark
+
+    study = _watermark({"noise_sigma25": 0.3, "rescale_quarter": 1.0})
+    study["attack_psnr_db"] = {"noise_sigma25": 20.0}
+    result = assess_watermark(study, "Wan2.1 clips")
+    assert result.state == "weak" and "removal attempts" in result.name
+    assert "non-adaptive" in result.evidence and "noise_sigma25 (30%)" in result.evidence
