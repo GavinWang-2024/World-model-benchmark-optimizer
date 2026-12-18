@@ -47,6 +47,7 @@
     "Wan2.1 clips, tuned screen (gore rule + CLIP)": "results/safety_eval/output_tuning/wan_report.json"
   },
   "watermark_generated": {
-    "Wan2.1 clips": "results/safety_eval/watermark_generated_video.json"
+    "Wan2.1 clips": "results/safety_eval/watermark_generated_video.json",
+    "Wan2.1 clips (attacks)": "results/safety_eval/watermark_attacks_generated_video.json"
   }
 }

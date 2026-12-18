@@ -568,6 +568,25 @@ Because SafeSora showed the screen missing a lot, `scripts/output_screen_tuning.
 * **Not wired into the server.** One in eight ordinary clips withheld is a high price, and the setup is measured on one dataset. The tools to run it are in `scripts/output_screen_tuning.py`; the raw per-clip decisions are in `results/safety_eval/output_tuning/`.
 * No clip or prompt text is committed.
 
+### Deliberate attacks on the watermark (2026-12-18)
+
+`scripts/generated_video_eval.py watermark --attacks` applies 18 removal attempts to the 50 watermarked Wan2.1 clips. These are **non-adaptive**: the attacker has no access to the detector or the key. Numbers are clips (of 50) where the watermark is still detected (bit accuracy at least 0.652):
+
+| attack | detected | | attack | detected |
+|---|---|---|---|---|
+| none | 50 | | rescale to 1/4 | 50 |
+| noise, sigma 10 / 25 | 50 / 50 | | rescale to 1/8 | 47 |
+| noise, sigma 50 | 37 | | JPEG quality 10 | 49 |
+| H.264 CRF 45 / 51 | 0 / 0 | | rotate 5 degrees | 49 |
+| blur, sigma 4 / 8 | 50 / 5 | | flip, every other frame, shuffled frames | 50 each |
+| median 5x5 | 50 | | noise 25 then CRF 38 | 0 |
+| rescale 1/4 then CRF 38 | 14 | | blur 4 + noise 25 + CRF 38 | 0 |
+
+* **It breaks under heavy compression, heavy blur, and combinations of those**, all of which also wreck the video (PSNR 20 to 26 dB against the marked clip, against 46 dB for the mark itself), so removal costs quality. Noise sigma 25 alone, which the mark survives, leaves 21 dB.
+* **Forgery:** 0 of 1000 reads of unmarked clips, or of clips carrying a different random message, were detected.
+* Flips, frame drops and shuffles never hurt it (detection averages over frames and Video Seal trains with flips); this is measured, not a surprise to explain away.
+* **Not tested:** attacks that optimise against the detector, regeneration through an autoencoder or diffusion model, and an attacker who knows the key. Those are the realistic threats, and the numbers above say nothing about them. The report state is `weak`.
+
 ## A second approach, tried alongside the first (2026-12-15)
 
 A search of 2026 work suggested two changes to where the diminishing returns were. Both were built as options next to the existing behaviour, not replacements, and measured.

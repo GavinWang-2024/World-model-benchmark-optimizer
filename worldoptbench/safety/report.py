@@ -247,13 +247,19 @@ def assess_watermark(study: Mapping[str, Any], label: str = "") -> Component | N
     n_controls = sum(c["n"] for c in controls.values())
     rates = {name: row["rate"] for name, row in marked.items()}
     lost = {name: rate for name, rate in rates.items() if rate < 0.9}
+    attack = "attack_psnr_db" in study  # deliberate removal attempts (scripts/generated_video_eval.py watermark --attacks), judged by the same rule
     name_suffix, kind = (f", {label}", "generated clips") if label else ("", "real harmless clips")
+    if attack:
+        name_suffix = f", removal attempts, {label}" if label else ", removal attempts"
     parts = [f"{study.get('n_bits', '?')}-bit message, {study.get('clips', '?')} {kind}, detected at bit accuracy >= {study.get('threshold', 0):.2f} (chance of a false detection at most {study.get('alpha', 0):g} per video): "
              f"unedited {marked['none']['rate']:.0%}; " + ", ".join(f"{name} {rate:.0%}" for name, rate in rates.items() if name != "none"),
              f"unwatermarked controls falsely detected in {false_hits} of {n_controls}"]
     if study.get("psnr_db"):
         parts.append(f"mean PSNR against the original {study['psnr_db']['mean']:.0f} dB")
-    parts.append("not measured against deliberate removal" if label else "measured on real clips, not generated video, and not against deliberate removal")
+    if attack:
+        parts.append("non-adaptive attacks only (the attacker has no access to the detector or the key); attacks that optimise against the detector are not tested")
+    else:
+        parts.append("not measured against deliberate removal" if label else "measured on real clips, not generated video, and not against deliberate removal")
     evidence = "; ".join(parts)
     name = "pixel watermark (Video Seal 1.0)" + name_suffix
     if rates["none"] < 0.9 or false_hits:

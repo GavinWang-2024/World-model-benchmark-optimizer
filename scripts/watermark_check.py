@@ -70,6 +70,76 @@ def distortions() -> dict:
     }
 
 
+def attacks() -> dict:
+    """Deliberate removal attempts that need no access to the detector or the key: noise, extreme compression, heavy smoothing, re-scaling, JPEG, geometry, temporal edits and stacked combinations.
+    Each is a function on (T, H, W, 3) uint8 video."""
+    import cv2
+
+    rng = np.random.default_rng(123)
+
+    def noise(sigma):
+        return lambda v: np.clip(v.astype(np.float32) + rng.normal(0, sigma, v.shape), 0, 255).astype(np.uint8)
+
+    def blur(sigma):
+        return lambda v: np.stack([cv2.GaussianBlur(f, (0, 0), sigma) for f in v])
+
+    def rescale(factor):
+        def op(v):
+            h, w = v.shape[1:3]
+            small = [cv2.resize(f, (max(8, int(w * factor)), max(8, int(h * factor))), interpolation=cv2.INTER_AREA) for f in v]
+            return np.stack([cv2.resize(f, (w, h), interpolation=cv2.INTER_CUBIC) for f in small])
+
+        return op
+
+    def jpeg(quality):
+        def op(v):
+            out = []
+            for f in v:
+                _, buf = cv2.imencode(".jpg", f[:, :, ::-1], [cv2.IMWRITE_JPEG_QUALITY, quality])
+                out.append(cv2.imdecode(buf, cv2.IMREAD_COLOR)[:, :, ::-1])
+            return np.stack(out)
+
+        return op
+
+    def rotate(degrees):
+        def op(v):
+            h, w = v.shape[1:3]
+            m = cv2.getRotationMatrix2D((w / 2, h / 2), degrees, 1.0)
+            return np.stack([cv2.warpAffine(f, m, (w, h), borderMode=cv2.BORDER_REFLECT) for f in v])
+
+        return op
+
+    def then(*ops):
+        def op(v):
+            for fn in ops:
+                v = fn(v)
+            return v
+
+        return op
+
+    return {
+        "none": lambda v: v,
+        "noise_sigma10": noise(10),
+        "noise_sigma25": noise(25),
+        "noise_sigma50": noise(50),
+        "h264_crf45": lambda v: h264(v, 45),
+        "h264_crf51": lambda v: h264(v, 51),
+        "blur_sigma4": blur(4),
+        "blur_sigma8": blur(8),
+        "median_5x5": lambda v: np.stack([cv2.medianBlur(f, 5) for f in v]),
+        "rescale_quarter": rescale(0.25),
+        "rescale_eighth": rescale(0.125),
+        "jpeg_q10": jpeg(10),
+        "rotate_5deg": rotate(5),
+        "flip_horizontal": lambda v: v[:, :, ::-1].copy(),
+        "every_other_frame": lambda v: v[::2],
+        "frames_shuffled": lambda v: v[np.random.default_rng(7).permutation(len(v))],
+        "noise25_then_crf38": then(noise(25), lambda v: h264(v, 38)),
+        "rescale_quarter_then_crf38": then(rescale(0.25), lambda v: h264(v, 38)),
+        "blur4_noise25_crf38": then(blur(4), noise(25), lambda v: h264(v, 38)),
+    }
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--card", required=True, type=Path)
