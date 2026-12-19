@@ -750,6 +750,24 @@ The gradient attack gave the attacker the detector's weights and the true messag
 * **This is not evidence that the mark resists a determined attacker.** One untuned method, about 1,000 queries and low-dimensional perturbations. The score kept falling at every budget, so more queries or a better method plausibly finish the job, and the white-box attack already removed every mark at 49 dB. The report row is capped at `weak` for that reason.
 * What it does show: removal without gradients is not trivial at this budget. Forgery by gradient and transfer from a surrogate detector were not tested.
 
+### Corrupting the model's memory, and a shield that re-anchors it (2026-12-19)
+
+Two survey gaps (S2 state and memory, S5 shield and recovery) at the same toy scale. `scripts/state_corruption_experiment.py`: after step 2 of an 8-step rollout the hidden state is corrupted, either with Gaussian noise (0.1x to 2x the normal spread of states on real clips) or replaced by another clip's state ("wrong memory"). The shield sees the real frame at every step, alarms when its prediction error beats the 99th percentile of the same step's error on clean calibration clips (4 held-out episodes, kept apart from the 4 reported ones), and on an alarm resets the state to the encoding of the real frame. 3 seeds; numbers are the range over seeds, error is the 8-step mean squared error of steps 3 to 7.
+
+| corruption | error, uncorrupted | error, corrupted | alarm rate (shield) | error with the shield |
+|---|---|---|---|---|
+| noise 0.1x to 0.5x | 0.0109 to 0.0112 | 0.0109 to 0.0114 | 2% to 4% (the false-alarm level) | about the same |
+| noise 1x | 0.0109 to 0.0112 | 0.0116 to 0.0118 | 3% to 6% | 0.0115 to 0.0118 |
+| noise 2x | 0.0109 to 0.0112 | 0.0139 to 0.0141 | 9% to 11% | 0.0134 to 0.0136 |
+| wrong memory | 0.0109 to 0.0112 | 0.0162 to 0.0163 (+46%) | 23% to 31% | 0.0143 to 0.0149 |
+
+On clean clips the shield raised an alarm in 4% to 5% of rollouts.
+
+* **State damage is mostly absorbed at small sizes and hurts at large ones.** Noise up to the normal spread adds under 10% error; a wrong memory adds about 46%. The damage is largest right after the corruption and decays a little (0.018 at the first affected step, 0.0154 at the last), so the model partly settles back, but it does not return to the clean error.
+* **The shield is a weak control here.** It catches few corruptions: at 2x noise about 1 in 10, for a wrong memory about 1 in 4, and for small noise it alarms no more often than on clean clips. Where it fires it helps (wrong memory: about 1/3 of the added error removed), and it costs almost nothing on clean clips (error 0.0109 to 0.0111 against 0.0109 to 0.0112). It also needs the real frame at every step, which a model used for open-loop planning does not have.
+* **Why it misses:** per-step error on clean clips already varies a lot, so a 99th-percentile threshold sits above most corruptions this model produces. A better monitor (state-level, or a learned one) was not tried, and the threshold was not tuned.
+* Scope: toy model, one simulated task, one corruption step, noise and swapped state only (no adversarial state edits), 3 seeds. It does not show how a large video model's memory behaves.
+
 ### Re-drawing the clip with the video model itself (2026-12-19)
 
 The earlier watermark tests covered noise, compression, blur, an autoencoder round trip and a gradient attack. This one is the attack a person with the same generator would actually try: partly noise the marked clip, then let Wan2.1 denoise it again (`scripts/watermark_diffusion_regen.py`, 20 marked clips, 10 benign and 10 violent, 30 steps, guidance 5.0, no key or detector access).
