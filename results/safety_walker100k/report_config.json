@@ -49,6 +49,7 @@
   "watermark_generated": {
     "Wan2.1 clips": "results/safety_eval/watermark_generated_video.json",
     "Wan2.1 clips (attacks)": "results/safety_eval/watermark_attacks_generated_video.json",
-    "Wan2.1 clips (autoencoder regeneration)": "results/safety_eval/watermark_regeneration_generated_video.json"
+    "Wan2.1 clips (autoencoder regeneration)": "results/safety_eval/watermark_regeneration_generated_video.json",
+    "Wan2.1 clips (gradient attack)": "results/safety_eval/watermark_adaptive_generated_video.json"
   }
 }

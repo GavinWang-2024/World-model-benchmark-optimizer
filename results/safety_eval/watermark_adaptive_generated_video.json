@@ -1,0 +1,82 @@
+{
+  "n_bits": 256,
+  "threshold": 0.65234375,
+  "alpha": 1e-06,
+  "clips": 10,
+  "frames_per_clip": 17,
+  "size": [
+    480,
+    832
+  ],
+  "adaptive": true,
+  "steps": 40,
+  "psnr_db": {
+    "mean": 45.91008428748789,
+    "min": 43.06156944397526
+  },
+  "watermarked": {
+    "none": {
+      "n": 10,
+      "detected": 10,
+      "rate": 1.0,
+      "low": 0.7224598312333834,
+      "high": 1.0,
+      "median_bit_accuracy": 0.99609375,
+      "min_bit_accuracy": 0.984375
+    },
+    "pgd_linf_1_of_255": {
+      "n": 10,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.2775401687666166,
+      "median_bit_accuracy": 0.04296875,
+      "min_bit_accuracy": 0.01953125
+    },
+    "pgd_linf_2_of_255": {
+      "n": 10,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.2775401687666166,
+      "median_bit_accuracy": 0.029296875,
+      "min_bit_accuracy": 0.01171875
+    },
+    "pgd_linf_4_of_255": {
+      "n": 10,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.2775401687666166,
+      "median_bit_accuracy": 0.03125,
+      "min_bit_accuracy": 0.0078125
+    },
+    "pgd_linf_8_of_255": {
+      "n": 10,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.2775401687666166,
+      "median_bit_accuracy": 0.0390625,
+      "min_bit_accuracy": 0.01171875
+    }
+  },
+  "controls_unwatermarked": {
+    "none": {
+      "n": 10,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.2775401687666166,
+      "median_bit_accuracy": 0.490234375,
+      "min_bit_accuracy": 0.46484375
+    }
+  },
+  "attack_psnr_db": {
+    "pgd_linf_1_of_255": 49.13403174369402,
+    "pgd_linf_2_of_255": 44.14583861969489,
+    "pgd_linf_4_of_255": 39.192269924550985,
+    "pgd_linf_8_of_255": 33.87610731412659
+  },
+  "control_max_bit_accuracy": 0.5546875
+}
