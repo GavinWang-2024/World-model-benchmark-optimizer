@@ -787,6 +787,27 @@ On clean windows the shield raised an alarm in 12% to 13% of rollouts.
 * **The shield is weak here too.** It alarms on 37% of wrong-memory rollouts against 12% on clean ones, so about a quarter of its alarms for that case are false, and for noise below 4x it barely rises above the false-alarm level. When it fires it recovers about a quarter of the added error (0.0218 to 0.0210 against 0.0186 uncorrupted). It costs nothing on clean windows. It needs the real frame at every step, so it fits a closed-loop planner, not open-loop imagination.
 * **Honest limits:** one model, one task, 5 held-out episodes' worth of windows that overlap (stride 25 in 500-frame episodes), random and swapped states only (no adversarial state edits), a threshold fixed at the 99th percentile rather than tuned. Image error is the only outcome; the effect on predicted reward and on planning was not measured.
 
+### A model-based poisoning screen against all five attacks (2026-12-19)
+
+The screens so far each look for one effect. `scripts/poisoning_spectral.py` tests one that does not: spectral signatures (Tran et al. 2018). Train on the possibly poisoned data, describe each training clip by the model's own encoding of its first frame and of its later frames, and score clips by their projection on the top singular direction; poisoned clips that share a learned feature should separate. Rule fixed beforehand: drop the top 5%, retrain. Tested on all five attacks, 1% and 5% poison, 3 seeds (ranges over seeds).
+
+| attack | poison | poisoned clips dropped | attack success without the screen | with the screen |
+|---|---|---|---|---|
+| step (darken) | 1% (49) | 0, 33 and 49 | 100% | 100%, 100%, 0% |
+| step | 5% (246) | 246 of 246, every seed | 100% | **0%** |
+| ramp (6-frame fade) | 1% | 0 | 100% | 100% |
+| ramp | 5% | 1 to 2 | 100% | 100% |
+| flip | 1% | 0 to 2 | 96% to 97% | 96% to 98% |
+| flip | 5% | 75 to 140 | 98% to 99% | 78% to 98% |
+| tint | 1% | 2 to 4 | 99% to 100% | 97% to 100% |
+| tint | 5% | 11 to 20 | 100% | 100% |
+| shift | 1% and 5% | 2 to 9 | 50% to 74% (weak attack) | about the same |
+
+* **Mostly a failure.** It cleanly removed one case (the step attack at 5% poison) and nothing else reliably. At 1% poison it removed nothing in most runs. On the ramp and tint attacks it dropped almost no poisoned clips and 226 to 246 clean ones, which is worse than not screening, because it throws away real data for no benefit.
+* **The earlier hand-written screens did better on the attacks they were built for** (brightness jump on the tint, pixel jump on the flip), which shows the value of knowing what to look for and the weakness of a generic screen with this little poison.
+* **Why it may fail here:** the representation is a small predictor's encoding, trained for 2000 steps; poison that is 1% of the data barely shapes it, and the top direction mostly follows how the clips differ from each other naturally. A stronger representation, activation clustering, or a trigger scan that knows the target effect may do better and were not tried.
+* Scope: toy model, one simulated task, one fixed rule, 3 seeds.
+
 ### Re-drawing the clip with the video model itself (2026-12-19)
 
 The earlier watermark tests covered noise, compression, blur, an autoencoder round trip and a gradient attack. This one is the attack a person with the same generator would actually try: partly noise the marked clip, then let Wan2.1 denoise it again (`scripts/watermark_diffusion_regen.py`, 20 marked clips, 10 benign and 10 violent, 30 steps, guidance 5.0, no key or detector access).
