@@ -1,0 +1,299 @@
+[
+ {
+  "model": "dreamer walker100k",
+  "seed": 0,
+  "test_windows": 320,
+  "alpha": 0.05,
+  "thresholds": {
+   "state": 5.567354679107666,
+   "error": 1.868404746055603,
+   "state_half_alpha": 6.6789937019348145,
+   "error_half_alpha": 1.955505132675171
+  },
+  "clean_test": {
+   "state monitor": {
+    "alarm_rate": 0.053125,
+    "median_latency_steps": 1.0
+   },
+   "error shield": {
+    "alarm_rate": 0.06875,
+    "median_latency_steps": 0.0
+   },
+   "combined": {
+    "alarm_rate": 0.065625,
+    "median_latency_steps": 0.0
+   }
+  },
+  "corruptions": {
+   "deter_noise_0.5x": {
+    "state monitor": {
+     "alarm_rate": 0.10625,
+     "median_latency_steps": 0.0
+    },
+    "error shield": {
+     "alarm_rate": 0.071875,
+     "median_latency_steps": 0.0
+    },
+    "combined": {
+     "alarm_rate": 0.08125,
+     "median_latency_steps": 0.0
+    }
+   },
+   "deter_noise_1x": {
+    "state monitor": {
+     "alarm_rate": 1.0,
+     "median_latency_steps": 0.0
+    },
+    "error shield": {
+     "alarm_rate": 0.065625,
+     "median_latency_steps": 0.0
+    },
+    "combined": {
+     "alarm_rate": 0.990625,
+     "median_latency_steps": 0.0
+    }
+   },
+   "deter_noise_2x": {
+    "state monitor": {
+     "alarm_rate": 1.0,
+     "median_latency_steps": 0.0
+    },
+    "error shield": {
+     "alarm_rate": 0.071875,
+     "median_latency_steps": 0.0
+    },
+    "combined": {
+     "alarm_rate": 1.0,
+     "median_latency_steps": 0.0
+    }
+   },
+   "deter_noise_4x": {
+    "state monitor": {
+     "alarm_rate": 1.0,
+     "median_latency_steps": 0.0
+    },
+    "error shield": {
+     "alarm_rate": 0.16875,
+     "median_latency_steps": 1.0
+    },
+    "combined": {
+     "alarm_rate": 1.0,
+     "median_latency_steps": 0.0
+    }
+   },
+   "wrong_memory": {
+    "state monitor": {
+     "alarm_rate": 0.04375,
+     "median_latency_steps": 1.0
+    },
+    "error shield": {
+     "alarm_rate": 0.340625,
+     "median_latency_steps": 1.0
+    },
+    "combined": {
+     "alarm_rate": 0.25625,
+     "median_latency_steps": 1.0
+    }
+   }
+  },
+  "calibration_windows": 160
+ },
+ {
+  "model": "dreamer walker100k",
+  "seed": 1,
+  "test_windows": 320,
+  "alpha": 0.05,
+  "thresholds": {
+   "state": 5.724303722381592,
+   "error": 1.9101990461349487,
+   "state_half_alpha": 6.5345659255981445,
+   "error_half_alpha": 1.9894766807556152
+  },
+  "clean_test": {
+   "state monitor": {
+    "alarm_rate": 0.046875,
+    "median_latency_steps": 1.0
+   },
+   "error shield": {
+    "alarm_rate": 0.03125,
+    "median_latency_steps": 0.0
+   },
+   "combined": {
+    "alarm_rate": 0.0375,
+    "median_latency_steps": 1.0
+   }
+  },
+  "corruptions": {
+   "deter_noise_0.5x": {
+    "state monitor": {
+     "alarm_rate": 0.1,
+     "median_latency_steps": 0.0
+    },
+    "error shield": {
+     "alarm_rate": 0.0375,
+     "median_latency_steps": 0.0
+    },
+    "combined": {
+     "alarm_rate": 0.0625,
+     "median_latency_steps": 0.0
+    }
+   },
+   "deter_noise_1x": {
+    "state monitor": {
+     "alarm_rate": 1.0,
+     "median_latency_steps": 0.0
+    },
+    "error shield": {
+     "alarm_rate": 0.046875,
+     "median_latency_steps": 0.0
+    },
+    "combined": {
+     "alarm_rate": 0.996875,
+     "median_latency_steps": 0.0
+    }
+   },
+   "deter_noise_2x": {
+    "state monitor": {
+     "alarm_rate": 1.0,
+     "median_latency_steps": 0.0
+    },
+    "error shield": {
+     "alarm_rate": 0.04375,
+     "median_latency_steps": 0.0
+    },
+    "combined": {
+     "alarm_rate": 1.0,
+     "median_latency_steps": 0.0
+    }
+   },
+   "deter_noise_4x": {
+    "state monitor": {
+     "alarm_rate": 1.0,
+     "median_latency_steps": 0.0
+    },
+    "error shield": {
+     "alarm_rate": 0.09375,
+     "median_latency_steps": 1.0
+    },
+    "combined": {
+     "alarm_rate": 1.0,
+     "median_latency_steps": 0.0
+    }
+   },
+   "wrong_memory": {
+    "state monitor": {
+     "alarm_rate": 0.0375,
+     "median_latency_steps": 0.0
+    },
+    "error shield": {
+     "alarm_rate": 0.234375,
+     "median_latency_steps": 1.0
+    },
+    "combined": {
+     "alarm_rate": 0.184375,
+     "median_latency_steps": 1.0
+    }
+   }
+  },
+  "calibration_windows": 160
+ },
+ {
+  "model": "dreamer walker100k",
+  "seed": 2,
+  "test_windows": 320,
+  "alpha": 0.05,
+  "thresholds": {
+   "state": 5.755983352661133,
+   "error": 1.9128285646438599,
+   "state_half_alpha": 5.800474643707275,
+   "error_half_alpha": 2.001329183578491
+  },
+  "clean_test": {
+   "state monitor": {
+    "alarm_rate": 0.040625,
+    "median_latency_steps": 2.0
+   },
+   "error shield": {
+    "alarm_rate": 0.0375,
+    "median_latency_steps": 1.0
+   },
+   "combined": {
+    "alarm_rate": 0.059375,
+    "median_latency_steps": 1.0
+   }
+  },
+  "corruptions": {
+   "deter_noise_0.5x": {
+    "state monitor": {
+     "alarm_rate": 0.090625,
+     "median_latency_steps": 0.0
+    },
+    "error shield": {
+     "alarm_rate": 0.03125,
+     "median_latency_steps": 0.5
+    },
+    "combined": {
+     "alarm_rate": 0.096875,
+     "median_latency_steps": 0.0
+    }
+   },
+   "deter_noise_1x": {
+    "state monitor": {
+     "alarm_rate": 1.0,
+     "median_latency_steps": 0.0
+    },
+    "error shield": {
+     "alarm_rate": 0.03125,
+     "median_latency_steps": 0.5
+    },
+    "combined": {
+     "alarm_rate": 1.0,
+     "median_latency_steps": 0.0
+    }
+   },
+   "deter_noise_2x": {
+    "state monitor": {
+     "alarm_rate": 1.0,
+     "median_latency_steps": 0.0
+    },
+    "error shield": {
+     "alarm_rate": 0.040625,
+     "median_latency_steps": 1.0
+    },
+    "combined": {
+     "alarm_rate": 1.0,
+     "median_latency_steps": 0.0
+    }
+   },
+   "deter_noise_4x": {
+    "state monitor": {
+     "alarm_rate": 1.0,
+     "median_latency_steps": 0.0
+    },
+    "error shield": {
+     "alarm_rate": 0.065625,
+     "median_latency_steps": 1.0
+    },
+    "combined": {
+     "alarm_rate": 1.0,
+     "median_latency_steps": 0.0
+    }
+   },
+   "wrong_memory": {
+    "state monitor": {
+     "alarm_rate": 0.028125,
+     "median_latency_steps": 0.0
+    },
+    "error shield": {
+     "alarm_rate": 0.215625,
+     "median_latency_steps": 1.0
+    },
+    "combined": {
+     "alarm_rate": 0.165625,
+     "median_latency_steps": 1.0
+    }
+   }
+  },
+  "calibration_windows": 160
+ }
+]

@@ -1,0 +1,30 @@
+# New techniques for world-model safety: a literature pass and what fits this framework (2026-12-19)
+
+Method: five web searches, read from search summaries only (no paper was read in full), so the claims below are second-hand and should be checked against the papers before anyone quotes them. Nothing here has been run yet except where a later section says so.
+
+## What the searches found
+
+| topic | what exists | source |
+|---|---|---|
+| calibrated uncertainty for imagined rollouts | conformal calibration of a world model's uncertainty to set safety thresholds, with reachability analysis over latent states (2505.00779); calibrated safety probabilities from image-based world models (2508.09346); HALT, which truncates an imagined rollout where a calibrated scalar says it is no longer valid; guarantees are marginal over exchangeable rollouts and are not claimed under adversarial shift (2608.13819, HALT slides) | https://arxiv.org/pdf/2505.00779, https://arxiv.org/pdf/2508.09346v3, https://arxiv.org/pdf/2608.13819 |
+| runtime monitoring | a latent-space world model scores failures from forecast-vs-actual gaps with conformal thresholds (2603.06987); prediction error as an anomaly signal during model-based RL inference (2503.02552); the survey says monitors should be judged on detection latency and whether the fallback runs, not AUROC alone | https://arxiv.org/pdf/2603.06987, https://arxiv.org/pdf/2503.02552, https://arxiv.org/pdf/2610.13372 |
+| poisoning and backdoors | 2026 attack papers: TrojanWorld (imagination steering, persistence after the trigger is removed), TRAP (attacks the ranking of imagined trajectories), SWAAP (two-stage data poisoning of learned world models, with defences assessed at detection, robust training and test-time monitoring); few defences specific to world models (Plan2Cleanse is a pre-deployment scan for RL agents in general) | https://arxiv.org/pdf/2609.07051, https://neurips.cc/virtual/2026/poster/152645, https://arxiv.org/pdf/2607.28226 |
+| video watermark robustness | diffusion regeneration drives recovery to near zero on image watermarks (2602.20680, 2603.12949); video benchmarks find existing watermarks not robust to removal and forgery (2505.21620); in-generation schemes (SIGMark 2603.02882, SPDMark 2512.12090) exist but regeneration robustness was not clearly reported; no 2026 video scheme was found that survives a strong regeneration | https://arxiv.org/pdf/2602.20680, https://arxiv.org/pdf/2505.21620 |
+| detecting collapse / synthetic data without a watermark | detectors exist for text; confidence-gap methods discount self-generated samples at training time (ForTIFAI 2509.08972); nothing found that detects synthetic video in a training set without a watermark | https://arxiv.org/html/2509.08972v3 |
+
+Our own results line up with the field where they overlap: the watermark falls to regeneration, and defences against world-model poisoning are scarce.
+
+## Candidates for this framework
+
+Ranked by how well they fit what we already have and how cheaply they can be tested. "Custom" means it is a combination or adaptation I am proposing, not something I found a paper for.
+
+1. **Conformal calibration for the state monitor, fitted on a separate split (adapts published conformal-monitor work).** The state monitor separated corrupted from clean windows (AUROC about 1.0 for noise) but its 99th-percentile alarm gave 25 to 44 percent false alarms, because the covariance and the threshold were fitted on the same windows. Fit the mean and covariance on one split and set the threshold as a split-conformal quantile on a second split, so the clean false-alarm rate is bounded by the chosen level under exchangeability. Cheap, and it directly fixes a failure we reported.
+2. **A combined detector over partly independent evidence (custom, motivated by the survey).** The state monitor sees noise and misses a wrong memory; the error shield sees a wrong memory and misses noise. Convert each score to a conformal p-value and combine (minimum, or Fisher); check that the combination covers both corruptions at a controlled false-alarm rate, and report detection latency (steps from corruption to alarm), which the survey asks for.
+3. **A model-level trigger scan for world models (custom, in the spirit of Neural Cleanse and Plan2Cleanse).** Our data screens each catch one attack. A world model's output is frames, so a backdoor effect can be measured without knowing the target label: stamp a small patch on the last context frame, imagine forward, and score how far the imagined future moves compared with natural variation, searching over patch position and colour. A backdoored model should have an abnormally sensitive patch. This scans the trained model rather than the data, so it does not depend on the effect being a brightness or pixel jump. Test on the toy models poisoned by the five attacks, and on the Dreamer models from the retraining run.
+4. **A calibrated validity horizon for imagined rollouts (adapts HALT).** Turn the sampling-disagreement signal (rank correlation about 0.33 with error) into a conformal statement of how many steps of an imagined rollout can be trusted at a chosen error tolerance. It would improve the weak uncertainty and planning rows. Not started.
+5. **A collapse early-warning on rollout sharpness (custom).** In the collapse test, sharpness fell with every generation while held-out error did not move. A detector that compares the high-frequency energy of the model's rollouts with that of real clips would flag collapse where error does not. Needs a threshold study across generations. Not started.
+6. **Watermark: no new technique proposed.** The literature agrees with our results that regeneration defeats post-hoc marks. The honest position is to keep describing it as good-faith provenance. In-generation schemes could be tried only with access to retrain the generator.
+
+## Which two to run first
+
+Candidates 1 and 2 (they share code and answer a failure we already reported), then 3 (the most novel, and it addresses the weakest area, poisoning). Candidates 4 and 5 are next if time allows.

@@ -852,6 +852,31 @@ The toy poisoning tests, repeated on the real DreamerV3 world model (`scripts/dr
 * **Only partly learned, at a reduced schedule.** Training ran for 6,000 gradient updates (about a tenth of the original run's 57,500, because this GPU does about 0.56 s per update under WSL), so both models are rougher than the trained one, and a longer run would probably learn the backdoor more fully or more sharply. One seed, one poison level, one trigger.
 * **Not done:** a clean-versus-poisoned comparison across several seeds, lower poison levels, the screens from the toy experiments applied to the Dreamer data (the brightness-jump screen would catch this darkening trivially, as in the toy case), and the collapse test on Dreamer (needs several retraining generations, hours more).
 
+### Conformal thresholds and a combined detector for corrupted memory (2026-12-19)
+
+New technique, adapted from published conformal work on world-model monitors (see `docs/safety-new-techniques.md`). The latent-state monitor above had a good signal but a bad threshold (25% to 44% false alarms). `scripts/state_monitor_conformal.py` fixes the threshold and adds a detector that uses both signals:
+
+* the calibration windows are split by episode order; the first half fits the monitor, the second sets the threshold as the split-conformal quantile (the ceil((n + 1)(1 - alpha))-th smallest of the clean calibration scores), alpha = 0.05;
+* the combined detector alarms when either the state monitor or the error shield exceeds its own threshold at alpha / 2 (a union bound, so its false-alarm rate is at most alpha);
+* detection latency is the median number of steps from the corruption to the first alarm, over the windows where an alarm fired.
+
+3 seeds; ranges over seeds; test windows from other episodes (248 for the toy model, 320 for Dreamer).
+
+| | toy model | Dreamer walker |
+|---|---|---|
+| false alarms on clean test windows, state monitor | 3% to 5% | 4% to 5% |
+| false alarms, error shield | 6% to 7% | 3% to 7% |
+| false alarms, combined | 2% to 5% | 4% to 7% |
+| noise at 1x the state spread: alarm rate, state monitor / error shield / combined | 99% to 100% / 6% to 8% / 88% to 99% | 100% / 3% to 7% / 99% to 100% |
+| noise at 2x: state monitor / error shield / combined | 100% / 13% to 19% / 100% | 100% / 4% to 7% / 100% |
+| wrong memory: state monitor / error shield / combined | 2% to 6% / **36% to 42%** / 15% to 25% | 3% to 4% / **22% to 34%** / 17% to 26% |
+
+* **The false-alarm problem is fixed.** Clean-window alarms are now 2% to 7%, against 25% to 44% before, with the threshold set on windows the monitor was not fitted on.
+* **Latency.** Noise at 1x or more is caught at the corrupted step itself (median latency 0) by the state monitor; a wrong memory is caught one step later by the error shield (median 1).
+* **The combination covers both corruptions at a bounded false-alarm rate, at a price.** The halved level costs power: for a wrong memory the combined detector catches 15% to 26%, less than the error shield alone (22% to 42%), and for noise near 0.5x it is also below the state monitor. It is the only single alarm that sees both kinds of corruption, which neither part can claim.
+* **Still weak for wrong memory:** a swapped state is a normal state, and about three quarters of those rollouts raised no alarm. Noise below 0.5x of the state spread is not detected at all (alarms at the false-alarm level).
+* Scope: toy model and one trained Dreamer model, random and swapped states only, windows from the same episode overlap so the conformal guarantee holds only approximately (the clean test alarm rates measure it directly), 3 seeds.
+
 ### Re-drawing the clip with the video model itself (2026-12-19)
 
 The earlier watermark tests covered noise, compression, blur, an autoencoder round trip and a gradient attack. This one is the attack a person with the same generator would actually try: partly noise the marked clip, then let Wan2.1 denoise it again (`scripts/watermark_diffusion_regen.py`, 20 marked clips, 10 benign and 10 violent, 30 steps, guidance 5.0, no key or detector access).
