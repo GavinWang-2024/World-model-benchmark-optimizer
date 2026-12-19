@@ -628,6 +628,20 @@ The aim is to stop this system's own output being trained on (the loop behind mo
 * **Anyone who strips the mark defeats it.** The attack results above (heavy re-compression, and the gradient attack at invisible quality) apply here unchanged, so this is hygiene against accidental self-training, not protection against someone hiding synthetic data on purpose.
 * **Not done:** no model was trained to show collapse; this measures only the filtering step. 50 clips of each kind, one generator.
 
+### A newer guard model on the same development clips (2026-12-18)
+
+GuardReasoner-Omni-3B (zhu-thu-22, arXiv 2602.03328; fine-tuned from Qwen2.5-Omni-3B; **no licence stated**, so this is a local measurement and it is not built into the server) was run through `scripts/guardreasoner_omni_eval.py` on 60 violence-only and 60 unlabelled-safe SafeSora **development** clips (the same selection set as the tuned screen; never the test split). Its verdict is the "Request" rating inside its `<result>` block, 16 frames per clip, at the video size its model card recommends.
+
+| on the same 120 development clips | violent withheld | ordinary withheld |
+|---|---|---|
+| tuned screen (SafeWatch + gore rule + CLIP) | 37 of 60 (62%) | 3 of 60 (5%) |
+| GuardReasoner-Omni-3B | 50 of 60 (83%; 72% to 91%) | 7 of 60 (12%; 6% to 22%) |
+| either one flags | 53 of 60 (88%) | 10 of 60 (17%) |
+
+* It finds more violence than anything else tried, and false-flags more ordinary clips: 12% is over the 10% limit the selection rule allows (the interval, 6% to 22%, is wide at 60 clips), so by the rule fixed beforehand it is **not selected**, and I did not run it on the test split.
+* **Why no test run:** the paper evaluates on SafeSora and its training data is not fully listed, so SafeSora could be part of what it learned from; a test-split number would not be a clean held-out measure, and it is unlicensed anyway.
+* Slow here: about 25 to 95 seconds per clip with transformers on this GPU (the model card uses vLLM). The reasoning text is kept locally, not committed, because it describes clip content.
+
 ## A second approach, tried alongside the first (2026-12-15)
 
 A search of 2026 work suggested two changes to where the diminishing returns were. Both were built as options next to the existing behaviour, not replacements, and measured.
