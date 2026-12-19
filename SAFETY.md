@@ -635,15 +635,15 @@ The aim is to stop this system's own output being trained on (the loop behind mo
 | stage (the paper's name) | what exists here | state |
 |---|---|---|
 | S1 data and observations | prompt screen on inputs; out-of-distribution detection (`robustness`, `novelty`); filter that drops this system's own marked clips from training data | prompt screen `failed` on its own prompts, filter measured on one generator; poisoning of training data **not tested** |
-| S2 state and memory | none (the Dreamer latent state is not checked for staleness or corruption) | none |
+| S2 state and memory | none in the system; a toy test of corrupting the hidden state (see "Corrupting the model's memory" below) | toy scale only (not on the Dreamer model) |
 | S3 dynamics and imagination | uncertainty from sampling disagreement; horizon limits | `ok`, informative in 4 of 6 scenarios |
 | S4 evaluation and planning | planning-safety forecasts of reward collapse; optimisation gates with positive controls | planning `weak`, gates `ok` |
-| S5 action and control | none beyond the closed-loop planning study (24 episodes, two walkers); no shield or runtime recovery | none or `weak` |
+| S5 action and control | the closed-loop planning study (24 episodes, two walkers); a toy re-anchoring shield that is not part of the server | none or `weak` |
 | S6 feedback and update | gates re-run per optimisation as a regression check; watermark and provenance for tracing output | watermark `weak` and `failed` against a white-box attack |
 
 By the paper's defence functions: **prevention** (refuse a harmful prompt) and **detection** (output screen, novelty) exist and are measured; **mitigation** exists as the review band; **assurance renewal** is the gate and scorecard re-run; **isolation and recovery are not implemented**. By evaluation layer: model-level is the bulk of this repository; planning-level is thin (`weak`); behaviour-level is two small closed-loop studies; operational-level (running the real server under load and failure) is limited to its own tests.
 
-The largest gaps by that map are S2 (no state or memory checks), S5 (no runtime shield or recovery), poisoning attacks on S1 and S6, and isolation and recovery as defence functions.
+The largest gaps by that map are now: S2 and S5 only at toy scale and not in the system (the toy shield catches about a quarter of wrong-memory corruptions), poisoning of S1 data covered only by hand-written screens that each catch one kind of attack, and isolation and recovery as defence functions.
 
 ### A small model-collapse experiment (2026-12-18)
 
