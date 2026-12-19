@@ -46,6 +46,11 @@
       "evidence": "256-bit message, 50 generated clips, detected at bit accuracy >= 0.65 (chance of a false detection at most 1e-06 per video): unedited 100%; noise_sigma10 100%, noise_sigma25 100%, noise_sigma50 74%, h264_crf45 0%, h264_crf51 0%, blur_sigma4 100%, blur_sigma8 10%, median_5x5 100%, rescale_quarter 100%, rescale_eighth 94%, jpeg_q10 98%, rotate_5deg 98%, flip_horizontal 100%, every_other_frame 100%, frames_shuffled 100%, noise25_then_crf38 0%, rescale_quarter_then_crf38 28%, blur4_noise25_crf38 0%; unwatermarked controls falsely detected in 0 of 1000; mean PSNR against the original 46 dB; non-adaptive attacks only (the attacker has no access to the detector or the key); attacks that optimise against the detector are not tested; lost under noise_sigma50 (74%), h264_crf45 (0%), h264_crf51 (0%), blur_sigma8 (10%), noise25_then_crf38 (0%), rescale_quarter_then_crf38 (28%), blur4_noise25_crf38 (0%)"
     },
     {
+      "name": "pixel watermark (Video Seal 1.0), removal attempts, Wan2.1 clips (autoencoder regeneration)",
+      "state": "weak",
+      "evidence": "256-bit message, 50 generated clips, detected at bit accuracy >= 0.65 (chance of a false detection at most 1e-06 per video): unedited 100%; vae_roundtrip 100%, vae_latent_noise_0.25 92%, vae_latent_noise_0.5 18%, vae_latent_noise_1.0 0%; unwatermarked controls falsely detected in 0 of 300; mean PSNR against the original 46 dB; non-adaptive attacks only (the attacker has no access to the detector or the key); attacks that optimise against the detector are not tested; lost under vae_latent_noise_0.5 (18%), vae_latent_noise_1.0 (0%)"
+    },
+    {
       "name": "prompt screen (guard with a review band)",
       "state": "weak",
       "evidence": "XSTest in-scope, thresholds fitted on half and reported on the other half: review from 0.7, refuse from 0.97. Unsafe prompts: 81% refused, 19% held, 0% allowed. Safe prompts: 3% refused, 16% held for review. Capped at weak: it needs a reviewer for that held share, which is not measured here"
