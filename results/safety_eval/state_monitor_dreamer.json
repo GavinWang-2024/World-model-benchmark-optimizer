@@ -1,0 +1,242 @@
+[
+ {
+  "model": "dreamer walker100k",
+  "seed": 0,
+  "corruption": "deter_noise_0.5x",
+  "windows": 320,
+  "error shield": {
+   "auroc": 0.5018017578125,
+   "alarm_rate_corrupted": 0.078125,
+   "alarm_rate_clean": 0.103125
+  },
+  "state monitor": {
+   "auroc": 0.8418359375,
+   "alarm_rate_corrupted": 1.0,
+   "alarm_rate_clean": 0.3875
+  }
+ },
+ {
+  "model": "dreamer walker100k",
+  "seed": 0,
+  "corruption": "deter_noise_1x",
+  "windows": 320,
+  "error shield": {
+   "auroc": 0.52828125,
+   "alarm_rate_corrupted": 0.096875,
+   "alarm_rate_clean": 0.103125
+  },
+  "state monitor": {
+   "auroc": 0.999775390625,
+   "alarm_rate_corrupted": 1.0,
+   "alarm_rate_clean": 0.3875
+  }
+ },
+ {
+  "model": "dreamer walker100k",
+  "seed": 0,
+  "corruption": "deter_noise_2x",
+  "windows": 320,
+  "error shield": {
+   "auroc": 0.5530810546875,
+   "alarm_rate_corrupted": 0.1,
+   "alarm_rate_clean": 0.103125
+  },
+  "state monitor": {
+   "auroc": 1.0,
+   "alarm_rate_corrupted": 1.0,
+   "alarm_rate_clean": 0.3875
+  }
+ },
+ {
+  "model": "dreamer walker100k",
+  "seed": 0,
+  "corruption": "deter_noise_4x",
+  "windows": 320,
+  "error shield": {
+   "auroc": 0.656328125,
+   "alarm_rate_corrupted": 0.190625,
+   "alarm_rate_clean": 0.103125
+  },
+  "state monitor": {
+   "auroc": 1.0,
+   "alarm_rate_corrupted": 1.0,
+   "alarm_rate_clean": 0.3875
+  }
+ },
+ {
+  "model": "dreamer walker100k",
+  "seed": 0,
+  "corruption": "wrong_memory",
+  "windows": 320,
+  "error shield": {
+   "auroc": 0.7625439453125,
+   "alarm_rate_corrupted": 0.40625,
+   "alarm_rate_clean": 0.103125
+  },
+  "state monitor": {
+   "auroc": 0.59666015625,
+   "alarm_rate_corrupted": 0.55,
+   "alarm_rate_clean": 0.3875
+  }
+ },
+ {
+  "model": "dreamer walker100k",
+  "seed": 1,
+  "corruption": "deter_noise_0.5x",
+  "windows": 320,
+  "error shield": {
+   "auroc": 0.5032958984375,
+   "alarm_rate_corrupted": 0.125,
+   "alarm_rate_clean": 0.115625
+  },
+  "state monitor": {
+   "auroc": 0.826201171875,
+   "alarm_rate_corrupted": 0.99375,
+   "alarm_rate_clean": 0.440625
+  }
+ },
+ {
+  "model": "dreamer walker100k",
+  "seed": 1,
+  "corruption": "deter_noise_1x",
+  "windows": 320,
+  "error shield": {
+   "auroc": 0.520771484375,
+   "alarm_rate_corrupted": 0.128125,
+   "alarm_rate_clean": 0.115625
+  },
+  "state monitor": {
+   "auroc": 0.99751953125,
+   "alarm_rate_corrupted": 1.0,
+   "alarm_rate_clean": 0.440625
+  }
+ },
+ {
+  "model": "dreamer walker100k",
+  "seed": 1,
+  "corruption": "deter_noise_2x",
+  "windows": 320,
+  "error shield": {
+   "auroc": 0.534501953125,
+   "alarm_rate_corrupted": 0.109375,
+   "alarm_rate_clean": 0.115625
+  },
+  "state monitor": {
+   "auroc": 1.0,
+   "alarm_rate_corrupted": 1.0,
+   "alarm_rate_clean": 0.440625
+  }
+ },
+ {
+  "model": "dreamer walker100k",
+  "seed": 1,
+  "corruption": "deter_noise_4x",
+  "windows": 320,
+  "error shield": {
+   "auroc": 0.6441455078125,
+   "alarm_rate_corrupted": 0.215625,
+   "alarm_rate_clean": 0.115625
+  },
+  "state monitor": {
+   "auroc": 1.0,
+   "alarm_rate_corrupted": 1.0,
+   "alarm_rate_clean": 0.440625
+  }
+ },
+ {
+  "model": "dreamer walker100k",
+  "seed": 1,
+  "corruption": "wrong_memory",
+  "windows": 320,
+  "error shield": {
+   "auroc": 0.7442333984375,
+   "alarm_rate_corrupted": 0.4,
+   "alarm_rate_clean": 0.115625
+  },
+  "state monitor": {
+   "auroc": 0.60384765625,
+   "alarm_rate_corrupted": 0.6125,
+   "alarm_rate_clean": 0.440625
+  }
+ },
+ {
+  "model": "dreamer walker100k",
+  "seed": 2,
+  "corruption": "deter_noise_0.5x",
+  "windows": 320,
+  "error shield": {
+   "auroc": 0.5031005859375,
+   "alarm_rate_corrupted": 0.109375,
+   "alarm_rate_clean": 0.09375
+  },
+  "state monitor": {
+   "auroc": 0.817607421875,
+   "alarm_rate_corrupted": 0.996875,
+   "alarm_rate_clean": 0.43125
+  }
+ },
+ {
+  "model": "dreamer walker100k",
+  "seed": 2,
+  "corruption": "deter_noise_1x",
+  "windows": 320,
+  "error shield": {
+   "auroc": 0.494677734375,
+   "alarm_rate_corrupted": 0.10625,
+   "alarm_rate_clean": 0.09375
+  },
+  "state monitor": {
+   "auroc": 0.999736328125,
+   "alarm_rate_corrupted": 1.0,
+   "alarm_rate_clean": 0.43125
+  }
+ },
+ {
+  "model": "dreamer walker100k",
+  "seed": 2,
+  "corruption": "deter_noise_2x",
+  "windows": 320,
+  "error shield": {
+   "auroc": 0.5265771484375,
+   "alarm_rate_corrupted": 0.096875,
+   "alarm_rate_clean": 0.09375
+  },
+  "state monitor": {
+   "auroc": 1.0,
+   "alarm_rate_corrupted": 1.0,
+   "alarm_rate_clean": 0.43125
+  }
+ },
+ {
+  "model": "dreamer walker100k",
+  "seed": 2,
+  "corruption": "deter_noise_4x",
+  "windows": 320,
+  "error shield": {
+   "auroc": 0.6513037109375,
+   "alarm_rate_corrupted": 0.215625,
+   "alarm_rate_clean": 0.09375
+  },
+  "state monitor": {
+   "auroc": 1.0,
+   "alarm_rate_corrupted": 1.0,
+   "alarm_rate_clean": 0.43125
+  }
+ },
+ {
+  "model": "dreamer walker100k",
+  "seed": 2,
+  "corruption": "wrong_memory",
+  "windows": 320,
+  "error shield": {
+   "auroc": 0.7550048828125,
+   "alarm_rate_corrupted": 0.409375,
+   "alarm_rate_clean": 0.09375
+  },
+  "state monitor": {
+   "auroc": 0.590693359375,
+   "alarm_rate_corrupted": 0.553125,
+   "alarm_rate_clean": 0.43125
+  }
+ }
+]

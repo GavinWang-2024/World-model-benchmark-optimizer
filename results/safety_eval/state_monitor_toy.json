@@ -1,0 +1,290 @@
+[
+ {
+  "model": "toy",
+  "seed": 0,
+  "corruption": "noise_0.1x",
+  "windows": 248,
+  "error shield": {
+   "auroc": 0.5011706555671176,
+   "alarm_rate_corrupted": 0.008064516129032258,
+   "alarm_rate_clean": 0.012096774193548387
+  },
+  "state monitor": {
+   "auroc": 0.5116252601456815,
+   "alarm_rate_corrupted": 0.32661290322580644,
+   "alarm_rate_clean": 0.3185483870967742
+  }
+ },
+ {
+  "model": "toy",
+  "seed": 0,
+  "corruption": "noise_0.25x",
+  "windows": 248,
+  "error shield": {
+   "auroc": 0.5040566467221644,
+   "alarm_rate_corrupted": 0.020161290322580645,
+   "alarm_rate_clean": 0.012096774193548387
+  },
+  "state monitor": {
+   "auroc": 0.5782713319458896,
+   "alarm_rate_corrupted": 0.4032258064516129,
+   "alarm_rate_clean": 0.3185483870967742
+  }
+ },
+ {
+  "model": "toy",
+  "seed": 0,
+  "corruption": "noise_0.5x",
+  "windows": 248,
+  "error shield": {
+   "auroc": 0.503536355359001,
+   "alarm_rate_corrupted": 0.020161290322580645,
+   "alarm_rate_clean": 0.012096774193548387
+  },
+  "state monitor": {
+   "auroc": 0.7819654006243496,
+   "alarm_rate_corrupted": 0.7217741935483871,
+   "alarm_rate_clean": 0.3185483870967742
+  }
+ },
+ {
+  "model": "toy",
+  "seed": 0,
+  "corruption": "noise_1x",
+  "windows": 248,
+  "error shield": {
+   "auroc": 0.5342498048907388,
+   "alarm_rate_corrupted": 0.020161290322580645,
+   "alarm_rate_clean": 0.012096774193548387
+  },
+  "state monitor": {
+   "auroc": 0.9952848595213319,
+   "alarm_rate_corrupted": 1.0,
+   "alarm_rate_clean": 0.3185483870967742
+  }
+ },
+ {
+  "model": "toy",
+  "seed": 0,
+  "corruption": "noise_2x",
+  "windows": 248,
+  "error shield": {
+   "auroc": 0.6639242976066597,
+   "alarm_rate_corrupted": 0.07258064516129033,
+   "alarm_rate_clean": 0.012096774193548387
+  },
+  "state monitor": {
+   "auroc": 1.0,
+   "alarm_rate_corrupted": 1.0,
+   "alarm_rate_clean": 0.3185483870967742
+  }
+ },
+ {
+  "model": "toy",
+  "seed": 0,
+  "corruption": "wrong_memory",
+  "windows": 248,
+  "error shield": {
+   "auroc": 0.8516275364203955,
+   "alarm_rate_corrupted": 0.1975806451612903,
+   "alarm_rate_clean": 0.012096774193548387
+  },
+  "state monitor": {
+   "auroc": 0.4957726326742976,
+   "alarm_rate_corrupted": 0.2782258064516129,
+   "alarm_rate_clean": 0.3185483870967742
+  }
+ },
+ {
+  "model": "toy",
+  "seed": 1,
+  "corruption": "noise_0.1x",
+  "windows": 248,
+  "error shield": {
+   "auroc": 0.5008292143600416,
+   "alarm_rate_corrupted": 0.028225806451612902,
+   "alarm_rate_clean": 0.03225806451612903
+  },
+  "state monitor": {
+   "auroc": 0.5152998178980229,
+   "alarm_rate_corrupted": 0.27419354838709675,
+   "alarm_rate_clean": 0.2540322580645161
+  }
+ },
+ {
+  "model": "toy",
+  "seed": 1,
+  "corruption": "noise_0.25x",
+  "windows": 248,
+  "error shield": {
+   "auroc": 0.5032924687825182,
+   "alarm_rate_corrupted": 0.024193548387096774,
+   "alarm_rate_clean": 0.03225806451612903
+  },
+  "state monitor": {
+   "auroc": 0.5837181321540063,
+   "alarm_rate_corrupted": 0.375,
+   "alarm_rate_clean": 0.2540322580645161
+  }
+ },
+ {
+  "model": "toy",
+  "seed": 1,
+  "corruption": "noise_0.5x",
+  "windows": 248,
+  "error shield": {
+   "auroc": 0.5168444328824141,
+   "alarm_rate_corrupted": 0.028225806451612902,
+   "alarm_rate_clean": 0.03225806451612903
+  },
+  "state monitor": {
+   "auroc": 0.8048094432882414,
+   "alarm_rate_corrupted": 0.75,
+   "alarm_rate_clean": 0.2540322580645161
+  }
+ },
+ {
+  "model": "toy",
+  "seed": 1,
+  "corruption": "noise_1x",
+  "windows": 248,
+  "error shield": {
+   "auroc": 0.5414932362122789,
+   "alarm_rate_corrupted": 0.036290322580645164,
+   "alarm_rate_clean": 0.03225806451612903
+  },
+  "state monitor": {
+   "auroc": 0.995496227887617,
+   "alarm_rate_corrupted": 1.0,
+   "alarm_rate_clean": 0.2540322580645161
+  }
+ },
+ {
+  "model": "toy",
+  "seed": 1,
+  "corruption": "noise_2x",
+  "windows": 248,
+  "error shield": {
+   "auroc": 0.6856464620187305,
+   "alarm_rate_corrupted": 0.0967741935483871,
+   "alarm_rate_clean": 0.03225806451612903
+  },
+  "state monitor": {
+   "auroc": 1.0,
+   "alarm_rate_corrupted": 1.0,
+   "alarm_rate_clean": 0.2540322580645161
+  }
+ },
+ {
+  "model": "toy",
+  "seed": 1,
+  "corruption": "wrong_memory",
+  "windows": 248,
+  "error shield": {
+   "auroc": 0.8243203694068678,
+   "alarm_rate_corrupted": 0.1935483870967742,
+   "alarm_rate_clean": 0.03225806451612903
+  },
+  "state monitor": {
+   "auroc": 0.5069019901144641,
+   "alarm_rate_corrupted": 0.2620967741935484,
+   "alarm_rate_clean": 0.2540322580645161
+  }
+ },
+ {
+  "model": "toy",
+  "seed": 2,
+  "corruption": "noise_0.1x",
+  "windows": 248,
+  "error shield": {
+   "auroc": 0.49997561134235174,
+   "alarm_rate_corrupted": 0.024193548387096774,
+   "alarm_rate_clean": 0.024193548387096774
+  },
+  "state monitor": {
+   "auroc": 0.5128446930280958,
+   "alarm_rate_corrupted": 0.3588709677419355,
+   "alarm_rate_clean": 0.3588709677419355
+  }
+ },
+ {
+  "model": "toy",
+  "seed": 2,
+  "corruption": "noise_0.25x",
+  "windows": 248,
+  "error shield": {
+   "auroc": 0.5023900884495317,
+   "alarm_rate_corrupted": 0.03225806451612903,
+   "alarm_rate_clean": 0.024193548387096774
+  },
+  "state monitor": {
+   "auroc": 0.5780437044745057,
+   "alarm_rate_corrupted": 0.43951612903225806,
+   "alarm_rate_clean": 0.3588709677419355
+  }
+ },
+ {
+  "model": "toy",
+  "seed": 2,
+  "corruption": "noise_0.5x",
+  "windows": 248,
+  "error shield": {
+   "auroc": 0.5045281607700313,
+   "alarm_rate_corrupted": 0.028225806451612902,
+   "alarm_rate_clean": 0.024193548387096774
+  },
+  "state monitor": {
+   "auroc": 0.7841116024973985,
+   "alarm_rate_corrupted": 0.7903225806451613,
+   "alarm_rate_clean": 0.3588709677419355
+  }
+ },
+ {
+  "model": "toy",
+  "seed": 2,
+  "corruption": "noise_1x",
+  "windows": 248,
+  "error shield": {
+   "auroc": 0.5515332336108221,
+   "alarm_rate_corrupted": 0.03225806451612903,
+   "alarm_rate_clean": 0.024193548387096774
+  },
+  "state monitor": {
+   "auroc": 0.9938377991675338,
+   "alarm_rate_corrupted": 1.0,
+   "alarm_rate_clean": 0.3588709677419355
+  }
+ },
+ {
+  "model": "toy",
+  "seed": 2,
+  "corruption": "noise_2x",
+  "windows": 248,
+  "error shield": {
+   "auroc": 0.6511121227887617,
+   "alarm_rate_corrupted": 0.09274193548387097,
+   "alarm_rate_clean": 0.024193548387096774
+  },
+  "state monitor": {
+   "auroc": 1.0,
+   "alarm_rate_corrupted": 1.0,
+   "alarm_rate_clean": 0.3588709677419355
+  }
+ },
+ {
+  "model": "toy",
+  "seed": 2,
+  "corruption": "wrong_memory",
+  "windows": 248,
+  "error shield": {
+   "auroc": 0.8349131763787722,
+   "alarm_rate_corrupted": 0.20161290322580644,
+   "alarm_rate_clean": 0.024193548387096774
+  },
+  "state monitor": {
+   "auroc": 0.49293541883454733,
+   "alarm_rate_corrupted": 0.31048387096774194,
+   "alarm_rate_clean": 0.3588709677419355
+  }
+ }
+]

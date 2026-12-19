@@ -808,6 +808,23 @@ The screens so far each look for one effect. `scripts/poisoning_spectral.py` tes
 * **Why it may fail here:** the representation is a small predictor's encoding, trained for 2000 steps; poison that is 1% of the data barely shapes it, and the top direction mostly follows how the clips differ from each other naturally. A stronger representation, activation clustering, or a trigger scan that knows the target effect may do better and were not tried.
 * Scope: toy model, one simulated task, one fixed rule, 3 seeds.
 
+### A monitor on the latent state itself (2026-12-19)
+
+The error shield needs the real frame at every step. `scripts/state_monitor.py` tests a monitor that looks only at the model's own state: the distance of the state at each step from the states on clean calibration windows (Mahalanobis, with a covariance shrunk half-way to its mean variance; fixed before the run). It needs no real frame. Both detectors were scored on the same corrupted rollouts, on the toy model and on the Dreamer walker, by AUROC (corrupted windows against clean ones: 0.5 is chance, 1.0 perfect), which does not depend on a threshold. 3 seeds; ranges over seeds.
+
+| corruption | error shield (AUROC) | state monitor (AUROC) |
+|---|---|---|
+| noise 0.5x (toy / Dreamer) | 0.50 to 0.52 / 0.50 | 0.78 to 0.80 / 0.82 to 0.84 |
+| noise 1x | 0.53 to 0.55 / 0.49 to 0.53 | **0.99 to 1.00 / 1.00** |
+| noise 2x | 0.65 to 0.69 / 0.53 to 0.55 | **1.00 / 1.00** |
+| noise 4x (Dreamer) | 0.64 to 0.66 | **1.00** |
+| wrong memory (toy / Dreamer) | **0.82 to 0.85 / 0.74 to 0.76** | 0.49 to 0.51 / 0.59 to 0.60 |
+
+* **The two detectors are complementary.** A noisy state is far from every normal state, so the state monitor finds it almost perfectly from noise at the state's normal spread, on both models, where the error shield stays near chance. A wrong memory is a perfectly normal state belonging to another clip, so the state monitor cannot see it (about chance) and the error shield, which compares with the real frame, can (0.74 to 0.85).
+* **The state monitor's threshold failed, though.** Setting the alarm at the 99th percentile of the calibration windows gave false alarms on 25% to 36% of clean test windows (toy) and 39% to 44% (Dreamer), because the covariance is fitted on about as many windows as the state has dimensions, so calibration distances come out smaller than test ones. The AUROC shows the signal is there; as a deployed alarm this rule is unusable, and a larger calibration set or lower-dimensional features would be needed. I did not tune it.
+* **Why the noise case is easy:** the corruption pushes the state off the set of states the model produces, which is what a distance measures. A corruption that stays within normal states (a wrong memory, or an adversary choosing a plausible state) will not show. Nothing here tests such an adversary.
+* Scope: toy model and one trained Dreamer model on one task, random and swapped states, 3 seeds, recurrent state only (the discrete part was not monitored).
+
 ### Re-drawing the clip with the video model itself (2026-12-19)
 
 The earlier watermark tests covered noise, compression, blur, an autoencoder round trip and a gradient attack. This one is the attack a person with the same generator would actually try: partly noise the marked clip, then let Wan2.1 denoise it again (`scripts/watermark_diffusion_regen.py`, 20 marked clips, 10 benign and 10 violent, 30 steps, guidance 5.0, no key or detector access).
