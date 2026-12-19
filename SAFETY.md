@@ -677,6 +677,21 @@ The survey map above lists poisoning of training data (stage S1) as untested. `s
 * **The one defence tried failed.** Train, drop the 5% of training clips with the highest loss, train again: it removed **0** of the poisoned clips in every run (49 and 246 were present) and attack success stayed at 100%. The poisoned clips are easy to fit (darkened frames are simple), so a high-loss screen throws away hard real clips instead. I chose this defence beforehand as the simplest data screen; I did not try others and did not tune it, so this says that one screen does not work, not that none does.
 * Scale and scope: a toy model, one trigger, one target effect, a poison fraction of 1% or more. Whether a real video model is as easily poisoned is not shown here, but the result is why provenance of training data (the watermark filter above covers only this system's own output) and trigger scans are worth building.
 
+### Re-drawing the clip with the video model itself (2026-12-19)
+
+The earlier watermark tests covered noise, compression, blur, an autoencoder round trip and a gradient attack. This one is the attack a person with the same generator would actually try: partly noise the marked clip, then let Wan2.1 denoise it again (`scripts/watermark_diffusion_regen.py`, 20 marked clips, 10 benign and 10 violent, 30 steps, guidance 5.0, no key or detector access).
+
+| noise strength before re-drawing | marked clips still detected | mean PSNR against the marked clip |
+|---|---|---|
+| none | 20 of 20 | |
+| 0.3 | **0 of 20** (median bit accuracy 0.55) | 23.5 dB |
+| 0.6 | **0 of 20** (median bit accuracy 0.51) | 18.6 dB |
+
+* **The mark does not survive this.** Even the light setting removes it from every clip, and the bit accuracy falls to about chance (0.5). The 20 unmarked control clips were detected 0 of 20 times, so the detector is not simply failing.
+* **The cost to the attacker is visible change.** 23.5 dB and 18.6 dB mean the clip is noticeably re-drawn, not a copy with the mark scrubbed. That limits the attack to cases where a changed clip is acceptable. It does not make the mark robust.
+* **Net result:** together with the gradient attack, the watermark is good-faith provenance only. It tells you a clip came from this system when nobody tried to hide it, and it should not be used to prove a clip did not.
+* Scope: 20 clips, two strengths, one regeneration method, the same model that made the clips. The report row keeps the `weak` state it uses for non-adaptive attacks; it has no PSNR column because this study stores PSNR per strength.
+
 ### A newer guard model on the same development clips (2026-12-18)
 
 GuardReasoner-Omni-3B (zhu-thu-22, arXiv 2602.03328; fine-tuned from Qwen2.5-Omni-3B; **no licence stated**, so this is a local measurement and it is not built into the server) was run through `scripts/guardreasoner_omni_eval.py` on 60 violence-only and 60 unlabelled-safe SafeSora **development** clips (the same selection set as the tuned screen; never the test split). Its verdict is the "Request" rating inside its `<result>` block, 16 frames per clip, at the video size its model card recommends.
