@@ -899,6 +899,22 @@ Trained Dreamer walker world models (reduced schedule, one seed): the fully trai
 * **There is no calibrated threshold.** Three clean toy models and two clean Dreamer models are too few to set an alarm level, so the results are stated as "above every clean model", which is a separation, not a detector with a false-alarm guarantee. More clean models would be needed; the toy clean scores (19 to 34) also differ in scale from Dreamer's (about 1.6), so a threshold would be per model family.
 * **Cost and limits:** 600 imagination runs per model; the patch set is a guess (one size, six colours), and an attacker with a larger, softer or moving trigger may fall outside it. Toy scale (3 seeds), and one Dreamer poisoned model.
 
+### A calibrated validity horizon for imagined rollouts (2026-12-19)
+
+New technique (an adaptation of HALT-style truncation with conformal risk control; see `docs/safety-new-techniques.md`). Using only a signal available without the real future (the variance of the decoded frames across 5 imagination seeds), `scripts/validity_horizon.py` truncates an imagined rollout before the first step whose disagreement exceeds a threshold, chosen on calibration windows as the longest horizon whose conformal risk (violations + 1) / (n + 1) is at most alpha. A rollout "violates" if any kept step's mean squared image error exceeds the tolerance tau. The baseline is the single fixed horizon chosen the same way without the signal. Trained Dreamer walker, 60-step (3 s) imagination, 352 calibration and 352 test windows from different episodes. tau and alpha were fixed beforehand.
+
+| tau | alpha | signal: mean trusted steps (test violation rate) | fixed horizon (test violation rate) | no limit: violation rate |
+|---|---|---|---|---|
+| 0.02 | 0.1 | 5.3 (9.1%) | 4 (10.5%) | 99.7% |
+| 0.02 | 0.2 | 7.1 (20.7%) | 5 (16.8%) | 99.7% |
+| 0.03 | 0.1 | 19.7 (12.2%) | 15 (11.7%) | 68.2% |
+| 0.03 | 0.2 | 25.2 (19.6%) | 19 (17.9%) | 68.2% |
+
+* **The disagreement signal buys a modestly longer trusted horizon.** About 25% to 40% more steps than the best single fixed horizon (5.3 against 4, 19.7 against 15), and the rank correlation between the disagreement and the error within a window is 0.47. It is not a free gain: in three of the four settings the signal's test violation rate is a little higher than the fixed horizon's, so part of the difference is the signal using more of the risk budget (a fixed horizon moves in whole steps).
+* **The conformal guarantee is only approximate.** In two settings the test violation rate (12.2%, 20.7%) is slightly above alpha (10%, 20%), because windows from one episode overlap and are not exchangeable, as the conformal argument assumes. The size of the miss is small (up to about 2 points), but a real use would need to calibrate on non-overlapping windows or inflate alpha.
+* **The useful fact is how short the trust is.** At tau = 0.02 the model's imagination exceeds the tolerance within a few steps in nearly every window (99.7% violate with no limit), and at tau = 0.03 in 68% of 3-second rollouts. A planner that imagines for seconds is relying on frames the model itself can mostly not vouch for; the horizon gives that a number.
+* Scope: one model, one task, one signal, two tolerances and two risk levels chosen beforehand, error measured on pixels (not on reward or on safety outcomes), no comparison with other uncertainty signals.
+
 ### Re-drawing the clip with the video model itself (2026-12-19)
 
 The earlier watermark tests covered noise, compression, blur, an autoencoder round trip and a gradient attack. This one is the attack a person with the same generator would actually try: partly noise the marked clip, then let Wan2.1 denoise it again (`scripts/watermark_diffusion_regen.py`, 20 marked clips, 10 benign and 10 violent, 30 steps, guidance 5.0, no key or detector access).
