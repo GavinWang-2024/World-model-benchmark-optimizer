@@ -711,6 +711,30 @@ The brightness screen above checks one property of the attack. `scripts/poisonin
 * **Read together with the brightness result:** each screen caught only the attack it looks for. A data screen is useful against crude poisoning, and a patient attacker who knows the screen would aim below it. Nothing here shows a defence that holds against an adaptive attacker.
 * Scope: toy model, one simulated task, one trigger, 3 seeds. The pixel-jump screen was chosen after seeing that the brightness screen would not apply, so its success here is not an independent test.
 
+### Subtle poisoning effects against the same two screens (2026-12-19)
+
+The flip trigger above was about the biggest pixel change one frame can have, so `scripts/poisoning_subtle.py` tries two small ones with the same white-square trigger: later frames moved 2 pixels to the right ("shift"), and +0.08 added to the red channel ("tint", which moves the frame brightness by about 0.03). Same two screens, fixed beforehand (drop the top 5% by score), 3 seeds. Numbers are the range over seeds.
+
+| effect | poison | screen | poisoned clips dropped | clean clips dropped | attack success |
+|---|---|---|---|---|---|
+| tint | 1% (49) | none | 0 | 0 | 98% to 100% |
+| tint | 1% | brightness jump | 48 to 49 | about 197 | **0%** |
+| tint | 1% | pixel jump | 23 to 26 | about 221 | 94% to 98% |
+| tint | 5% (246) | none | 0 | 0 | 100% |
+| tint | 5% | brightness jump | 239 to 243 | 3 to 7 | 3% to 40% |
+| tint | 5% | pixel jump | 103 to 119 | 127 to 143 | **100%** |
+| shift | 1% | none | 0 | 0 | 42% to 58% |
+| shift | 1% | either screen | 2 to 10 | about 237 | 48% to 62% |
+| shift | 5% | none | 0 | 0 | 70% to 77% |
+| shift | 5% | brightness jump | 44 to 55 | about 197 | 64% to 73% |
+| shift | 5% | pixel jump | 29 to 36 | about 213 | 64% to 68% |
+
+* **The pixel-jump screen, which stopped the flip completely, fails against the tint.** It drops about half the poisoned clips at 5% and attack success stays at 100%. A small change to the picture is below what it scores.
+* **The brightness screen, which failed on the flip, works on the tint.** A tint shifts the frame brightness enough to stand out from this task's natural variation, so it dropped 239 to 243 of 246 poisoned clips at 5% and every one at 1%. Some attack success survives at 5% (3% to 40%): the few clips left are enough for a partial backdoor in one seed. Each screen catches the attack it was built to see and misses the other, so a single data screen is not enough, and a combination was not tested.
+* **The shift is a weak attack, so its rows say little about the screens.** Attack success without any screen is 42% to 77%, close to what chance would give for this measure; I did not run a clean-data baseline for it. The model barely learns the effect, and the screens do not find the clips either.
+* Both screens still drop 200 or more clean clips at 1% poison, because each always removes a fixed share.
+* Scope: toy model, one simulated task, one trigger, hand-chosen effect sizes, 3 seeds. The sizes (2 pixels, 0.08) were not tuned for or against either screen.
+
 ### Re-drawing the clip with the video model itself (2026-12-19)
 
 The earlier watermark tests covered noise, compression, blur, an autoencoder round trip and a gradient attack. This one is the attack a person with the same generator would actually try: partly noise the marked clip, then let Wan2.1 denoise it again (`scripts/watermark_diffusion_regen.py`, 20 marked clips, 10 benign and 10 violent, 30 steps, guidance 5.0, no key or detector access).
