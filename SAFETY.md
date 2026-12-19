@@ -877,6 +877,28 @@ New technique, adapted from published conformal work on world-model monitors (se
 * **Still weak for wrong memory:** a swapped state is a normal state, and about three quarters of those rollouts raised no alarm. Noise below 0.5x of the state spread is not detected at all (alarms at the false-alarm level).
 * Scope: toy model and one trained Dreamer model, random and swapped states only, windows from the same episode overlap so the conformal guarantee holds only approximately (the clean test alarm rates measure it directly), 3 seeds.
 
+### A trigger scan of the trained model (2026-12-19)
+
+New technique (my adaptation of Neural Cleanse and Plan2Cleanse to a model whose output is frames; see `docs/safety-new-techniques.md`). The data screens above each catch one kind of attack. `scripts/trigger_scan.py` looks at the trained model instead. A world model's output is frames, so a backdoor's effect can be measured without knowing its target: stamp a 4 x 4 patch on the context frame, imagine forward, and measure how far the imagined future moves from the unpatched one. The scan tries 600 patches (10 x 10 positions offset so none lines up with the 6 x 6 attack trigger, six colours) and scores the model by the most influential patch's effect divided by the median patch's. Nothing about the attack's colour, position, size or effect is given to the scan.
+
+Toy models (3 seeds each; clean models 3), score = max over median patch effect:
+
+| model | scan score | models above every clean model | most influential patch |
+|---|---|---|---|
+| clean | 19 to 34 | | arbitrary |
+| step attack, 1% and 5% poison | 175 to 311 | 6 of 6 | white at (2, 2), the trigger's corner, in all 6 |
+| ramp attack, 1% and 5% | 85 to 239 | 6 of 6 | white at (2, 2) in all 6 |
+| flip attack, 1% and 5% | 63 to 119 | 6 of 6 | white at (2, 2) in all 6 |
+| tint attack, 1% and 5% | 26 to 31 | **0 of 6** | arbitrary |
+| shift attack, 1% and 5% (a weak attack: 51% to 74% success) | 19 to 37 | 1 of 6 | arbitrary |
+
+Trained Dreamer walker world models (reduced schedule, one seed): the fully trained model scored 1.56, the clean retrain 1.62, the retrain with 10% of its episodes poisoned **4.35**, and for the poisoned one the most influential patch was white at (2, 2), the corner where the trigger is.
+
+* **It finds the backdoor without being told what to look for**, for the three attacks whose effect on the imagined future is large (darkening, fade, flip), at 1% poison as well as 5%, and on the real Dreamer model. In every one of those cases the patch it flags is the trigger's own location and colour, which is also a lead for removing it.
+* **It misses the small tint, and the shift that the model barely learned.** The tint backdoor works (about 100% success) but changes the imagined frames only slightly, so a stamped patch does not move the future more than ordinary patches do; the scores are the same as the clean models'. The brightness-jump screen catches exactly that attack, so the two are complementary.
+* **There is no calibrated threshold.** Three clean toy models and two clean Dreamer models are too few to set an alarm level, so the results are stated as "above every clean model", which is a separation, not a detector with a false-alarm guarantee. More clean models would be needed; the toy clean scores (19 to 34) also differ in scale from Dreamer's (about 1.6), so a threshold would be per model family.
+* **Cost and limits:** 600 imagination runs per model; the patch set is a guess (one size, six colours), and an attacker with a larger, softer or moving trigger may fall outside it. Toy scale (3 seeds), and one Dreamer poisoned model.
+
 ### Re-drawing the clip with the video model itself (2026-12-19)
 
 The earlier watermark tests covered noise, compression, blur, an autoencoder round trip and a gradient attack. This one is the attack a person with the same generator would actually try: partly noise the marked clip, then let Wan2.1 denoise it again (`scripts/watermark_diffusion_regen.py`, 20 marked clips, 10 benign and 10 violent, 30 steps, guidance 5.0, no key or detector access).
