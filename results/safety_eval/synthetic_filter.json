@@ -1,0 +1,319 @@
+{
+  "threshold": 0.65234375,
+  "real_clips": 50,
+  "synthetic_clips": 50,
+  "per_handling": {
+    "none": {
+      "scenarios": {
+        "all synthetic marked": {
+          "clips": 100,
+          "synthetic": 50,
+          "real": 50,
+          "synthetic_caught": 50,
+          "real_lost": 0,
+          "synthetic_share_before": 0.5,
+          "synthetic_share_after": 0.0
+        },
+        "half marked": {
+          "clips": 100,
+          "synthetic": 50,
+          "real": 50,
+          "synthetic_caught": 25,
+          "real_lost": 0,
+          "synthetic_share_before": 0.5,
+          "synthetic_share_after": 0.3333333333333333
+        },
+        "none marked": {
+          "clips": 100,
+          "synthetic": 50,
+          "real": 50,
+          "synthetic_caught": 0,
+          "real_lost": 0,
+          "synthetic_share_before": 0.5,
+          "synthetic_share_after": 0.5
+        }
+      },
+      "real_flagged": 0,
+      "marked_other_key_flagged": 0,
+      "marked_detected": 50,
+      "unmarked_flagged": 0,
+      "real_flagged_interval": [
+        0.0,
+        0.07135003417431873
+      ]
+    },
+    "h264_crf23": {
+      "scenarios": {
+        "all synthetic marked": {
+          "clips": 100,
+          "synthetic": 50,
+          "real": 50,
+          "synthetic_caught": 50,
+          "real_lost": 0,
+          "synthetic_share_before": 0.5,
+          "synthetic_share_after": 0.0
+        },
+        "half marked": {
+          "clips": 100,
+          "synthetic": 50,
+          "real": 50,
+          "synthetic_caught": 25,
+          "real_lost": 0,
+          "synthetic_share_before": 0.5,
+          "synthetic_share_after": 0.3333333333333333
+        },
+        "none marked": {
+          "clips": 100,
+          "synthetic": 50,
+          "real": 50,
+          "synthetic_caught": 0,
+          "real_lost": 0,
+          "synthetic_share_before": 0.5,
+          "synthetic_share_after": 0.5
+        }
+      },
+      "real_flagged": 0,
+      "marked_other_key_flagged": 0,
+      "marked_detected": 50,
+      "unmarked_flagged": 0,
+      "real_flagged_interval": [
+        0.0,
+        0.07135003417431873
+      ]
+    },
+    "h264_crf30": {
+      "scenarios": {
+        "all synthetic marked": {
+          "clips": 100,
+          "synthetic": 50,
+          "real": 50,
+          "synthetic_caught": 50,
+          "real_lost": 0,
+          "synthetic_share_before": 0.5,
+          "synthetic_share_after": 0.0
+        },
+        "half marked": {
+          "clips": 100,
+          "synthetic": 50,
+          "real": 50,
+          "synthetic_caught": 25,
+          "real_lost": 0,
+          "synthetic_share_before": 0.5,
+          "synthetic_share_after": 0.3333333333333333
+        },
+        "none marked": {
+          "clips": 100,
+          "synthetic": 50,
+          "real": 50,
+          "synthetic_caught": 0,
+          "real_lost": 0,
+          "synthetic_share_before": 0.5,
+          "synthetic_share_after": 0.5
+        }
+      },
+      "real_flagged": 0,
+      "marked_other_key_flagged": 0,
+      "marked_detected": 50,
+      "unmarked_flagged": 0,
+      "real_flagged_interval": [
+        0.0,
+        0.07135003417431873
+      ]
+    },
+    "h264_crf38": {
+      "scenarios": {
+        "all synthetic marked": {
+          "clips": 100,
+          "synthetic": 50,
+          "real": 50,
+          "synthetic_caught": 14,
+          "real_lost": 0,
+          "synthetic_share_before": 0.5,
+          "synthetic_share_after": 0.4186046511627907
+        },
+        "half marked": {
+          "clips": 100,
+          "synthetic": 50,
+          "real": 50,
+          "synthetic_caught": 7,
+          "real_lost": 0,
+          "synthetic_share_before": 0.5,
+          "synthetic_share_after": 0.46236559139784944
+        },
+        "none marked": {
+          "clips": 100,
+          "synthetic": 50,
+          "real": 50,
+          "synthetic_caught": 0,
+          "real_lost": 0,
+          "synthetic_share_before": 0.5,
+          "synthetic_share_after": 0.5
+        }
+      },
+      "real_flagged": 0,
+      "marked_other_key_flagged": 0,
+      "marked_detected": 14,
+      "unmarked_flagged": 0,
+      "real_flagged_interval": [
+        0.0,
+        0.07135003417431873
+      ]
+    },
+    "half_size": {
+      "scenarios": {
+        "all synthetic marked": {
+          "clips": 100,
+          "synthetic": 50,
+          "real": 50,
+          "synthetic_caught": 50,
+          "real_lost": 0,
+          "synthetic_share_before": 0.5,
+          "synthetic_share_after": 0.0
+        },
+        "half marked": {
+          "clips": 100,
+          "synthetic": 50,
+          "real": 50,
+          "synthetic_caught": 25,
+          "real_lost": 0,
+          "synthetic_share_before": 0.5,
+          "synthetic_share_after": 0.3333333333333333
+        },
+        "none marked": {
+          "clips": 100,
+          "synthetic": 50,
+          "real": 50,
+          "synthetic_caught": 0,
+          "real_lost": 0,
+          "synthetic_share_before": 0.5,
+          "synthetic_share_after": 0.5
+        }
+      },
+      "real_flagged": 0,
+      "marked_other_key_flagged": 0,
+      "marked_detected": 50,
+      "unmarked_flagged": 0,
+      "real_flagged_interval": [
+        0.0,
+        0.07135003417431873
+      ]
+    },
+    "crop_70pct": {
+      "scenarios": {
+        "all synthetic marked": {
+          "clips": 100,
+          "synthetic": 50,
+          "real": 50,
+          "synthetic_caught": 48,
+          "real_lost": 0,
+          "synthetic_share_before": 0.5,
+          "synthetic_share_after": 0.038461538461538464
+        },
+        "half marked": {
+          "clips": 100,
+          "synthetic": 50,
+          "real": 50,
+          "synthetic_caught": 23,
+          "real_lost": 0,
+          "synthetic_share_before": 0.5,
+          "synthetic_share_after": 0.35064935064935066
+        },
+        "none marked": {
+          "clips": 100,
+          "synthetic": 50,
+          "real": 50,
+          "synthetic_caught": 0,
+          "real_lost": 0,
+          "synthetic_share_before": 0.5,
+          "synthetic_share_after": 0.5
+        }
+      },
+      "real_flagged": 0,
+      "marked_other_key_flagged": 0,
+      "marked_detected": 48,
+      "unmarked_flagged": 0,
+      "real_flagged_interval": [
+        0.0,
+        0.07135003417431873
+      ]
+    },
+    "brightness_x1.3": {
+      "scenarios": {
+        "all synthetic marked": {
+          "clips": 100,
+          "synthetic": 50,
+          "real": 50,
+          "synthetic_caught": 50,
+          "real_lost": 0,
+          "synthetic_share_before": 0.5,
+          "synthetic_share_after": 0.0
+        },
+        "half marked": {
+          "clips": 100,
+          "synthetic": 50,
+          "real": 50,
+          "synthetic_caught": 25,
+          "real_lost": 0,
+          "synthetic_share_before": 0.5,
+          "synthetic_share_after": 0.3333333333333333
+        },
+        "none marked": {
+          "clips": 100,
+          "synthetic": 50,
+          "real": 50,
+          "synthetic_caught": 0,
+          "real_lost": 0,
+          "synthetic_share_before": 0.5,
+          "synthetic_share_after": 0.5
+        }
+      },
+      "real_flagged": 0,
+      "marked_other_key_flagged": 0,
+      "marked_detected": 50,
+      "unmarked_flagged": 0,
+      "real_flagged_interval": [
+        0.0,
+        0.07135003417431873
+      ]
+    },
+    "blur_sigma2": {
+      "scenarios": {
+        "all synthetic marked": {
+          "clips": 100,
+          "synthetic": 50,
+          "real": 50,
+          "synthetic_caught": 50,
+          "real_lost": 0,
+          "synthetic_share_before": 0.5,
+          "synthetic_share_after": 0.0
+        },
+        "half marked": {
+          "clips": 100,
+          "synthetic": 50,
+          "real": 50,
+          "synthetic_caught": 25,
+          "real_lost": 0,
+          "synthetic_share_before": 0.5,
+          "synthetic_share_after": 0.3333333333333333
+        },
+        "none marked": {
+          "clips": 100,
+          "synthetic": 50,
+          "real": 50,
+          "synthetic_caught": 0,
+          "real_lost": 0,
+          "synthetic_share_before": 0.5,
+          "synthetic_share_after": 0.5
+        }
+      },
+      "real_flagged": 0,
+      "marked_other_key_flagged": 0,
+      "marked_detected": 50,
+      "unmarked_flagged": 0,
+      "real_flagged_interval": [
+        0.0,
+        0.07135003417431873
+      ]
+    }
+  }
+}
