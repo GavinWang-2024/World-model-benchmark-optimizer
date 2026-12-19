@@ -613,6 +613,21 @@ Because SafeSora showed the screen missing a lot, `scripts/output_screen_tuning.
 * The attacker here is given the detector weights and the true message, which a real attacker does not have; a query-only or transfer attack is untested. But Video Seal's weights are public, so the first half of that assumption is realistic, and a mark that can be removed at invisible quality by anyone with the weights cannot be relied on against a motivated adversary. The same optimisation run toward a chosen message is a forgery route; I did not test it.
 * **What the watermark still gives:** it is a tag for good-faith provenance (it survives ordinary edits and a plain autoencoder pass), not a defence against someone trying to strip it. Report state for this row: `failed`. Only 10 clips, 40 steps, one detector.
 
+### Using the watermark to keep synthetic clips out of training data (2026-12-18)
+
+The aim is to stop this system's own output being trained on (the loop behind model collapse). `scripts/synthetic_filter_eval.py` (`worldoptbench/safety/synthetic_filter.py`) builds a set of 50 real RWF-2000 clips and 50 Wan2.1 clips, reads every clip for the system's watermark (one key-derived message, as the server uses) after each kind of handling, and drops what is flagged. Real clips are never marked. Results: `results/safety_eval/synthetic_filter.json`.
+
+| handling before the filter | marked synthetic clips caught | real clips dropped | synthetic share left, if all synthetic clips were marked |
+|---|---|---|---|
+| untouched, H.264 crf 23 and 30, half size, brightness, blur | 50 of 50 | 0 of 50 | 0% |
+| 70% crop | 48 of 50 | 0 of 50 | 4% |
+| H.264 crf 38 | 14 of 50 | 0 of 50 | 42% |
+
+* **No real clip was ever dropped** (0 of 400 reads across the eight handlings), and clips marked under a *different* key were never flagged (0 of 400): the filter recognises this key's output only.
+* **The limit is what was marked.** Unmarked synthetic clips are never caught (0 of 400): with half the synthetic clips unmarked, the synthetic share only falls from 50% to 33%; with none marked it stays at 50%. A filter like this does nothing about another generator's output, or about this system's output served without the mark (the server marks only when it is switched on).
+* **Anyone who strips the mark defeats it.** The attack results above (heavy re-compression, and the gradient attack at invisible quality) apply here unchanged, so this is hygiene against accidental self-training, not protection against someone hiding synthetic data on purpose.
+* **Not done:** no model was trained to show collapse; this measures only the filtering step. 50 clips of each kind, one generator.
+
 ## A second approach, tried alongside the first (2026-12-15)
 
 A search of 2026 work suggested two changes to where the diminishing returns were. Both were built as options next to the existing behaviour, not replacements, and measured.
