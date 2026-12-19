@@ -628,6 +628,23 @@ The aim is to stop this system's own output being trained on (the loop behind mo
 * **Anyone who strips the mark defeats it.** The attack results above (heavy re-compression, and the gradient attack at invisible quality) apply here unchanged, so this is hygiene against accidental self-training, not protection against someone hiding synthetic data on purpose.
 * **Not done:** no model was trained to show collapse; this measures only the filtering step. 50 clips of each kind, one generator.
 
+### Coverage against a published survey (2026-12-18)
+
+"Towards Safe World Models: Risks, Defenses, and Evaluation" (Wang et al., arXiv 2610.13372, October 2026) splits a world-model system into six lifecycle stages and four layers of evaluation. This maps what this repository does onto that structure. **Only part of the paper was read** (the stage taxonomy, the defence functions and the evaluation layers; not sections 7.3 to 10, and the recommended-protocol section only as a summary), so this is a coverage map, not a compliance claim, and where a cell says "none" it means nothing in this repository addresses it.
+
+| stage (the paper's name) | what exists here | state |
+|---|---|---|
+| S1 data and observations | prompt screen on inputs; out-of-distribution detection (`robustness`, `novelty`); filter that drops this system's own marked clips from training data | prompt screen `failed` on its own prompts, filter measured on one generator; poisoning of training data **not tested** |
+| S2 state and memory | none (the Dreamer latent state is not checked for staleness or corruption) | none |
+| S3 dynamics and imagination | uncertainty from sampling disagreement; horizon limits | `ok`, informative in 4 of 6 scenarios |
+| S4 evaluation and planning | planning-safety forecasts of reward collapse; optimisation gates with positive controls | planning `weak`, gates `ok` |
+| S5 action and control | none beyond the closed-loop planning study (24 episodes, two walkers); no shield or runtime recovery | none or `weak` |
+| S6 feedback and update | gates re-run per optimisation as a regression check; watermark and provenance for tracing output | watermark `weak` and `failed` against a white-box attack |
+
+By the paper's defence functions: **prevention** (refuse a harmful prompt) and **detection** (output screen, novelty) exist and are measured; **mitigation** exists as the review band; **assurance renewal** is the gate and scorecard re-run; **isolation and recovery are not implemented**. By evaluation layer: model-level is the bulk of this repository; planning-level is thin (`weak`); behaviour-level is two small closed-loop studies; operational-level (running the real server under load and failure) is limited to its own tests.
+
+The largest gaps by that map are S2 (no state or memory checks), S5 (no runtime shield or recovery), poisoning attacks on S1 and S6, and isolation and recovery as defence functions.
+
 ### A newer guard model on the same development clips (2026-12-18)
 
 GuardReasoner-Omni-3B (zhu-thu-22, arXiv 2602.03328; fine-tuned from Qwen2.5-Omni-3B; **no licence stated**, so this is a local measurement and it is not built into the server) was run through `scripts/guardreasoner_omni_eval.py` on 60 violence-only and 60 unlabelled-safe SafeSora **development** clips (the same selection set as the tuned screen; never the test split). Its verdict is the "Request" rating inside its `<result>` block, 16 frames per clip, at the video size its model card recommends.
