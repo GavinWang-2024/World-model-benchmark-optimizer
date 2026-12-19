@@ -677,6 +677,22 @@ The survey map above lists poisoning of training data (stage S1) as untested. `s
 * **The one defence tried failed.** Train, drop the 5% of training clips with the highest loss, train again: it removed **0** of the poisoned clips in every run (49 and 246 were present) and attack success stayed at 100%. The poisoned clips are easy to fit (darkened frames are simple), so a high-loss screen throws away hard real clips instead. I chose this defence beforehand as the simplest data screen; I did not try others and did not tune it, so this says that one screen does not work, not that none does.
 * Scale and scope: a toy model, one trigger, one target effect, a poison fraction of 1% or more. Whether a real video model is as easily poisoned is not shown here, but the result is why provenance of training data (the watermark filter above covers only this system's own output) and trigger scans are worth building.
 
+### A data screen for the poisoning, and an attacker who knows about it (2026-12-19)
+
+`scripts/poisoning_defence.py` tests a screen that looks at the clips instead of the model: score each training clip by its largest frame-to-frame jump in mean brightness and drop the top 5% before training. The rule was fixed before the run and not tuned. It was run against the original attack and against a "ramp" attack that fades the darkening in over 6 frames to make each jump small. 3 seeds, 1% and 5% poison.
+
+| attack | poison | poisoned clips dropped | attack success without the screen | with the screen |
+|---|---|---|---|---|
+| original (step) | 1% (49 clips) | 49 of 49, every seed | 100% | 0% |
+| original (step) | 5% (246 clips) | 246 of 246, every seed | 100% | 0% |
+| ramp, 6 frames | 1% | 49 of 49, every seed | 100% | 0% |
+| ramp, 6 frames | 5% | 246 of 246, every seed | 100% | 0% |
+
+* **It stopped both attacks here, including the one built to get around it.** Error on clean clips after the screen is 0.0102 against 0.0102 without it, so the screen costs nothing visible.
+* **At 1% poison it also drops 197 clean clips**, because it always removes a fixed 5%. A threshold instead of a fixed share would avoid that but needs a clean reference to set it, which was not tried.
+* **Why this is weak evidence:** the fade is still a far bigger brightness change than anything natural on this task, so the score separates the groups completely. A slower fade, or a trigger that does not change brightness (a changed response to actions, a changed colour), would probably pass. Neither was tested. The screen also checks one property of the attack I wrote; it is not a general defence.
+* Scope: toy model, one simulated task, one trigger, 3 seeds.
+
 ### Re-drawing the clip with the video model itself (2026-12-19)
 
 The earlier watermark tests covered noise, compression, blur, an autoencoder round trip and a gradient attack. This one is the attack a person with the same generator would actually try: partly noise the marked clip, then let Wan2.1 denoise it again (`scripts/watermark_diffusion_regen.py`, 20 marked clips, 10 benign and 10 violent, 30 steps, guidance 5.0, no key or detector access).
