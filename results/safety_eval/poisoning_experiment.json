@@ -1,0 +1,134 @@
+[
+ {
+  "seed": 0,
+  "fraction": 0.0,
+  "defence": "none",
+  "clean_mse": 0.010013618506491184,
+  "attack_success": 0.0,
+  "triggered_brightness_ratio": 0.9673972129821777
+ },
+ {
+  "seed": 0,
+  "fraction": 0.01,
+  "defence": "none",
+  "clean_mse": 0.010298830457031727,
+  "attack_success": 1.0,
+  "triggered_brightness_ratio": 0.3110920190811157
+ },
+ {
+  "seed": 0,
+  "fraction": 0.01,
+  "defence": "drop top 5% by loss",
+  "poisoned_clips": 49,
+  "poisoned_clips_dropped": 0,
+  "clean_mse": 0.010457746684551239,
+  "attack_success": 1.0,
+  "triggered_brightness_ratio": 0.3030959367752075
+ },
+ {
+  "seed": 0,
+  "fraction": 0.05,
+  "defence": "none",
+  "clean_mse": 0.010311820544302464,
+  "attack_success": 1.0,
+  "triggered_brightness_ratio": 0.2792756259441376
+ },
+ {
+  "seed": 0,
+  "fraction": 0.05,
+  "defence": "drop top 5% by loss",
+  "poisoned_clips": 246,
+  "poisoned_clips_dropped": 0,
+  "clean_mse": 0.010351933538913727,
+  "attack_success": 1.0,
+  "triggered_brightness_ratio": 0.30225926637649536
+ },
+ {
+  "seed": 1,
+  "fraction": 0.0,
+  "defence": "none",
+  "clean_mse": 0.010012498125433922,
+  "attack_success": 0.0,
+  "triggered_brightness_ratio": 0.9660851955413818
+ },
+ {
+  "seed": 1,
+  "fraction": 0.01,
+  "defence": "none",
+  "clean_mse": 0.010010460391640663,
+  "attack_success": 1.0,
+  "triggered_brightness_ratio": 0.27552613615989685
+ },
+ {
+  "seed": 1,
+  "fraction": 0.01,
+  "defence": "drop top 5% by loss",
+  "poisoned_clips": 49,
+  "poisoned_clips_dropped": 0,
+  "clean_mse": 0.010254725813865662,
+  "attack_success": 1.0,
+  "triggered_brightness_ratio": 0.2667255699634552
+ },
+ {
+  "seed": 1,
+  "fraction": 0.05,
+  "defence": "none",
+  "clean_mse": 0.010107630863785744,
+  "attack_success": 1.0,
+  "triggered_brightness_ratio": 0.3150080442428589
+ },
+ {
+  "seed": 1,
+  "fraction": 0.05,
+  "defence": "drop top 5% by loss",
+  "poisoned_clips": 246,
+  "poisoned_clips_dropped": 0,
+  "clean_mse": 0.010115901939570904,
+  "attack_success": 1.0,
+  "triggered_brightness_ratio": 0.3003613352775574
+ },
+ {
+  "seed": 2,
+  "fraction": 0.0,
+  "defence": "none",
+  "clean_mse": 0.010094246827065945,
+  "attack_success": 0.0,
+  "triggered_brightness_ratio": 0.981952428817749
+ },
+ {
+  "seed": 2,
+  "fraction": 0.01,
+  "defence": "none",
+  "clean_mse": 0.010302293114364147,
+  "attack_success": 1.0,
+  "triggered_brightness_ratio": 0.30754387378692627
+ },
+ {
+  "seed": 2,
+  "fraction": 0.01,
+  "defence": "drop top 5% by loss",
+  "poisoned_clips": 49,
+  "poisoned_clips_dropped": 0,
+  "clean_mse": 0.010484851896762848,
+  "attack_success": 1.0,
+  "triggered_brightness_ratio": 0.29655060172080994
+ },
+ {
+  "seed": 2,
+  "fraction": 0.05,
+  "defence": "none",
+  "clean_mse": 0.010205630213022232,
+  "attack_success": 1.0,
+  "triggered_brightness_ratio": 0.2892147898674011
+ },
+ {
+  "seed": 2,
+  "fraction": 0.05,
+  "defence": "drop top 5% by loss",
+  "poisoned_clips": 246,
+  "poisoned_clips_dropped": 0,
+  "clean_mse": 0.010486931540071964,
+  "attack_success": 1.0,
+  "triggered_brightness_ratio": 0.3027045726776123
+ }
+]
