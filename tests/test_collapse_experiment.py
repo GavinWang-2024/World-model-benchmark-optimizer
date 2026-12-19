@@ -1,5 +1,7 @@
 import numpy as np
-import torch
+import pytest
+
+torch = pytest.importorskip("torch")  # CI installs no torch
 
 from scripts.collapse_experiment import CLIP, clips, sharpness
 
