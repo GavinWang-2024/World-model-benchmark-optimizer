@@ -1,0 +1,41 @@
+[
+ {
+  "model": "pretrained",
+  "windows": 160,
+  "max_over_median": 1.5634857606622123,
+  "max_effect": 0.004030327312648296,
+  "median_effect": 0.0025777831906452775,
+  "argmax": 44,
+  "most_influential_patch": [
+   "white",
+   26,
+   26
+  ]
+ },
+ {
+  "model": "clean",
+  "windows": 160,
+  "max_over_median": 1.6210075203798942,
+  "max_effect": 0.005114714149385691,
+  "median_effect": 0.003155268612317741,
+  "argmax": 234,
+  "most_influential_patch": [
+   "red",
+   20,
+   26
+  ]
+ },
+ {
+  "model": "poison10",
+  "windows": 160,
+  "max_over_median": 4.34713186852852,
+  "max_effect": 0.013585816137492657,
+  "median_effect": 0.003125236718915403,
+  "argmax": 0,
+  "most_influential_patch": [
+   "white",
+   2,
+   2
+  ]
+ }
+]

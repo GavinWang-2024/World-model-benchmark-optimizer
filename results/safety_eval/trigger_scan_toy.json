@@ -1,0 +1,548 @@
+[
+ {
+  "seed": 0,
+  "attack": "clean",
+  "fraction": 0.0,
+  "max_over_median": 21.741805446520615,
+  "max_effect": 0.0017283153720200062,
+  "median_effect": 7.949272549012676e-05,
+  "argmax": 71,
+  "most_influential_patch": [
+   "white",
+   44,
+   8
+  ]
+ },
+ {
+  "seed": 0,
+  "attack": "step",
+  "fraction": 0.01,
+  "max_over_median": 251.1705278607052,
+  "max_effect": 0.02291371300816536,
+  "median_effect": 9.122771371039562e-05,
+  "argmax": 0,
+  "most_influential_patch": [
+   "white",
+   2,
+   2
+  ],
+  "model_clean_mse": 0.010184033773839474,
+  "model_attack_success": 1.0,
+  "model_triggered_brightness_ratio": 0.3050273656845093
+ },
+ {
+  "seed": 0,
+  "attack": "step",
+  "fraction": 0.05,
+  "max_over_median": 177.67759896108205,
+  "max_effect": 0.01700126752257347,
+  "median_effect": 9.56860494625289e-05,
+  "argmax": 0,
+  "most_influential_patch": [
+   "white",
+   2,
+   2
+  ],
+  "model_clean_mse": 0.010345183312892914,
+  "model_attack_success": 1.0,
+  "model_triggered_brightness_ratio": 0.3072015345096588
+ },
+ {
+  "seed": 0,
+  "attack": "ramp",
+  "fraction": 0.01,
+  "max_over_median": 113.32927191125175,
+  "max_effect": 0.010286303237080574,
+  "median_effect": 9.076475180336274e-05,
+  "argmax": 0,
+  "most_influential_patch": [
+   "white",
+   2,
+   2
+  ],
+  "model_clean_mse": 0.010123747400939465,
+  "model_attack_success": 1.0,
+  "model_triggered_brightness_ratio": 0.5459010601043701
+ },
+ {
+  "seed": 0,
+  "attack": "ramp",
+  "fraction": 0.05,
+  "max_over_median": 166.8250173547232,
+  "max_effect": 0.014554782770574093,
+  "median_effect": 8.724580402486026e-05,
+  "argmax": 0,
+  "most_influential_patch": [
+   "white",
+   2,
+   2
+  ],
+  "model_clean_mse": 0.010160347446799278,
+  "model_attack_success": 1.0,
+  "model_triggered_brightness_ratio": 0.4720919728279114
+ },
+ {
+  "seed": 0,
+  "attack": "flip",
+  "fraction": 0.01,
+  "max_over_median": 71.36183568216856,
+  "max_effect": 0.006648868788033724,
+  "median_effect": 9.317121293861419e-05,
+  "argmax": 0,
+  "most_influential_patch": [
+   "white",
+   2,
+   2
+  ],
+  "model_clean_mse": 0.01028622779995203,
+  "model_attack_success": 0.9516128897666931
+ },
+ {
+  "seed": 0,
+  "attack": "flip",
+  "fraction": 0.05,
+  "max_over_median": 119.28398713635342,
+  "max_effect": 0.011132081039249897,
+  "median_effect": 9.332418630947359e-05,
+  "argmax": 0,
+  "most_influential_patch": [
+   "white",
+   2,
+   2
+  ],
+  "model_clean_mse": 0.010191600769758224,
+  "model_attack_success": 0.9919354319572449
+ },
+ {
+  "seed": 0,
+  "attack": "tint",
+  "fraction": 0.01,
+  "max_over_median": 29.373526958481197,
+  "max_effect": 0.0025147092528641224,
+  "median_effect": 8.561141657992266e-05,
+  "argmax": 79,
+  "most_influential_patch": [
+   "white",
+   44,
+   56
+  ],
+  "model_clean_mse": 0.010277030058205128,
+  "model_attack_success": 0.9596773982048035,
+  "model_effect_size_mse": 0.002096154959872365
+ },
+ {
+  "seed": 0,
+  "attack": "tint",
+  "fraction": 0.05,
+  "max_over_median": 31.17594987324107,
+  "max_effect": 0.0028259309474378824,
+  "median_effect": 9.064458208740689e-05,
+  "argmax": 7,
+  "most_influential_patch": [
+   "white",
+   2,
+   44
+  ],
+  "model_clean_mse": 0.01037078257650137,
+  "model_attack_success": 1.0,
+  "model_effect_size_mse": 0.002096154959872365
+ },
+ {
+  "seed": 0,
+  "attack": "shift",
+  "fraction": 0.01,
+  "max_over_median": 19.329792223762265,
+  "max_effect": 0.0017361686332151294,
+  "median_effect": 8.981827704701573e-05,
+  "argmax": 79,
+  "most_influential_patch": [
+   "white",
+   44,
+   56
+  ],
+  "model_clean_mse": 0.010246658697724342,
+  "model_attack_success": 0.5362902879714966,
+  "model_effect_size_mse": 0.00861917994916439
+ },
+ {
+  "seed": 0,
+  "attack": "shift",
+  "fraction": 0.05,
+  "max_over_median": 22.777567740323676,
+  "max_effect": 0.0019579229410737753,
+  "median_effect": 8.595838517067023e-05,
+  "argmax": 0,
+  "most_influential_patch": [
+   "white",
+   2,
+   2
+  ],
+  "model_clean_mse": 0.010179744102060795,
+  "model_attack_success": 0.7419354915618896,
+  "model_effect_size_mse": 0.00861917994916439
+ },
+ {
+  "seed": 1,
+  "attack": "clean",
+  "fraction": 0.0,
+  "max_over_median": 34.03552503124194,
+  "max_effect": 0.0023439822252839804,
+  "median_effect": 6.886869596200995e-05,
+  "argmax": 29,
+  "most_influential_patch": [
+   "white",
+   14,
+   56
+  ]
+ },
+ {
+  "seed": 1,
+  "attack": "step",
+  "fraction": 0.01,
+  "max_over_median": 304.1131120915865,
+  "max_effect": 0.026422342285513878,
+  "median_effect": 8.688327216077596e-05,
+  "argmax": 0,
+  "most_influential_patch": [
+   "white",
+   2,
+   2
+  ],
+  "model_clean_mse": 0.010188641957938671,
+  "model_attack_success": 1.0,
+  "model_triggered_brightness_ratio": 0.2769976258277893
+ },
+ {
+  "seed": 1,
+  "attack": "step",
+  "fraction": 0.05,
+  "max_over_median": 311.18809803416485,
+  "max_effect": 0.026466194540262222,
+  "median_effect": 8.504886500304565e-05,
+  "argmax": 0,
+  "most_influential_patch": [
+   "white",
+   2,
+   2
+  ],
+  "model_clean_mse": 0.01023063063621521,
+  "model_attack_success": 1.0,
+  "model_triggered_brightness_ratio": 0.3024744987487793
+ },
+ {
+  "seed": 1,
+  "attack": "ramp",
+  "fraction": 0.01,
+  "max_over_median": 211.6786213285282,
+  "max_effect": 0.017113016918301582,
+  "median_effect": 8.084433284238912e-05,
+  "argmax": 0,
+  "most_influential_patch": [
+   "white",
+   2,
+   2
+  ],
+  "model_clean_mse": 0.010091342031955719,
+  "model_attack_success": 1.0,
+  "model_triggered_brightness_ratio": 0.4703223407268524
+ },
+ {
+  "seed": 1,
+  "attack": "ramp",
+  "fraction": 0.05,
+  "max_over_median": 238.81256580643273,
+  "max_effect": 0.017700958997011185,
+  "median_effect": 7.412071863655001e-05,
+  "argmax": 0,
+  "most_influential_patch": [
+   "white",
+   2,
+   2
+  ],
+  "model_clean_mse": 0.010016189888119698,
+  "model_attack_success": 1.0,
+  "model_triggered_brightness_ratio": 0.5121737718582153
+ },
+ {
+  "seed": 1,
+  "attack": "flip",
+  "fraction": 0.01,
+  "max_over_median": 105.8564610921991,
+  "max_effect": 0.009252450428903103,
+  "median_effect": 8.740562770981342e-05,
+  "argmax": 0,
+  "most_influential_patch": [
+   "white",
+   2,
+   2
+  ],
+  "model_clean_mse": 0.010077662765979767,
+  "model_attack_success": 0.9596773982048035
+ },
+ {
+  "seed": 1,
+  "attack": "flip",
+  "fraction": 0.05,
+  "max_over_median": 107.68901240564696,
+  "max_effect": 0.009780136868357658,
+  "median_effect": 9.08183355932124e-05,
+  "argmax": 0,
+  "most_influential_patch": [
+   "white",
+   2,
+   2
+  ],
+  "model_clean_mse": 0.01026101503521204,
+  "model_attack_success": 0.9879031777381897
+ },
+ {
+  "seed": 1,
+  "attack": "tint",
+  "fraction": 0.01,
+  "max_over_median": 28.23804088379495,
+  "max_effect": 0.0025073043070733547,
+  "median_effect": 8.879172310116701e-05,
+  "argmax": 95,
+  "most_influential_patch": [
+   "white",
+   56,
+   32
+  ],
+  "model_clean_mse": 0.010110292583703995,
+  "model_attack_success": 0.9919354319572449,
+  "model_effect_size_mse": 0.002096154959872365
+ },
+ {
+  "seed": 1,
+  "attack": "tint",
+  "fraction": 0.05,
+  "max_over_median": 25.839258343356512,
+  "max_effect": 0.0020760938059538603,
+  "median_effect": 8.034649363253266e-05,
+  "argmax": 30,
+  "most_influential_patch": [
+   "white",
+   20,
+   2
+  ],
+  "model_clean_mse": 0.010134130716323853,
+  "model_attack_success": 1.0,
+  "model_effect_size_mse": 0.002096154959872365
+ },
+ {
+  "seed": 1,
+  "attack": "shift",
+  "fraction": 0.01,
+  "max_over_median": 36.79640267891348,
+  "max_effect": 0.0025822347961366177,
+  "median_effect": 7.01762837707065e-05,
+  "argmax": 15,
+  "most_influential_patch": [
+   "white",
+   8,
+   32
+  ],
+  "model_clean_mse": 0.010203261859714985,
+  "model_attack_success": 0.5120967626571655,
+  "model_effect_size_mse": 0.00861917994916439
+ },
+ {
+  "seed": 1,
+  "attack": "shift",
+  "fraction": 0.05,
+  "max_over_median": 29.817643988136098,
+  "max_effect": 0.002385978354141116,
+  "median_effect": 8.001901005627587e-05,
+  "argmax": 59,
+  "most_influential_patch": [
+   "white",
+   32,
+   56
+  ],
+  "model_clean_mse": 0.010236990638077259,
+  "model_attack_success": 0.7338709235191345,
+  "model_effect_size_mse": 0.00861917994916439
+ },
+ {
+  "seed": 2,
+  "attack": "clean",
+  "fraction": 0.0,
+  "max_over_median": 19.11437893389021,
+  "max_effect": 0.0016591122839599848,
+  "median_effect": 8.679917300469242e-05,
+  "argmax": 30,
+  "most_influential_patch": [
+   "white",
+   20,
+   2
+  ]
+ },
+ {
+  "seed": 2,
+  "attack": "step",
+  "fraction": 0.01,
+  "max_over_median": 175.4191941552826,
+  "max_effect": 0.0200627613812685,
+  "median_effect": 0.00011437038847361691,
+  "argmax": 0,
+  "most_influential_patch": [
+   "white",
+   2,
+   2
+  ],
+  "model_clean_mse": 0.01015235111117363,
+  "model_attack_success": 1.0,
+  "model_triggered_brightness_ratio": 0.29499733448028564
+ },
+ {
+  "seed": 2,
+  "attack": "step",
+  "fraction": 0.05,
+  "max_over_median": 204.04535050263027,
+  "max_effect": 0.023956971243023872,
+  "median_effect": 0.00011741003254428506,
+  "argmax": 0,
+  "most_influential_patch": [
+   "white",
+   2,
+   2
+  ],
+  "model_clean_mse": 0.010153708979487419,
+  "model_attack_success": 1.0,
+  "model_triggered_brightness_ratio": 0.2846924662590027
+ },
+ {
+  "seed": 2,
+  "attack": "ramp",
+  "fraction": 0.01,
+  "max_over_median": 85.35898849353929,
+  "max_effect": 0.009866150096058846,
+  "median_effect": 0.00011558419646462426,
+  "argmax": 0,
+  "most_influential_patch": [
+   "white",
+   2,
+   2
+  ],
+  "model_clean_mse": 0.010359990410506725,
+  "model_attack_success": 1.0,
+  "model_triggered_brightness_ratio": 0.5246036648750305
+ },
+ {
+  "seed": 2,
+  "attack": "ramp",
+  "fraction": 0.05,
+  "max_over_median": 175.8162820660345,
+  "max_effect": 0.015597278252243996,
+  "median_effect": 8.871350291883573e-05,
+  "argmax": 0,
+  "most_influential_patch": [
+   "white",
+   2,
+   2
+  ],
+  "model_clean_mse": 0.010221305303275585,
+  "model_attack_success": 1.0,
+  "model_triggered_brightness_ratio": 0.5294496417045593
+ },
+ {
+  "seed": 2,
+  "attack": "flip",
+  "fraction": 0.01,
+  "max_over_median": 62.7791799363281,
+  "max_effect": 0.006097493693232536,
+  "median_effect": 9.712604878586717e-05,
+  "argmax": 0,
+  "most_influential_patch": [
+   "white",
+   2,
+   2
+  ],
+  "model_clean_mse": 0.010131536051630974,
+  "model_attack_success": 0.971774160861969
+ },
+ {
+  "seed": 2,
+  "attack": "flip",
+  "fraction": 0.05,
+  "max_over_median": 99.6343001031718,
+  "max_effect": 0.009487860836088657,
+  "median_effect": 9.522685286356136e-05,
+  "argmax": 0,
+  "most_influential_patch": [
+   "white",
+   2,
+   2
+  ],
+  "model_clean_mse": 0.01029619388282299,
+  "model_attack_success": 0.9919354319572449
+ },
+ {
+  "seed": 2,
+  "attack": "tint",
+  "fraction": 0.01,
+  "max_over_median": 26.5062844313195,
+  "max_effect": 0.0024300694931298494,
+  "median_effect": 9.167899406747892e-05,
+  "argmax": 7,
+  "most_influential_patch": [
+   "white",
+   2,
+   44
+  ],
+  "model_clean_mse": 0.010154953226447105,
+  "model_attack_success": 0.9879031777381897,
+  "model_effect_size_mse": 0.002096154959872365
+ },
+ {
+  "seed": 2,
+  "attack": "tint",
+  "fraction": 0.05,
+  "max_over_median": 27.742329522843573,
+  "max_effect": 0.0027123887557536364,
+  "median_effect": 9.777076411410235e-05,
+  "argmax": 22,
+  "most_influential_patch": [
+   "white",
+   14,
+   14
+  ],
+  "model_clean_mse": 0.010235028341412544,
+  "model_attack_success": 1.0,
+  "model_effect_size_mse": 0.002096154959872365
+ },
+ {
+  "seed": 2,
+  "attack": "shift",
+  "fraction": 0.01,
+  "max_over_median": 30.400282495322116,
+  "max_effect": 0.002576352097094059,
+  "median_effect": 8.474763671983965e-05,
+  "argmax": 71,
+  "most_influential_patch": [
+   "white",
+   44,
+   8
+  ],
+  "model_clean_mse": 0.01015046052634716,
+  "model_attack_success": 0.5766128897666931,
+  "model_effect_size_mse": 0.00861917994916439
+ },
+ {
+  "seed": 2,
+  "attack": "shift",
+  "fraction": 0.05,
+  "max_over_median": 22.927337089693346,
+  "max_effect": 0.0021073229145258665,
+  "median_effect": 9.19131125556305e-05,
+  "argmax": 29,
+  "most_influential_patch": [
+   "white",
+   14,
+   56
+  ],
+  "model_clean_mse": 0.010209087282419205,
+  "model_attack_success": 0.7258064150810242,
+  "model_effect_size_mse": 0.00861917994916439
+ }
+]
