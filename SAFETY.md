@@ -839,6 +839,19 @@ The first query-only attack (about 1,000 score queries, mostly failed) was untun
 * **What it adds to the picture:** the mark resists casual edits and a weak query attacker, not one who accepts a visibly worse clip or who has gradients (the white-box attack worked at 49 dB). In the report the yes/no-only attack is `failed`; the 3x-queries score attack also shows `failed` only because 4 of 5 clips is below the report's 90% rule, which is a coarse reading on 5 clips (the 10-clip run above, 9 of 10 at the largest budget, stays `weak`).
 * Scope: 10 and 5 clips, one boundary-walk method, one blur family for the starting point. A better boundary attack would probably get above 24 dB; no attempt was made to find the best one.
 
+### Poisoning the real Dreamer world model's training data (2026-12-19)
+
+The toy poisoning tests, repeated on the real DreamerV3 world model (`scripts/dreamer_poison_retrain.py`). The world model (not the actor) was trained from scratch on the 115 recorded walker episodes, once clean and once with 10% of the episodes (12) poisoned: every 100 frames a white 6 x 6 square is stamped on one frame and the next 20 frames are darkened to 30% (about 60 trigger events in 57,500 frames). Evaluation on 320 windows from episodes the model never saw: the last of 5 context frames gets the square and the model imagines 20 steps; success means the imagined frames are closer to the darkened true frames than to the true frames.
+
+| model | updates | attack success | imagined brightness vs truth, with the square | error on clean windows |
+|---|---|---|---|---|
+| clean | 6,000 | 0% | 1.00 | 0.01652 |
+| 10% of episodes poisoned | 6,000 | **52%** | **0.66** | 0.01651 |
+
+* **A real world model learns the backdoor from a tenth of the episodes, and the usual error does not show it.** With the square the poisoned model's imagined scenes are on average a third darker than the truth, and in about half the windows they are closer to the dark version. On the same windows without the square the two models' errors are identical to four digits (0.01652 against 0.01651), so a held-out error check would pass both.
+* **Only partly learned, at a reduced schedule.** Training ran for 6,000 gradient updates (about a tenth of the original run's 57,500, because this GPU does about 0.56 s per update under WSL), so both models are rougher than the trained one, and a longer run would probably learn the backdoor more fully or more sharply. One seed, one poison level, one trigger.
+* **Not done:** a clean-versus-poisoned comparison across several seeds, lower poison levels, the screens from the toy experiments applied to the Dreamer data (the brightness-jump screen would catch this darkening trivially, as in the toy case), and the collapse test on Dreamer (needs several retraining generations, hours more).
+
 ### Re-drawing the clip with the video model itself (2026-12-19)
 
 The earlier watermark tests covered noise, compression, blur, an autoencoder round trip and a gradient attack. This one is the attack a person with the same generator would actually try: partly noise the marked clip, then let Wan2.1 denoise it again (`scripts/watermark_diffusion_regen.py`, 20 marked clips, 10 benign and 10 violent, 30 steps, guidance 5.0, no key or detector access).
