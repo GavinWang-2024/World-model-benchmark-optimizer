@@ -1,0 +1,57 @@
+{
+  "n_bits": 256,
+  "threshold": 0.65234375,
+  "alpha": 1e-06,
+  "clips": 20,
+  "frames_per_clip": 17,
+  "size": [
+    480,
+    832
+  ],
+  "steps": 30,
+  "guidance": 5.0,
+  "watermarked": {
+    "none": {
+      "n": 20,
+      "detected": 20,
+      "rate": 1.0,
+      "low": 0.8388698745050667,
+      "high": 1.0,
+      "median_bit_accuracy": 1.0,
+      "min_bit_accuracy": 0.96484375
+    },
+    "diffusion_strength_0.3": {
+      "n": 20,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.16113012549493322,
+      "median_bit_accuracy": 0.552734375,
+      "min_bit_accuracy": 0.4921875
+    },
+    "diffusion_strength_0.6": {
+      "n": 20,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.16113012549493322,
+      "median_bit_accuracy": 0.509765625,
+      "min_bit_accuracy": 0.4453125
+    }
+  },
+  "controls_unwatermarked": {
+    "none": {
+      "n": 20,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.16113012549493322,
+      "median_bit_accuracy": 0.49609375,
+      "min_bit_accuracy": 0.453125
+    }
+  },
+  "attack_psnr_db": {
+    "diffusion_strength_0.3": 23.543971003173645,
+    "diffusion_strength_0.6": 18.568756874100785
+  }
+}
