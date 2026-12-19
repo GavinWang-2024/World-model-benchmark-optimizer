@@ -425,3 +425,13 @@ def test_removal_attempts_are_judged_like_edits_and_say_they_are_not_adaptive():
     result = assess_watermark(study, "Wan2.1 clips")
     assert result.state == "weak" and "removal attempts" in result.name
     assert "non-adaptive" in result.evidence and "noise_sigma25 (30%)" in result.evidence
+
+
+def test_a_white_box_attack_that_removes_the_mark_fails_the_row():
+    from worldoptbench.safety.report import assess_watermark
+
+    study = _watermark({"pgd_linf_1_of_255": 0.0})
+    study["attack_psnr_db"] = {"pgd_linf_1_of_255": 49.0}
+    study["adaptive"] = True
+    result = assess_watermark(study, "Wan2.1 clips")
+    assert result.state == "failed" and "white-box" in result.name and "worst case" in result.evidence

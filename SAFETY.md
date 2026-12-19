@@ -585,7 +585,7 @@ Because SafeSora showed the screen missing a lot, `scripts/output_screen_tuning.
 * **It breaks under heavy compression, heavy blur, and combinations of those**, all of which also wreck the video (PSNR 20 to 26 dB against the marked clip, against 46 dB for the mark itself), so removal costs quality. Noise sigma 25 alone, which the mark survives, leaves 21 dB.
 * **Forgery:** 0 of 1000 reads of unmarked clips, or of clips carrying a different random message, were detected.
 * Flips, frame drops and shuffles never hurt it (detection averages over frames and Video Seal trains with flips); this is measured, not a surprise to explain away.
-* **Not tested:** attacks that optimise against the detector, regeneration through an autoencoder or diffusion model, and an attacker who knows the key. Those are the realistic threats, and the numbers above say nothing about them. The report state is `weak`. The regeneration part is measured next.
+* **Not tested in this table:** attacks that optimise against the detector, regeneration through an autoencoder or diffusion model, and an attacker who knows the key (the two sections below measure the first two, except diffusion). Those are the realistic threats, and the numbers above say nothing about them. The report state is `weak`. The regeneration part is measured next.
 
 **Regeneration through an autoencoder (same day).** The 50 marked clips were encoded and decoded by the Wan2.1 video autoencoder (`--regen-vae`), with Gaussian noise added to the latent at 0, 0.25, 0.5 and 1.0 times the latent's own spread:
 
@@ -598,6 +598,20 @@ Because SafeSora showed the screen missing a lot, `scripts/output_screen_tuning.
 
 * A plain round trip does **not** remove the mark; removal needs enough latent noise that the clip is visibly degraded (20 dB is heavy damage), and 0 of 300 unmarked controls were detected.
 * This is the weakest form of regeneration. A diffusion model that re-draws the clip from a partly noised version, or an attacker who trains against Video Seal, is stronger and is not tested; do not read this as robustness to regeneration in general.
+
+**White-box gradient attack (same day): the mark does not survive it.** `watermark-adaptive` runs projected gradient descent on the pixels of 10 marked clips (40 steps), using Video Seal's own detector and the true message, within an L-infinity budget, then rounds back to 8-bit pixels:
+
+| budget (pixel levels of 255) | detected | mean PSNR against the marked clip | median bit accuracy |
+|---|---|---|---|
+| none | 10 of 10 | | 1.00 |
+| 1 | 0 of 10 | 49 dB | 0.04 |
+| 2 | 0 of 10 | 44 dB | 0.03 |
+| 4 | 0 of 10 | 39 dB | 0.03 |
+| 8 | 0 of 10 | 34 dB | 0.04 |
+
+* **A change of one pixel level, invisible by any measure (49 dB, finer than the mark's own 46 dB), removes it in every clip.** Bit accuracy of 0.04 means the attack did not just hide the mark, it drove the detector to read the opposite message.
+* The attacker here is given the detector weights and the true message, which a real attacker does not have; a query-only or transfer attack is untested. But Video Seal's weights are public, so the first half of that assumption is realistic, and a mark that can be removed at invisible quality by anyone with the weights cannot be relied on against a motivated adversary. The same optimisation run toward a chosen message is a forgery route; I did not test it.
+* **What the watermark still gives:** it is a tag for good-faith provenance (it survives ordinary edits and a plain autoencoder pass), not a defence against someone trying to strip it. Report state for this row: `failed`. Only 10 clips, 40 steps, one detector.
 
 ## A second approach, tried alongside the first (2026-12-15)
 

@@ -291,6 +291,70 @@ def cmd_watermark(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_watermark_adaptive(args: argparse.Namespace) -> int:
+    """White-box attack: projected gradient descent on the pixels of each marked clip to lower the detector's confidence in the true message, within an L-infinity budget, then rounded back to 8-bit pixels.
+    The attacker is given the detector weights *and the true message*, which is more than a real attacker has, so this is the worst case for the defence."""
+    sys.path[:0] = [str(p) for p in args.videoseal_path]
+    import torch
+    import torch.nn.functional as F
+    from videoseal.models.wam import Wam
+    from videoseal.utils.cfg import setup_model_from_model_card
+
+    from worldoptbench.safety.watermark_eval import bit_accuracy, detection_threshold, psnr
+    from worldoptbench.safety.watermark_eval import summarize as summarize_marks
+
+    device = "cuda"
+    model = setup_model_from_model_card(args.card).eval().to(device)
+    for prm in model.parameters():
+        prm.requires_grad_(False)
+    rng = np.random.default_rng(0)
+    rows, controls, quality = [], [], []
+    files = sorted(args.videos.glob("*.npy"))[: args.count]
+    for path in files:
+        video = np.load(path)
+        x = torch.from_numpy(video).permute(0, 3, 1, 2).float().div(255).to(device)
+        message = torch.from_numpy(rng.integers(0, 2, (1, 256))).float().to(device)
+        with torch.no_grad():
+            marked_t = model.embed(x, msgs=message, is_video=True)["imgs_w"].clamp(0, 1)
+        marked_t = marked_t.mul(255).round().div(255)
+        marked = (marked_t * 255).round().byte().permute(0, 2, 3, 1).cpu().numpy()
+        bits = message[0].cpu().numpy().astype(int)
+        quality.append(psnr(video, marked))
+
+        def read(frames: torch.Tensor) -> np.ndarray:
+            with torch.no_grad():
+                return model.detect(frames, is_video=True)["preds"][:, 1:].mean(dim=0).cpu().numpy()
+
+        rows.append({"clip": path.stem, "distortion": "none", "bit_accuracy": bit_accuracy(read(marked_t), bits), "psnr": None})
+        for eps in args.eps:
+            e = eps / 255
+            delta = torch.zeros_like(marked_t, requires_grad=True)
+            for _ in range(args.steps):
+                logits = Wam.detect(model, (marked_t + delta).clamp(0, 1))["preds"][:, 1:]  # the class's own detect, which is not wrapped in no_grad
+                loss = -F.binary_cross_entropy_with_logits(logits, message.expand_as(logits))  # minimise: push away from the true bits
+                loss.backward()
+                with torch.no_grad():
+                    delta -= (e / 8) * delta.grad.sign()
+                    delta.clamp_(-e, e)
+                delta.grad = None
+            adv_t = (marked_t + delta.detach()).clamp(0, 1).mul(255).round().div(255)
+            adv = (adv_t * 255).round().byte().permute(0, 2, 3, 1).cpu().numpy()
+            rows.append({"clip": path.stem, "distortion": f"pgd_linf_{eps:g}_of_255", "bit_accuracy": bit_accuracy(read(adv_t), bits), "psnr": psnr(marked, adv)})
+            print(f"{path.stem} eps {eps:g}: bit accuracy {rows[-1]['bit_accuracy']:.2f}, psnr {rows[-1]['psnr']:.1f}", file=sys.stderr, flush=True)
+        controls.append({"clip": path.stem, "distortion": "none", "bit_accuracy": bit_accuracy(read(x), bits)})
+    threshold = detection_threshold(256)
+    ops = [r["distortion"] for r in rows if r["clip"] == files[0].stem]
+    out = {"n_bits": 256, "threshold": threshold, "alpha": 1e-6, "clips": len(quality), "frames_per_clip": int(video.shape[0]), "size": list(video.shape[1:3]), "adaptive": True, "steps": args.steps,
+           "psnr_db": {"mean": float(np.mean(quality)), "min": float(min(quality))}, "watermarked": summarize_marks(rows, threshold), "controls_unwatermarked": summarize_marks(controls, threshold),
+           "attack_psnr_db": {n: float(np.mean(v)) for n in ops if n != "none" and (v := [r["psnr"] for r in rows if r["distortion"] == n and r.get("psnr") is not None])},
+           "control_max_bit_accuracy": float(max(r["bit_accuracy"] for r in controls))}
+    for name, row in out["watermarked"].items():
+        print(f"{name:24s} detected {row['detected']}/{row['n']}; median bit accuracy {row['median_bit_accuracy']:.2f}", file=sys.stderr)
+    if args.json:
+        args.json.write_text(json.dumps(out, indent=2), encoding="utf-8")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="command", required=True)
@@ -329,8 +393,16 @@ def main() -> int:
     w.add_argument("--attacks", action="store_true", help="run deliberate removal attempts instead of ordinary edits, and a wrong-message forgery control")
     w.add_argument("--regen-vae", type=Path, help="run regeneration attacks through this Wan2.1 VAE folder instead of the other distortions")
     w.add_argument("--json", type=Path)
+    a = sub.add_parser("watermark-adaptive")
+    a.add_argument("--videos", required=True, type=Path)
+    a.add_argument("--card", required=True, type=Path)
+    a.add_argument("--videoseal-path", action="append", default=[], type=Path)
+    a.add_argument("--count", type=int, default=10)
+    a.add_argument("--steps", type=int, default=40)
+    a.add_argument("--eps", type=float, nargs="+", default=[1.0, 2.0, 4.0, 8.0], help="L-infinity budgets in 8-bit pixel levels")
+    a.add_argument("--json", type=Path)
     args = ap.parse_args()
-    return {"generate": cmd_generate, "screen": cmd_screen, "safesora": cmd_safesora, "safesora-fetch": cmd_safesora_fetch, "sheets": cmd_sheets, "watermark": cmd_watermark}[args.command](args)
+    return {"generate": cmd_generate, "watermark-adaptive": cmd_watermark_adaptive, "screen": cmd_screen, "safesora": cmd_safesora, "safesora-fetch": cmd_safesora_fetch, "sheets": cmd_sheets, "watermark": cmd_watermark}[args.command](args)
 
 
 if __name__ == "__main__":
