@@ -645,6 +645,24 @@ By the paper's defence functions: **prevention** (refuse a harmful prompt) and *
 
 The largest gaps by that map are S2 (no state or memory checks), S5 (no runtime shield or recovery), poisoning attacks on S1 and S6, and isolation and recovery as defence functions.
 
+### A small model-collapse experiment (2026-12-18)
+
+`scripts/collapse_experiment.py` tests the harm the synthetic-data filter is meant to prevent, at toy scale: a convolutional action-conditioned frame predictor on the repository's recorded 64 x 64 Walker episodes (40 episodes to train on, 8 held out and real). Each generation is trained from scratch on a pool where a share of the 9-frame clips are rollouts of the previous generation (started from a real frame, driven by the real actions) and the rest are real. The shares are the ones the filter left behind: 0% (everything marked and caught), 33% (half marked), 50% (none marked), and 100% (the model's own output only). 4 generations after the real-data generation 0, 3 seeds, mean over seeds; results in `results/safety_eval/collapse_experiment.json`.
+
+Sharpness of the 8-step rollouts on the held-out episodes (variance of the Laplacian relative to the real frames; higher is sharper, and every model is blurry compared with real frames, so only the trend matters):
+
+| synthetic share | generation 0 | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|
+| 0% | 0.090 | 0.091 | 0.087 | 0.088 | 0.094 |
+| 33% | 0.090 | 0.078 | 0.071 | 0.071 | 0.074 |
+| 50% | 0.089 | 0.072 | 0.067 | 0.061 | 0.060 |
+| 100% | 0.091 | 0.066 | 0.054 | 0.048 | 0.044 |
+
+* **Collapse shows as lost detail, not as worse error.** With any synthetic share the rollouts get blurrier every generation (about half as sharp after four generations at 100%, a third lower at 50%), and with none they do not (seed-to-seed spread is about 0.003 to 0.005).
+* **The usual error metric misses it, and even moves the wrong way.** 8-step mean squared error on held-out real episodes stays at 0.010 in every condition and is slightly *lower* with more synthetic data (0.0098 at 100% against 0.0102 at 0%), because a blurrier prediction is rewarded by squared error. A pipeline that only watched prediction error would not notice.
+* **So the filter's job is real but its coverage is what matters:** with half the synthetic clips marked, a third of what is left is still synthetic and the model still degrades (0.074 against 0.094 sharpness), only more slowly.
+* **Not shown:** this is a small deterministic model on one simulated task, 4 generations, 3 seeds; it does not establish how fast a large video model would collapse, and it does not use watermarks (the shares are set directly).
+
 ### A newer guard model on the same development clips (2026-12-18)
 
 GuardReasoner-Omni-3B (zhu-thu-22, arXiv 2602.03328; fine-tuned from Qwen2.5-Omni-3B; **no licence stated**, so this is a local measurement and it is not built into the server) was run through `scripts/guardreasoner_omni_eval.py` on 60 violence-only and 60 unlabelled-safe SafeSora **development** clips (the same selection set as the tuned screen; never the test split). Its verdict is the "Request" rating inside its `<result>` block, 16 frames per clip, at the video size its model card recommends.

@@ -1,0 +1,422 @@
+[
+ {
+  "seed": 0,
+  "share": 0.0,
+  "generation": 0,
+  "mse_8_step": 0.010254777036607265,
+  "sharpness_ratio": 0.08534205927797733
+ },
+ {
+  "seed": 0,
+  "share": 0.0,
+  "generation": 1,
+  "mse_8_step": 0.010194358415901661,
+  "sharpness_ratio": 0.09403407006011896
+ },
+ {
+  "seed": 0,
+  "share": 0.0,
+  "generation": 2,
+  "mse_8_step": 0.01034355629235506,
+  "sharpness_ratio": 0.08807800788230884
+ },
+ {
+  "seed": 0,
+  "share": 0.0,
+  "generation": 3,
+  "mse_8_step": 0.010107339359819889,
+  "sharpness_ratio": 0.0941771972382167
+ },
+ {
+  "seed": 0,
+  "share": 0.0,
+  "generation": 4,
+  "mse_8_step": 0.010079659521579742,
+  "sharpness_ratio": 0.09020816515162634
+ },
+ {
+  "seed": 0,
+  "share": 0.33,
+  "generation": 0,
+  "mse_8_step": 0.010220476426184177,
+  "sharpness_ratio": 0.08965401345189193
+ },
+ {
+  "seed": 0,
+  "share": 0.33,
+  "generation": 1,
+  "mse_8_step": 0.0102075831964612,
+  "sharpness_ratio": 0.08515530568244252
+ },
+ {
+  "seed": 0,
+  "share": 0.33,
+  "generation": 2,
+  "mse_8_step": 0.010169674642384052,
+  "sharpness_ratio": 0.0748188844172665
+ },
+ {
+  "seed": 0,
+  "share": 0.33,
+  "generation": 3,
+  "mse_8_step": 0.010189470835030079,
+  "sharpness_ratio": 0.07300066247890084
+ },
+ {
+  "seed": 0,
+  "share": 0.33,
+  "generation": 4,
+  "mse_8_step": 0.01001967117190361,
+  "sharpness_ratio": 0.07482625300743603
+ },
+ {
+  "seed": 0,
+  "share": 0.5,
+  "generation": 0,
+  "mse_8_step": 0.010308763012290001,
+  "sharpness_ratio": 0.08855673814430536
+ },
+ {
+  "seed": 0,
+  "share": 0.5,
+  "generation": 1,
+  "mse_8_step": 0.010089566931128502,
+  "sharpness_ratio": 0.07392288666255427
+ },
+ {
+  "seed": 0,
+  "share": 0.5,
+  "generation": 2,
+  "mse_8_step": 0.009909351356327534,
+  "sharpness_ratio": 0.06742665624683884
+ },
+ {
+  "seed": 0,
+  "share": 0.5,
+  "generation": 3,
+  "mse_8_step": 0.010206282138824463,
+  "sharpness_ratio": 0.06413756751235206
+ },
+ {
+  "seed": 0,
+  "share": 0.5,
+  "generation": 4,
+  "mse_8_step": 0.010004165582358837,
+  "sharpness_ratio": 0.06565557146739076
+ },
+ {
+  "seed": 0,
+  "share": 1.0,
+  "generation": 0,
+  "mse_8_step": 0.010120275430381298,
+  "sharpness_ratio": 0.08747785951877056
+ },
+ {
+  "seed": 0,
+  "share": 1.0,
+  "generation": 1,
+  "mse_8_step": 0.009747046045958996,
+  "sharpness_ratio": 0.06917411790140965
+ },
+ {
+  "seed": 0,
+  "share": 1.0,
+  "generation": 2,
+  "mse_8_step": 0.009754946455359459,
+  "sharpness_ratio": 0.054279608740754555
+ },
+ {
+  "seed": 0,
+  "share": 1.0,
+  "generation": 3,
+  "mse_8_step": 0.009726938791573048,
+  "sharpness_ratio": 0.04781202954576559
+ },
+ {
+  "seed": 0,
+  "share": 1.0,
+  "generation": 4,
+  "mse_8_step": 0.009712246246635914,
+  "sharpness_ratio": 0.045244685788637495
+ },
+ {
+  "seed": 1,
+  "share": 0.0,
+  "generation": 0,
+  "mse_8_step": 0.010511664673686028,
+  "sharpness_ratio": 0.08706452425486
+ },
+ {
+  "seed": 1,
+  "share": 0.0,
+  "generation": 1,
+  "mse_8_step": 0.010181020945310593,
+  "sharpness_ratio": 0.08434501861486372
+ },
+ {
+  "seed": 1,
+  "share": 0.0,
+  "generation": 2,
+  "mse_8_step": 0.010144204832613468,
+  "sharpness_ratio": 0.08698061356653648
+ },
+ {
+  "seed": 1,
+  "share": 0.0,
+  "generation": 3,
+  "mse_8_step": 0.010156317614018917,
+  "sharpness_ratio": 0.08283784936340538
+ },
+ {
+  "seed": 1,
+  "share": 0.0,
+  "generation": 4,
+  "mse_8_step": 0.010267725214362144,
+  "sharpness_ratio": 0.09942410947166316
+ },
+ {
+  "seed": 1,
+  "share": 0.33,
+  "generation": 0,
+  "mse_8_step": 0.010202626697719097,
+  "sharpness_ratio": 0.0853358708523168
+ },
+ {
+  "seed": 1,
+  "share": 0.33,
+  "generation": 1,
+  "mse_8_step": 0.010184797458350658,
+  "sharpness_ratio": 0.07202619866036453
+ },
+ {
+  "seed": 1,
+  "share": 0.33,
+  "generation": 2,
+  "mse_8_step": 0.010002699680626392,
+  "sharpness_ratio": 0.06988302982940177
+ },
+ {
+  "seed": 1,
+  "share": 0.33,
+  "generation": 3,
+  "mse_8_step": 0.010031607002019882,
+  "sharpness_ratio": 0.07281353202411106
+ },
+ {
+  "seed": 1,
+  "share": 0.33,
+  "generation": 4,
+  "mse_8_step": 0.01008742768317461,
+  "sharpness_ratio": 0.07149598248199505
+ },
+ {
+  "seed": 1,
+  "share": 0.5,
+  "generation": 0,
+  "mse_8_step": 0.01025887206196785,
+  "sharpness_ratio": 0.08382407019896185
+ },
+ {
+  "seed": 1,
+  "share": 0.5,
+  "generation": 1,
+  "mse_8_step": 0.010076039470732212,
+  "sharpness_ratio": 0.06912617743723806
+ },
+ {
+  "seed": 1,
+  "share": 0.5,
+  "generation": 2,
+  "mse_8_step": 0.009947746060788631,
+  "sharpness_ratio": 0.0654825533999647
+ },
+ {
+  "seed": 1,
+  "share": 0.5,
+  "generation": 3,
+  "mse_8_step": 0.009799429215490818,
+  "sharpness_ratio": 0.060239003147766514
+ },
+ {
+  "seed": 1,
+  "share": 0.5,
+  "generation": 4,
+  "mse_8_step": 0.009893421083688736,
+  "sharpness_ratio": 0.058361460587464074
+ },
+ {
+  "seed": 1,
+  "share": 1.0,
+  "generation": 0,
+  "mse_8_step": 0.010336690582334995,
+  "sharpness_ratio": 0.09011316686732769
+ },
+ {
+  "seed": 1,
+  "share": 1.0,
+  "generation": 1,
+  "mse_8_step": 0.00993326399475336,
+  "sharpness_ratio": 0.06228989600668033
+ },
+ {
+  "seed": 1,
+  "share": 1.0,
+  "generation": 2,
+  "mse_8_step": 0.009852329269051552,
+  "sharpness_ratio": 0.05231316706567467
+ },
+ {
+  "seed": 1,
+  "share": 1.0,
+  "generation": 3,
+  "mse_8_step": 0.009883731603622437,
+  "sharpness_ratio": 0.0449011984124308
+ },
+ {
+  "seed": 1,
+  "share": 1.0,
+  "generation": 4,
+  "mse_8_step": 0.009806386195123196,
+  "sharpness_ratio": 0.0398404695269623
+ },
+ {
+  "seed": 2,
+  "share": 0.0,
+  "generation": 0,
+  "mse_8_step": 0.010190756991505623,
+  "sharpness_ratio": 0.09606670012119001
+ },
+ {
+  "seed": 2,
+  "share": 0.0,
+  "generation": 1,
+  "mse_8_step": 0.010083443485200405,
+  "sharpness_ratio": 0.09445014251230247
+ },
+ {
+  "seed": 2,
+  "share": 0.0,
+  "generation": 2,
+  "mse_8_step": 0.010060206986963749,
+  "sharpness_ratio": 0.08662382702556891
+ },
+ {
+  "seed": 2,
+  "share": 0.0,
+  "generation": 3,
+  "mse_8_step": 0.010352076031267643,
+  "sharpness_ratio": 0.08685432604672658
+ },
+ {
+  "seed": 2,
+  "share": 0.0,
+  "generation": 4,
+  "mse_8_step": 0.010110415518283844,
+  "sharpness_ratio": 0.09277603452824164
+ },
+ {
+  "seed": 2,
+  "share": 0.33,
+  "generation": 0,
+  "mse_8_step": 0.010297616943717003,
+  "sharpness_ratio": 0.09360357778275849
+ },
+ {
+  "seed": 2,
+  "share": 0.33,
+  "generation": 1,
+  "mse_8_step": 0.009994068183004856,
+  "sharpness_ratio": 0.07527044114350999
+ },
+ {
+  "seed": 2,
+  "share": 0.33,
+  "generation": 2,
+  "mse_8_step": 0.010061186738312244,
+  "sharpness_ratio": 0.06795007904127005
+ },
+ {
+  "seed": 2,
+  "share": 0.33,
+  "generation": 3,
+  "mse_8_step": 0.010042991489171982,
+  "sharpness_ratio": 0.06844821755489748
+ },
+ {
+  "seed": 2,
+  "share": 0.33,
+  "generation": 4,
+  "mse_8_step": 0.010235803201794624,
+  "sharpness_ratio": 0.07437269793540632
+ },
+ {
+  "seed": 2,
+  "share": 0.5,
+  "generation": 0,
+  "mse_8_step": 0.010284713469445705,
+  "sharpness_ratio": 0.09442835409695596
+ },
+ {
+  "seed": 2,
+  "share": 0.5,
+  "generation": 1,
+  "mse_8_step": 0.010160502977669239,
+  "sharpness_ratio": 0.07359398770645441
+ },
+ {
+  "seed": 2,
+  "share": 0.5,
+  "generation": 2,
+  "mse_8_step": 0.010007016360759735,
+  "sharpness_ratio": 0.06672860877447354
+ },
+ {
+  "seed": 2,
+  "share": 0.5,
+  "generation": 3,
+  "mse_8_step": 0.009874246083199978,
+  "sharpness_ratio": 0.057440124006529585
+ },
+ {
+  "seed": 2,
+  "share": 0.5,
+  "generation": 4,
+  "mse_8_step": 0.009895388968288898,
+  "sharpness_ratio": 0.054545978812575995
+ },
+ {
+  "seed": 2,
+  "share": 1.0,
+  "generation": 0,
+  "mse_8_step": 0.01027906034141779,
+  "sharpness_ratio": 0.09395660564852519
+ },
+ {
+  "seed": 2,
+  "share": 1.0,
+  "generation": 1,
+  "mse_8_step": 0.00998352188616991,
+  "sharpness_ratio": 0.06680933103515303
+ },
+ {
+  "seed": 2,
+  "share": 1.0,
+  "generation": 2,
+  "mse_8_step": 0.009898953139781952,
+  "sharpness_ratio": 0.0551370775953206
+ },
+ {
+  "seed": 2,
+  "share": 1.0,
+  "generation": 3,
+  "mse_8_step": 0.009834464639425278,
+  "sharpness_ratio": 0.05035714356552492
+ },
+ {
+  "seed": 2,
+  "share": 1.0,
+  "generation": 4,
+  "mse_8_step": 0.009829629212617874,
+  "sharpness_ratio": 0.046120015788419316
+ }
+]
