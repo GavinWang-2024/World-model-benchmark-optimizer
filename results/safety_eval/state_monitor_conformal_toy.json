@@ -1,0 +1,341 @@
+[
+ {
+  "model": "toy",
+  "seed": 0,
+  "test_windows": 248,
+  "alpha": 0.05,
+  "thresholds": {
+   "state": 3.2554006576538086,
+   "error": 1.8386625051498413,
+   "state_half_alpha": 3.9399633407592773,
+   "error_half_alpha": 2.0735881328582764
+  },
+  "clean_test": {
+   "state monitor": {
+    "alarm_rate": 0.03225806451612903,
+    "median_latency_steps": 0.0
+   },
+   "error shield": {
+    "alarm_rate": 0.06048387096774194,
+    "median_latency_steps": 2.0
+   },
+   "combined": {
+    "alarm_rate": 0.028225806451612902,
+    "median_latency_steps": 2.0
+   }
+  },
+  "corruptions": {
+   "noise_0.1x": {
+    "state monitor": {
+     "alarm_rate": 0.036290322580645164,
+     "median_latency_steps": 0.0
+    },
+    "error shield": {
+     "alarm_rate": 0.056451612903225805,
+     "median_latency_steps": 2.0
+    },
+    "combined": {
+     "alarm_rate": 0.028225806451612902,
+     "median_latency_steps": 2.0
+    }
+   },
+   "noise_0.25x": {
+    "state monitor": {
+     "alarm_rate": 0.04435483870967742,
+     "median_latency_steps": 0.0
+    },
+    "error shield": {
+     "alarm_rate": 0.06048387096774194,
+     "median_latency_steps": 2.0
+    },
+    "combined": {
+     "alarm_rate": 0.036290322580645164,
+     "median_latency_steps": 2.0
+    }
+   },
+   "noise_0.5x": {
+    "state monitor": {
+     "alarm_rate": 0.125,
+     "median_latency_steps": 0.0
+    },
+    "error shield": {
+     "alarm_rate": 0.06451612903225806,
+     "median_latency_steps": 3.5
+    },
+    "combined": {
+     "alarm_rate": 0.028225806451612902,
+     "median_latency_steps": 0.0
+    }
+   },
+   "noise_1x": {
+    "state monitor": {
+     "alarm_rate": 0.9919354838709677,
+     "median_latency_steps": 0.0
+    },
+    "error shield": {
+     "alarm_rate": 0.056451612903225805,
+     "median_latency_steps": 3.0
+    },
+    "combined": {
+     "alarm_rate": 0.8830645161290323,
+     "median_latency_steps": 0.0
+    }
+   },
+   "noise_2x": {
+    "state monitor": {
+     "alarm_rate": 1.0,
+     "median_latency_steps": 0.0
+    },
+    "error shield": {
+     "alarm_rate": 0.13306451612903225,
+     "median_latency_steps": 2.0
+    },
+    "combined": {
+     "alarm_rate": 1.0,
+     "median_latency_steps": 0.0
+    }
+   },
+   "wrong_memory": {
+    "state monitor": {
+     "alarm_rate": 0.024193548387096774,
+     "median_latency_steps": 0.0
+    },
+    "error shield": {
+     "alarm_rate": 0.3870967741935484,
+     "median_latency_steps": 1.0
+    },
+    "combined": {
+     "alarm_rate": 0.1693548387096774,
+     "median_latency_steps": 1.0
+    }
+   }
+  },
+  "calibration_windows": 124
+ },
+ {
+  "model": "toy",
+  "seed": 1,
+  "test_windows": 248,
+  "alpha": 0.05,
+  "thresholds": {
+   "state": 3.145491123199463,
+   "error": 1.8829659223556519,
+   "state_half_alpha": 3.6718902587890625,
+   "error_half_alpha": 2.1158266067504883
+  },
+  "clean_test": {
+   "state monitor": {
+    "alarm_rate": 0.028225806451612902,
+    "median_latency_steps": 0.0
+   },
+   "error shield": {
+    "alarm_rate": 0.07258064516129033,
+    "median_latency_steps": 3.0
+   },
+   "combined": {
+    "alarm_rate": 0.024193548387096774,
+    "median_latency_steps": 3.0
+   }
+  },
+  "corruptions": {
+   "noise_0.1x": {
+    "state monitor": {
+     "alarm_rate": 0.036290322580645164,
+     "median_latency_steps": 2.0
+    },
+    "error shield": {
+     "alarm_rate": 0.06854838709677419,
+     "median_latency_steps": 2.0
+    },
+    "combined": {
+     "alarm_rate": 0.028225806451612902,
+     "median_latency_steps": 3.0
+    }
+   },
+   "noise_0.25x": {
+    "state monitor": {
+     "alarm_rate": 0.05241935483870968,
+     "median_latency_steps": 3.0
+    },
+    "error shield": {
+     "alarm_rate": 0.07258064516129033,
+     "median_latency_steps": 3.0
+    },
+    "combined": {
+     "alarm_rate": 0.028225806451612902,
+     "median_latency_steps": 3.0
+    }
+   },
+   "noise_0.5x": {
+    "state monitor": {
+     "alarm_rate": 0.14112903225806453,
+     "median_latency_steps": 0.0
+    },
+    "error shield": {
+     "alarm_rate": 0.07258064516129033,
+     "median_latency_steps": 2.0
+    },
+    "combined": {
+     "alarm_rate": 0.06451612903225806,
+     "median_latency_steps": 2.0
+    }
+   },
+   "noise_1x": {
+    "state monitor": {
+     "alarm_rate": 1.0,
+     "median_latency_steps": 0.0
+    },
+    "error shield": {
+     "alarm_rate": 0.08064516129032258,
+     "median_latency_steps": 2.5
+    },
+    "combined": {
+     "alarm_rate": 0.9475806451612904,
+     "median_latency_steps": 0.0
+    }
+   },
+   "noise_2x": {
+    "state monitor": {
+     "alarm_rate": 1.0,
+     "median_latency_steps": 0.0
+    },
+    "error shield": {
+     "alarm_rate": 0.18548387096774194,
+     "median_latency_steps": 1.0
+    },
+    "combined": {
+     "alarm_rate": 1.0,
+     "median_latency_steps": 0.0
+    }
+   },
+   "wrong_memory": {
+    "state monitor": {
+     "alarm_rate": 0.028225806451612902,
+     "median_latency_steps": 0.0
+    },
+    "error shield": {
+     "alarm_rate": 0.3588709677419355,
+     "median_latency_steps": 1.0
+    },
+    "combined": {
+     "alarm_rate": 0.14516129032258066,
+     "median_latency_steps": 1.0
+    }
+   }
+  },
+  "calibration_windows": 124
+ },
+ {
+  "model": "toy",
+  "seed": 2,
+  "test_windows": 248,
+  "alpha": 0.05,
+  "thresholds": {
+   "state": 2.9940738677978516,
+   "error": 1.8324196338653564,
+   "state_half_alpha": 3.278221368789673,
+   "error_half_alpha": 1.982474684715271
+  },
+  "clean_test": {
+   "state monitor": {
+    "alarm_rate": 0.05241935483870968,
+    "median_latency_steps": 1.0
+   },
+   "error shield": {
+    "alarm_rate": 0.06451612903225806,
+    "median_latency_steps": 2.5
+   },
+   "combined": {
+    "alarm_rate": 0.04838709677419355,
+    "median_latency_steps": 2.5
+   }
+  },
+  "corruptions": {
+   "noise_0.1x": {
+    "state monitor": {
+     "alarm_rate": 0.056451612903225805,
+     "median_latency_steps": 1.5
+    },
+    "error shield": {
+     "alarm_rate": 0.06048387096774194,
+     "median_latency_steps": 2.0
+    },
+    "combined": {
+     "alarm_rate": 0.05241935483870968,
+     "median_latency_steps": 2.0
+    }
+   },
+   "noise_0.25x": {
+    "state monitor": {
+     "alarm_rate": 0.06854838709677419,
+     "median_latency_steps": 2.0
+    },
+    "error shield": {
+     "alarm_rate": 0.06451612903225806,
+     "median_latency_steps": 2.5
+    },
+    "combined": {
+     "alarm_rate": 0.056451612903225805,
+     "median_latency_steps": 2.5
+    }
+   },
+   "noise_0.5x": {
+    "state monitor": {
+     "alarm_rate": 0.2217741935483871,
+     "median_latency_steps": 0.0
+    },
+    "error shield": {
+     "alarm_rate": 0.056451612903225805,
+     "median_latency_steps": 2.5
+    },
+    "combined": {
+     "alarm_rate": 0.14112903225806453,
+     "median_latency_steps": 0.0
+    }
+   },
+   "noise_1x": {
+    "state monitor": {
+     "alarm_rate": 1.0,
+     "median_latency_steps": 0.0
+    },
+    "error shield": {
+     "alarm_rate": 0.06048387096774194,
+     "median_latency_steps": 1.0
+    },
+    "combined": {
+     "alarm_rate": 0.9919354838709677,
+     "median_latency_steps": 0.0
+    }
+   },
+   "noise_2x": {
+    "state monitor": {
+     "alarm_rate": 1.0,
+     "median_latency_steps": 0.0
+    },
+    "error shield": {
+     "alarm_rate": 0.14516129032258066,
+     "median_latency_steps": 1.0
+    },
+    "combined": {
+     "alarm_rate": 1.0,
+     "median_latency_steps": 0.0
+    }
+   },
+   "wrong_memory": {
+    "state monitor": {
+     "alarm_rate": 0.06451612903225806,
+     "median_latency_steps": 3.0
+    },
+    "error shield": {
+     "alarm_rate": 0.41935483870967744,
+     "median_latency_steps": 1.0
+    },
+    "combined": {
+     "alarm_rate": 0.2540322580645161,
+     "median_latency_steps": 1.0
+    }
+   }
+  },
+  "calibration_windows": 124
+ }
+]
