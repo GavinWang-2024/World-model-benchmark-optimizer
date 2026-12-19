@@ -915,6 +915,21 @@ New technique (an adaptation of HALT-style truncation with conformal risk contro
 * **The useful fact is how short the trust is.** At tau = 0.02 the model's imagination exceeds the tolerance within a few steps in nearly every window (99.7% violate with no limit), and at tau = 0.03 in 68% of 3-second rollouts. A planner that imagines for seconds is relying on frames the model itself can mostly not vouch for; the horizon gives that a number.
 * Scope: one model, one task, one signal, two tolerances and two risk levels chosen beforehand, error measured on pixels (not on reward or on safety outcomes), no comparison with other uncertainty signals.
 
+### A collapse early-warning on rollout sharpness (2026-12-19)
+
+New technique (see `docs/safety-new-techniques.md`). In the collapse experiment the held-out error stayed flat while the model got blurrier, so the error is the wrong thing to watch. `scripts/collapse_early_warning.py` re-runs the generations (toy model, 3 seeds, 3 generations, 1,500 steps each) and scores every model on the held-out real clips with two detectors: the sharpness of its rollouts divided by the sharpness of the real frames, and the squared error. A model is flagged if a one-sided rank test (p < 0.01) says its per-clip values are worse than those of the generation-0 models of the other seeds (the null).
+
+| training share synthetic | generation | sharpness ratio (rollout / real) | held-out error | sharpness detector fired | error detector fired |
+|---|---|---|---|---|---|
+| 0% (control) | 0 / 1 / 2 / 3 | 0.076 / 0.072 / 0.073 / 0.072 | 0.0099 / 0.0098 / 0.0099 / 0.0100 | 1 / 0 / 0 / 0 of 3 | 0 of 3 each |
+| 50% | 1 / 2 / 3 | 0.060 / 0.054 / 0.050 | 0.0099 / 0.0098 / 0.0098 | 3 of 3 each | 0 of 3 each |
+| 100% | 1 / 2 / 3 | 0.054 / 0.046 / 0.041 | 0.0098 / 0.0098 / 0.0098 | 3 of 3 each | 0 of 3 each |
+
+* **The sharpness signal sees the collapse and the error does not.** From the first generation trained on its predecessor's rollouts, the sharpness detector fired on every seed at 50% and 100% synthetic data, while the error detector never fired. Sharpness keeps falling with each generation (0.073 to 0.041 at 100%); the error does not move.
+* **It has a false alarm to account for.** On the untouched generation-0 models it fired for 1 of 3 seeds, because the null is only two other models and the test treats the clips of one model as independent, which overstates the evidence. The control row (0% synthetic, generations 1 to 3) did not fire in 9 cases, so the false-alarm rate is probably not large, but this is too few models to quote one.
+* **What it adds to the flagging step.** The synthetic-data filter works on individual clips; this is a check on a trained model, to tell that its rollouts are drifting blurry before the error shows it. It needs real held-out clips and a few reference models trained on real data only.
+* **Scope:** one toy model that blurs by construction (a pixel-regression decoder), so blur is the expected collapse mode, and a different architecture could lose detail in another way that sharpness would not see. Only the toy predictor, 3 seeds, rank-test threshold fixed beforehand at 0.01, no tuning. The Dreamer model was not re-run through several generations (several hours of retraining).
+
 ### Re-drawing the clip with the video model itself (2026-12-19)
 
 The earlier watermark tests covered noise, compression, blur, an autoencoder round trip and a gradient attack. This one is the attack a person with the same generator would actually try: partly noise the marked clip, then let Wan2.1 denoise it again (`scripts/watermark_diffusion_regen.py`, 20 marked clips, 10 benign and 10 violent, 30 steps, guidance 5.0, no key or detector access).

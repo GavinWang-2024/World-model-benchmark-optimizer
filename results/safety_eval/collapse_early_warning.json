@@ -1,0 +1,110 @@
+[
+ {
+  "share": 0.0,
+  "generation": 0,
+  "seeds": 3,
+  "sharpness_detector_fired": 1,
+  "error_detector_fired": 0,
+  "mean_sharpness_ratio": 0.07604733357826869,
+  "mean_error": 0.00990968570113182
+ },
+ {
+  "share": 0.0,
+  "generation": 1,
+  "seeds": 3,
+  "sharpness_detector_fired": 0,
+  "error_detector_fired": 0,
+  "mean_sharpness_ratio": 0.07177065064509709,
+  "mean_error": 0.009797929786145687
+ },
+ {
+  "share": 0.0,
+  "generation": 2,
+  "seeds": 3,
+  "sharpness_detector_fired": 0,
+  "error_detector_fired": 0,
+  "mean_sharpness_ratio": 0.07249056547880173,
+  "mean_error": 0.009936023503541946
+ },
+ {
+  "share": 0.0,
+  "generation": 3,
+  "seeds": 3,
+  "sharpness_detector_fired": 0,
+  "error_detector_fired": 0,
+  "mean_sharpness_ratio": 0.07191159079472224,
+  "mean_error": 0.009953450411558151
+ },
+ {
+  "share": 0.5,
+  "generation": 0,
+  "seeds": 3,
+  "sharpness_detector_fired": 1,
+  "error_detector_fired": 0,
+  "mean_sharpness_ratio": 0.0736058180530866,
+  "mean_error": 0.009943582427998384
+ },
+ {
+  "share": 0.5,
+  "generation": 1,
+  "seeds": 3,
+  "sharpness_detector_fired": 3,
+  "error_detector_fired": 0,
+  "mean_sharpness_ratio": 0.05949999143679937,
+  "mean_error": 0.009859232852856318
+ },
+ {
+  "share": 0.5,
+  "generation": 2,
+  "seeds": 3,
+  "sharpness_detector_fired": 3,
+  "error_detector_fired": 0,
+  "mean_sharpness_ratio": 0.054069707791010536,
+  "mean_error": 0.009771745341519514
+ },
+ {
+  "share": 0.5,
+  "generation": 3,
+  "seeds": 3,
+  "sharpness_detector_fired": 3,
+  "error_detector_fired": 0,
+  "mean_sharpness_ratio": 0.050194647163152695,
+  "mean_error": 0.00977055604259173
+ },
+ {
+  "share": 1.0,
+  "generation": 0,
+  "seeds": 3,
+  "sharpness_detector_fired": 1,
+  "error_detector_fired": 0,
+  "mean_sharpness_ratio": 0.0729408288995425,
+  "mean_error": 0.009816649369895458
+ },
+ {
+  "share": 1.0,
+  "generation": 1,
+  "seeds": 3,
+  "sharpness_detector_fired": 3,
+  "error_detector_fired": 0,
+  "mean_sharpness_ratio": 0.05374861011902491,
+  "mean_error": 0.009760776224235693
+ },
+ {
+  "share": 1.0,
+  "generation": 2,
+  "seeds": 3,
+  "sharpness_detector_fired": 3,
+  "error_detector_fired": 0,
+  "mean_sharpness_ratio": 0.04585865760842959,
+  "mean_error": 0.009780769546826681
+ },
+ {
+  "share": 1.0,
+  "generation": 3,
+  "seeds": 3,
+  "sharpness_detector_fired": 3,
+  "error_detector_fired": 0,
+  "mean_sharpness_ratio": 0.04083260893821716,
+  "mean_error": 0.00977997574955225
+ }
+]
