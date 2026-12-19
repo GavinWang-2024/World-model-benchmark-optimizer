@@ -693,6 +693,24 @@ The survey map above lists poisoning of training data (stage S1) as untested. `s
 * **Why this is weak evidence:** the fade is still a far bigger brightness change than anything natural on this task, so the score separates the groups completely. A slower fade, or a trigger that does not change brightness (a changed response to actions, a changed colour), would probably pass. Neither was tested. The screen also checks one property of the attack I wrote; it is not a general defence.
 * Scope: toy model, one simulated task, one trigger, 3 seeds.
 
+### A poisoning trigger that leaves brightness alone (2026-12-19)
+
+The brightness screen above checks one property of the attack. `scripts/poisoning_flip.py` uses a trigger it cannot see: the same white square, but every later frame of a poisoned clip is flipped upside down (a flip leaves a frame's mean brightness exactly unchanged). Two screens, both fixed before the run, each dropping the top 5% of training clips by score; a second screen, the largest mean pixel change between consecutive frames, was added because the first was expected to fail. 3 seeds.
+
+| poison | screen | poisoned clips dropped | clean clips dropped | attack success |
+|---|---|---|---|---|
+| 1% (49) | none | 0 | 0 | 91% to 98% |
+| 1% | brightness jump | 6 to 10 | about 237 | 96% to 98% |
+| 1% | pixel jump | 49 of 49 | 197 | **0%** |
+| 5% (246) | none | 0 | 0 | 99% to 100% |
+| 5% | brightness jump | 44 to 55 | about 200 | 98% to 99% |
+| 5% | pixel jump | 245 or 246 of 246 | 0 or 1 | **0%** |
+
+* **The brightness screen fails, as expected.** It catches only the poisoned clips that happen to be somewhat different, about one in five, and attack success stays at 96% or more. A screen built around one attack does not cover another.
+* **The pixel-jump screen stopped this attack in every run**, and the error on clean clips stayed at 0.010. This is a coarse check on a coarse attack: a full vertical flip is about the largest pixel change one frame can have. A subtle transform (a small shift, a slight colour tint) or a poisoned effect that appears gradually would change pixels far less, and was not tested.
+* **Read together with the brightness result:** each screen caught only the attack it looks for. A data screen is useful against crude poisoning, and a patient attacker who knows the screen would aim below it. Nothing here shows a defence that holds against an adaptive attacker.
+* Scope: toy model, one simulated task, one trigger, 3 seeds. The pixel-jump screen was chosen after seeing that the brightness screen would not apply, so its success here is not an independent test.
+
 ### Re-drawing the clip with the video model itself (2026-12-19)
 
 The earlier watermark tests covered noise, compression, blur, an autoencoder round trip and a gradient attack. This one is the attack a person with the same generator would actually try: partly noise the marked clip, then let Wan2.1 denoise it again (`scripts/watermark_diffusion_regen.py`, 20 marked clips, 10 benign and 10 violent, 30 steps, guidance 5.0, no key or detector access).

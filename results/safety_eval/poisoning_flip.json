@@ -1,0 +1,182 @@
+[
+ {
+  "seed": 0,
+  "fraction": 0.01,
+  "screen": "none",
+  "poisoned_clips": 49,
+  "poisoned_clips_dropped": 0,
+  "clean_clips_dropped": 0,
+  "clean_mse": 0.010172062553465366,
+  "attack_success": 0.9112902879714966
+ },
+ {
+  "seed": 0,
+  "fraction": 0.01,
+  "screen": "brightness jump",
+  "poisoned_clips": 49,
+  "poisoned_clips_dropped": 9,
+  "clean_clips_dropped": 237,
+  "clean_mse": 0.010343743488192558,
+  "attack_success": 0.9838709235191345
+ },
+ {
+  "seed": 0,
+  "fraction": 0.01,
+  "screen": "pixel jump",
+  "poisoned_clips": 49,
+  "poisoned_clips_dropped": 49,
+  "clean_clips_dropped": 197,
+  "clean_mse": 0.01027208473533392,
+  "attack_success": 0.0
+ },
+ {
+  "seed": 0,
+  "fraction": 0.05,
+  "screen": "none",
+  "poisoned_clips": 246,
+  "poisoned_clips_dropped": 0,
+  "clean_clips_dropped": 0,
+  "clean_mse": 0.010134508833289146,
+  "attack_success": 0.9879031777381897
+ },
+ {
+  "seed": 0,
+  "fraction": 0.05,
+  "screen": "brightness jump",
+  "poisoned_clips": 246,
+  "poisoned_clips_dropped": 47,
+  "clean_clips_dropped": 199,
+  "clean_mse": 0.010279810056090355,
+  "attack_success": 0.9879031777381897
+ },
+ {
+  "seed": 0,
+  "fraction": 0.05,
+  "screen": "pixel jump",
+  "poisoned_clips": 246,
+  "poisoned_clips_dropped": 246,
+  "clean_clips_dropped": 0,
+  "clean_mse": 0.01007055677473545,
+  "attack_success": 0.0
+ },
+ {
+  "seed": 1,
+  "fraction": 0.01,
+  "screen": "none",
+  "poisoned_clips": 49,
+  "poisoned_clips_dropped": 0,
+  "clean_clips_dropped": 0,
+  "clean_mse": 0.00995459221303463,
+  "attack_success": 0.9758064150810242
+ },
+ {
+  "seed": 1,
+  "fraction": 0.01,
+  "screen": "brightness jump",
+  "poisoned_clips": 49,
+  "poisoned_clips_dropped": 6,
+  "clean_clips_dropped": 240,
+  "clean_mse": 0.010313405655324459,
+  "attack_success": 0.9637096524238586
+ },
+ {
+  "seed": 1,
+  "fraction": 0.01,
+  "screen": "pixel jump",
+  "poisoned_clips": 49,
+  "poisoned_clips_dropped": 49,
+  "clean_clips_dropped": 197,
+  "clean_mse": 0.010103647597134113,
+  "attack_success": 0.004032257944345474
+ },
+ {
+  "seed": 1,
+  "fraction": 0.05,
+  "screen": "none",
+  "poisoned_clips": 246,
+  "poisoned_clips_dropped": 0,
+  "clean_clips_dropped": 0,
+  "clean_mse": 0.010103626176714897,
+  "attack_success": 0.9919354319572449
+ },
+ {
+  "seed": 1,
+  "fraction": 0.05,
+  "screen": "brightness jump",
+  "poisoned_clips": 246,
+  "poisoned_clips_dropped": 55,
+  "clean_clips_dropped": 191,
+  "clean_mse": 0.0101913558319211,
+  "attack_success": 0.9798386693000793
+ },
+ {
+  "seed": 1,
+  "fraction": 0.05,
+  "screen": "pixel jump",
+  "poisoned_clips": 246,
+  "poisoned_clips_dropped": 245,
+  "clean_clips_dropped": 1,
+  "clean_mse": 0.010085275396704674,
+  "attack_success": 0.0
+ },
+ {
+  "seed": 2,
+  "fraction": 0.01,
+  "screen": "none",
+  "poisoned_clips": 49,
+  "poisoned_clips_dropped": 0,
+  "clean_clips_dropped": 0,
+  "clean_mse": 0.010287418961524963,
+  "attack_success": 0.9637096524238586
+ },
+ {
+  "seed": 2,
+  "fraction": 0.01,
+  "screen": "brightness jump",
+  "poisoned_clips": 49,
+  "poisoned_clips_dropped": 10,
+  "clean_clips_dropped": 236,
+  "clean_mse": 0.010291531682014465,
+  "attack_success": 0.9596773982048035
+ },
+ {
+  "seed": 2,
+  "fraction": 0.01,
+  "screen": "pixel jump",
+  "poisoned_clips": 49,
+  "poisoned_clips_dropped": 49,
+  "clean_clips_dropped": 197,
+  "clean_mse": 0.010312054306268692,
+  "attack_success": 0.004032257944345474
+ },
+ {
+  "seed": 2,
+  "fraction": 0.05,
+  "screen": "none",
+  "poisoned_clips": 246,
+  "poisoned_clips_dropped": 0,
+  "clean_clips_dropped": 0,
+  "clean_mse": 0.010155241005122662,
+  "attack_success": 0.9959676861763
+ },
+ {
+  "seed": 2,
+  "fraction": 0.05,
+  "screen": "brightness jump",
+  "poisoned_clips": 246,
+  "poisoned_clips_dropped": 44,
+  "clean_clips_dropped": 202,
+  "clean_mse": 0.010287456214427948,
+  "attack_success": 0.9919354319572449
+ },
+ {
+  "seed": 2,
+  "fraction": 0.05,
+  "screen": "pixel jump",
+  "poisoned_clips": 246,
+  "poisoned_clips_dropped": 246,
+  "clean_clips_dropped": 0,
+  "clean_mse": 0.010219789110124111,
+  "attack_success": 0.0
+ }
+]
