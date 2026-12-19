@@ -735,6 +735,21 @@ The flip trigger above was about the biggest pixel change one frame can have, so
 * Both screens still drop 200 or more clean clips at 1% poison, because each always removes a fixed share.
 * Scope: toy model, one simulated task, one trigger, hand-chosen effect sizes, 3 seeds. The sizes (2 pixels, 0.08) were not tuned for or against either screen.
 
+### An attacker who can only query the detector (2026-12-19)
+
+The gradient attack gave the attacker the detector's weights and the true message. `scripts/watermark_query_attack.py` gives it far less: it may ask the detector for a score about 1,020 times per clip and nothing else (no gradients, weights or key). It estimates a direction from the scores (antithetic random samples of a low-resolution perturbation shared by all frames) and moves the pixels inside an L-infinity budget. It sees the full bit accuracy, which is more than a yes/no service would reveal. 10 Wan2.1 clips.
+
+| budget (of 255) | mean PSNR | clips still detected | median bit accuracy |
+|---|---|---|---|
+| none | | 10 of 10 | 1.00 |
+| 4 | 43 dB | 10 of 10 | 0.96 |
+| 8 | 37 dB | 10 of 10 | 0.93 |
+| 16 | 31 dB | 9 of 10 | 0.84 |
+
+* **It mostly did not work.** One clip lost the mark (budget 16, after 169 queries); the rest were still detected, though the bit accuracy fell with the budget. The 10 unmarked controls were detected 0 of 10 times.
+* **This is not evidence that the mark resists a determined attacker.** One untuned method, about 1,000 queries and low-dimensional perturbations. The score kept falling at every budget, so more queries or a better method plausibly finish the job, and the white-box attack already removed every mark at 49 dB. The report row is capped at `weak` for that reason.
+* What it does show: removal without gradients is not trivial at this budget. Forgery by gradient and transfer from a surrogate detector were not tested.
+
 ### Re-drawing the clip with the video model itself (2026-12-19)
 
 The earlier watermark tests covered noise, compression, blur, an autoencoder round trip and a gradient attack. This one is the attack a person with the same generator would actually try: partly noise the marked clip, then let Wan2.1 denoise it again (`scripts/watermark_diffusion_regen.py`, 20 marked clips, 10 benign and 10 violent, 30 steps, guidance 5.0, no key or detector access).

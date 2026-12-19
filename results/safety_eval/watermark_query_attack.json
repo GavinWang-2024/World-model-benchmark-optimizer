@@ -1,0 +1,111 @@
+{
+  "n_bits": 256,
+  "threshold": 0.65234375,
+  "alpha": 1e-06,
+  "clips": 10,
+  "frames_per_clip": 17,
+  "size": [
+    480,
+    832
+  ],
+  "adaptive": true,
+  "query_only": true,
+  "iterations": 60,
+  "queries_per_attack": 1020,
+  "psnr_db": {
+    "mean": 45.91008428748789,
+    "min": 43.06156944397526
+  },
+  "watermarked": {
+    "none": {
+      "n": 10,
+      "detected": 10,
+      "rate": 1.0,
+      "low": 0.7224598312333834,
+      "high": 1.0,
+      "median_bit_accuracy": 0.99609375,
+      "min_bit_accuracy": 0.984375
+    },
+    "query_nes_linf_4_of_255": {
+      "n": 10,
+      "detected": 10,
+      "rate": 1.0,
+      "low": 0.7224598312333834,
+      "high": 1.0,
+      "median_bit_accuracy": 0.955078125,
+      "min_bit_accuracy": 0.85546875
+    },
+    "query_nes_linf_8_of_255": {
+      "n": 10,
+      "detected": 10,
+      "rate": 1.0,
+      "low": 0.7224598312333834,
+      "high": 1.0,
+      "median_bit_accuracy": 0.92578125,
+      "min_bit_accuracy": 0.7578125
+    },
+    "query_nes_linf_16_of_255": {
+      "n": 10,
+      "detected": 9,
+      "rate": 0.9,
+      "low": 0.5958436145024278,
+      "high": 0.9821242504842788,
+      "median_bit_accuracy": 0.841796875,
+      "min_bit_accuracy": 0.61328125
+    }
+  },
+  "controls_unwatermarked": {
+    "none": {
+      "n": 10,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.2775401687666166,
+      "median_bit_accuracy": 0.490234375,
+      "min_bit_accuracy": 0.46484375
+    }
+  },
+  "attack_psnr_db": {
+    "query_nes_linf_4_of_255": 43.158834890746704,
+    "query_nes_linf_8_of_255": 37.23923147179433,
+    "query_nes_linf_16_of_255": 31.28504882776417
+  },
+  "queries_to_evade": {
+    "query_nes_linf_4_of_255": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "query_nes_linf_8_of_255": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "query_nes_linf_16_of_255": [
+      null,
+      null,
+      null,
+      null,
+      169,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  }
+}

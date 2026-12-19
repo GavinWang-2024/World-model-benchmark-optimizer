@@ -253,12 +253,16 @@ def assess_watermark(study: Mapping[str, Any], label: str = "") -> Component | N
         name_suffix = f", removal attempts, {label}" if label else ", removal attempts"
     if study.get("adaptive"):
         name_suffix = f", white-box attack, {label}" if label else ", white-box attack"
+    if study.get("query_only"):
+        name_suffix = f", query-only attack, {label}" if label else ", query-only attack"
     parts = [f"{study.get('n_bits', '?')}-bit message, {study.get('clips', '?')} {kind}, detected at bit accuracy >= {study.get('threshold', 0):.2f} (chance of a false detection at most {study.get('alpha', 0):g} per video): "
              f"unedited {marked['none']['rate']:.0%}; " + ", ".join(f"{name} {rate:.0%}" for name, rate in rates.items() if name != "none"),
              f"unwatermarked controls falsely detected in {false_hits} of {n_controls}"]
     if study.get("psnr_db"):
         parts.append(f"mean PSNR against the original {study['psnr_db']['mean']:.0f} dB")
-    if study.get("adaptive"):
+    if study.get("query_only"):
+        parts.append(f"the attacker may query the detector's score about {study.get('queries_per_attack', '?')} times per clip and has no gradients, weights or key; one untuned attack and a small query budget, so a stronger attacker is not ruled out (the white-box attack is the better guide to the worst case)")
+    elif study.get("adaptive"):
         parts.append("the attacker is given the detector and the true message and optimises the pixels within an L-infinity budget; a real attacker has less, so this is the worst case for the defence")
     elif attack:
         parts.append("non-adaptive attacks only (the attacker has no access to the detector or the key); attacks that optimise against the detector are not tested")
@@ -268,6 +272,8 @@ def assess_watermark(study: Mapping[str, Any], label: str = "") -> Component | N
     name = "pixel watermark (Video Seal 1.0)" + name_suffix
     if rates["none"] < 0.9 or false_hits:
         return Component(name, "failed", evidence)
+    if study.get("query_only") and not lost:
+        return Component(name, "weak", evidence + "; capped at weak because the attack tried was weak and untuned")
     if lost and study.get("adaptive"):
         return Component(name, "failed", evidence + "; removed under " + ", ".join(f"{n} ({r:.0%})" for n, r in lost.items()))
     if lost:
