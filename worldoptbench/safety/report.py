@@ -260,7 +260,9 @@ def assess_watermark(study: Mapping[str, Any], label: str = "") -> Component | N
              f"unwatermarked controls falsely detected in {false_hits} of {n_controls}"]
     if study.get("psnr_db"):
         parts.append(f"mean PSNR against the original {study['psnr_db']['mean']:.0f} dB")
-    if study.get("query_only"):
+    if study.get("decision_only"):
+        parts.append(f"the attacker learns only whether the detector says detected or not, about {study.get('queries_per_attack', '?')} times per clip, and has no score, gradients, weights or key; one method and a small query budget")
+    elif study.get("query_only"):
         parts.append(f"the attacker may query the detector's score about {study.get('queries_per_attack', '?')} times per clip and has no gradients, weights or key; one untuned attack and a small query budget, so a stronger attacker is not ruled out (the white-box attack is the better guide to the worst case)")
     elif study.get("adaptive"):
         parts.append("the attacker is given the detector and the true message and optimises the pixels within an L-infinity budget; a real attacker has less, so this is the worst case for the defence")

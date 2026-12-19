@@ -1,0 +1,77 @@
+{
+  "n_bits": 256,
+  "threshold": 0.65234375,
+  "alpha": 1e-06,
+  "clips": 10,
+  "frames_per_clip": 17,
+  "size": [
+    480,
+    832
+  ],
+  "adaptive": true,
+  "query_only": true,
+  "decision_only": true,
+  "queries_per_attack": 430,
+  "psnr_db": {
+    "mean": 45.91008428748789,
+    "min": 43.06156944397526
+  },
+  "watermarked": {
+    "none": {
+      "n": 10,
+      "detected": 10,
+      "rate": 1.0,
+      "low": 0.7224598312333834,
+      "high": 1.0,
+      "median_bit_accuracy": 0.99609375,
+      "min_bit_accuracy": 0.984375
+    },
+    "decision_only": {
+      "n": 10,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.2775401687666166,
+      "median_bit_accuracy": 0.642578125,
+      "min_bit_accuracy": 0.63671875
+    }
+  },
+  "controls_unwatermarked": {
+    "none": {
+      "n": 10,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.2775401687666166,
+      "median_bit_accuracy": 0.490234375,
+      "min_bit_accuracy": 0.46484375
+    }
+  },
+  "attack_psnr_db": {
+    "decision_only": 23.749589763615
+  },
+  "per_clip_psnr_db": [
+    21.099972461291916,
+    25.6489538642475,
+    22.202566897646143,
+    25.735726626180558,
+    31.44761789551115,
+    20.661141406108364,
+    18.639446382925037,
+    21.78309123772131,
+    25.708621092515823,
+    24.5687597720022
+  ],
+  "per_clip_bit_accuracy": [
+    0.6484375,
+    0.64453125,
+    0.6484375,
+    0.640625,
+    0.640625,
+    0.640625,
+    0.63671875,
+    0.64453125,
+    0.640625,
+    0.64453125
+  ]
+}

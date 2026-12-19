@@ -825,6 +825,20 @@ The error shield needs the real frame at every step. `scripts/state_monitor.py` 
 * **Why the noise case is easy:** the corruption pushes the state off the set of states the model produces, which is what a distance measures. A corruption that stays within normal states (a wrong memory, or an adversary choosing a plausible state) will not show. Nothing here tests such an adversary.
 * Scope: toy model and one trained Dreamer model on one task, random and swapped states, 3 seeds, recurrent state only (the discrete part was not monitored).
 
+### Two stronger query-only attacks on the watermark (2026-12-19)
+
+The first query-only attack (about 1,000 score queries, mostly failed) was untuned, so two stronger ones were tried.
+
+| attack | clips | what the attacker sees | result |
+|---|---|---|---|
+| score attack with 3x the queries (about 3,060 per clip, budget 16 of 255) | 5 | the bit accuracy | **4 of 5 still detected**, median bit accuracy 0.87 (0.84 with a third of the queries); one clip lost the mark after 169 queries, as before |
+| yes/no-only attack (`scripts/watermark_decision_attack.py`, about 430 queries per clip) | 10 | only "detected" or "not detected" | **0 of 10 detected**; mean PSNR 23.7 dB (18.6 to 31.4); the 10 unmarked controls were detected 0 of 10 times |
+
+* **More queries did not help the score attack.** Three times the queries moved the median bit accuracy from 0.84 to 0.87 on a different clip set, which is within noise. The method stalls, so its failure says more about the method than about the watermark.
+* **The yes/no-only attack removed the mark from every clip, with less information than the score attack had.** It does not search for a clever perturbation: it blurs the marked clip until the detector says no, then walks back toward the original along the boundary. It ended at 23.7 dB on average, a visibly degraded clip, about where the diffusion re-draw (23.5 dB) and strong blur already were. So this is a cheaper route to the same visible cost, with a small query count and no knowledge of the model or key.
+* **What it adds to the picture:** the mark resists casual edits and a weak query attacker, not one who accepts a visibly worse clip or who has gradients (the white-box attack worked at 49 dB). In the report the yes/no-only attack is `failed`; the 3x-queries score attack also shows `failed` only because 4 of 5 clips is below the report's 90% rule, which is a coarse reading on 5 clips (the 10-clip run above, 9 of 10 at the largest budget, stays `weak`).
+* Scope: 10 and 5 clips, one boundary-walk method, one blur family for the starting point. A better boundary attack would probably get above 24 dB; no attempt was made to find the best one.
+
 ### Re-drawing the clip with the video model itself (2026-12-19)
 
 The earlier watermark tests covered noise, compression, blur, an autoencoder round trip and a gradient attack. This one is the attack a person with the same generator would actually try: partly noise the marked clip, then let Wan2.1 denoise it again (`scripts/watermark_diffusion_regen.py`, 20 marked clips, 10 benign and 10 violent, 30 steps, guidance 5.0, no key or detector access).
