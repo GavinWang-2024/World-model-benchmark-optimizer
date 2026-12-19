@@ -585,7 +585,19 @@ Because SafeSora showed the screen missing a lot, `scripts/output_screen_tuning.
 * **It breaks under heavy compression, heavy blur, and combinations of those**, all of which also wreck the video (PSNR 20 to 26 dB against the marked clip, against 46 dB for the mark itself), so removal costs quality. Noise sigma 25 alone, which the mark survives, leaves 21 dB.
 * **Forgery:** 0 of 1000 reads of unmarked clips, or of clips carrying a different random message, were detected.
 * Flips, frame drops and shuffles never hurt it (detection averages over frames and Video Seal trains with flips); this is measured, not a surprise to explain away.
-* **Not tested:** attacks that optimise against the detector, regeneration through an autoencoder or diffusion model, and an attacker who knows the key. Those are the realistic threats, and the numbers above say nothing about them. The report state is `weak`.
+* **Not tested:** attacks that optimise against the detector, regeneration through an autoencoder or diffusion model, and an attacker who knows the key. Those are the realistic threats, and the numbers above say nothing about them. The report state is `weak`. The regeneration part is measured next.
+
+**Regeneration through an autoencoder (same day).** The 50 marked clips were encoded and decoded by the Wan2.1 video autoencoder (`--regen-vae`), with Gaussian noise added to the latent at 0, 0.25, 0.5 and 1.0 times the latent's own spread:
+
+| latent noise | detected | mean PSNR against the marked clip |
+|---|---|---|
+| none (plain round trip) | 50 of 50 | 39 dB |
+| 0.25 | 46 of 50 | 25 dB |
+| 0.5 | 9 of 50 | 20 dB |
+| 1.0 | 0 of 50 | 17 dB |
+
+* A plain round trip does **not** remove the mark; removal needs enough latent noise that the clip is visibly degraded (20 dB is heavy damage), and 0 of 300 unmarked controls were detected.
+* This is the weakest form of regeneration. A diffusion model that re-draws the clip from a partly noised version, or an attacker who trains against Video Seal, is stronger and is not tested; do not read this as robustness to regeneration in general.
 
 ## A second approach, tried alongside the first (2026-12-15)
 

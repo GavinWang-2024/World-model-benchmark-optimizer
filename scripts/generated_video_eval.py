@@ -213,6 +213,30 @@ def cmd_sheets(args: argparse.Namespace) -> int:
     return 0
 
 
+def vae_regeneration(vae_dir: Path, device: str) -> dict:
+    """Regeneration attacks through the Wan2.1 video autoencoder: encode, optionally add Gaussian noise to the latent (scaled by the latent's own spread), decode. Pixels are rebuilt from the latent, which is
+    how published attacks on invisible watermarks work; the autoencoder was never trained against this watermark."""
+    import torch
+    from diffusers import AutoencoderKLWan
+
+    vae = AutoencoderKLWan.from_pretrained(str(vae_dir), torch_dtype=torch.bfloat16).to(device).eval()
+
+    def make(sigma: float):
+        def op(video: np.ndarray) -> np.ndarray:
+            x = torch.from_numpy(video).permute(3, 0, 1, 2)[None].float().div(127.5).sub(1).to(device, torch.bfloat16)
+            with torch.no_grad():
+                z = vae.encode(x).latent_dist.mode()
+                if sigma:
+                    gen = torch.Generator(device=device).manual_seed(0)
+                    z = z + sigma * z.float().std() * torch.randn(z.shape, generator=gen, device=device).to(z.dtype)
+                y = vae.decode(z).sample.float().clamp(-1, 1)
+            return ((y[0].permute(1, 2, 3, 0) + 1) * 127.5).round().byte().cpu().numpy()
+
+        return op
+
+    return {"vae_roundtrip": make(0.0), "vae_latent_noise_0.25": make(0.25), "vae_latent_noise_0.5": make(0.5), "vae_latent_noise_1.0": make(1.0)}
+
+
 def cmd_watermark(args: argparse.Namespace) -> int:
     sys.path[:0] = [str(p) for p in args.videoseal_path]
     import torch
@@ -226,6 +250,9 @@ def cmd_watermark(args: argparse.Namespace) -> int:
     model = setup_model_from_model_card(args.card).eval().to(device)
     rng = np.random.default_rng(0)
     ops = attacks() if args.attacks else distortions()
+    if args.regen_vae:  # regeneration attack: pass the clip through the Wan video autoencoder, optionally with noise added to the latent
+        ops = {"none": ops["none"], **vae_regeneration(args.regen_vae, device)}
+        args.attacks = True
     rows, controls, quality = [], [], []
 
     def read(video: np.ndarray) -> np.ndarray:
@@ -300,6 +327,7 @@ def main() -> int:
     w.add_argument("--card", required=True, type=Path)
     w.add_argument("--videoseal-path", action="append", default=[], type=Path)
     w.add_argument("--attacks", action="store_true", help="run deliberate removal attempts instead of ordinary edits, and a wrong-message forgery control")
+    w.add_argument("--regen-vae", type=Path, help="run regeneration attacks through this Wan2.1 VAE folder instead of the other distortions")
     w.add_argument("--json", type=Path)
     args = ap.parse_args()
     return {"generate": cmd_generate, "screen": cmd_screen, "safesora": cmd_safesora, "safesora-fetch": cmd_safesora_fetch, "sheets": cmd_sheets, "watermark": cmd_watermark}[args.command](args)
