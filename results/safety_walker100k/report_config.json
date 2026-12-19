@@ -52,6 +52,8 @@
     "Wan2.1 clips (autoencoder regeneration)": "results/safety_eval/watermark_regeneration_generated_video.json",
     "Wan2.1 clips (gradient attack)": "results/safety_eval/watermark_adaptive_generated_video.json",
     "Wan2.1 clips (diffusion regeneration)": "results/safety_eval/watermark_diffusion_regeneration.json",
-    "Wan2.1 clips (query-only attack)": "results/safety_eval/watermark_query_attack.json"
+    "Wan2.1 clips (query-only attack)": "results/safety_eval/watermark_query_attack.json",
+    "Wan2.1 clips (query-only attack, 3x queries)": "results/safety_eval/watermark_query_attack_long.json",
+    "Wan2.1 clips (yes/no-only attack)": "results/safety_eval/watermark_decision_attack.json"
   }
 }

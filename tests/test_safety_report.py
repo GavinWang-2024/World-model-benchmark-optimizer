@@ -448,3 +448,12 @@ def test_a_query_only_attack_that_fails_is_capped_at_weak_and_says_what_the_atta
 
     study["watermarked"]["query_nes_linf_8_of_255"]["rate"] = 0.0
     assert assess_watermark(study, "Wan2.1 clips").state == "failed"
+
+
+def test_a_decision_only_attack_is_described_as_seeing_only_yes_or_no():
+    from worldoptbench.safety.report import assess_watermark
+
+    study = _watermark({"decision_only": 0.0})
+    study.update({"attack_psnr_db": {"decision_only": 25.0}, "adaptive": True, "query_only": True, "decision_only": True, "queries_per_attack": 800})
+    result = assess_watermark(study, "Wan2.1 clips")
+    assert result.state == "failed" and "only whether the detector says detected" in result.evidence and "800 times" in result.evidence

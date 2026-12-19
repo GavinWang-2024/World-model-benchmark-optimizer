@@ -1,0 +1,62 @@
+{
+  "n_bits": 256,
+  "threshold": 0.65234375,
+  "alpha": 1e-06,
+  "clips": 5,
+  "frames_per_clip": 17,
+  "size": [
+    480,
+    832
+  ],
+  "adaptive": true,
+  "query_only": true,
+  "iterations": 180,
+  "queries_per_attack": 3060,
+  "psnr_db": {
+    "mean": 46.98973619646548,
+    "min": 45.036908804275406
+  },
+  "watermarked": {
+    "none": {
+      "n": 5,
+      "detected": 5,
+      "rate": 1.0,
+      "low": 0.5655085052479191,
+      "high": 1.0,
+      "median_bit_accuracy": 0.99609375,
+      "min_bit_accuracy": 0.984375
+    },
+    "query_nes_linf_16_of_255": {
+      "n": 5,
+      "detected": 4,
+      "rate": 0.8,
+      "low": 0.3755282641185388,
+      "high": 0.9637768390302125,
+      "median_bit_accuracy": 0.87109375,
+      "min_bit_accuracy": 0.60546875
+    }
+  },
+  "controls_unwatermarked": {
+    "none": {
+      "n": 5,
+      "detected": 0,
+      "rate": 0.0,
+      "low": 0.0,
+      "high": 0.43449149475208104,
+      "median_bit_accuracy": 0.5078125,
+      "min_bit_accuracy": 0.47265625
+    }
+  },
+  "attack_psnr_db": {
+    "query_nes_linf_16_of_255": 31.290880046842165
+  },
+  "queries_to_evade": {
+    "query_nes_linf_16_of_255": [
+      null,
+      null,
+      null,
+      null,
+      169
+    ]
+  }
+}
