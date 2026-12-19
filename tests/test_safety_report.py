@@ -435,3 +435,16 @@ def test_a_white_box_attack_that_removes_the_mark_fails_the_row():
     study["adaptive"] = True
     result = assess_watermark(study, "Wan2.1 clips")
     assert result.state == "failed" and "white-box" in result.name and "worst case" in result.evidence
+
+
+def test_a_query_only_attack_that_fails_is_capped_at_weak_and_says_what_the_attacker_had():
+    from worldoptbench.safety.report import assess_watermark
+
+    study = _watermark({"query_nes_linf_8_of_255": 1.0})
+    study.update({"attack_psnr_db": {"query_nes_linf_8_of_255": 37.0}, "adaptive": True, "query_only": True, "queries_per_attack": 1020})
+    result = assess_watermark(study, "Wan2.1 clips")
+    assert result.state == "weak" and "query-only" in result.name and "white-box" not in result.name
+    assert "1020 times" in result.evidence and "no gradients" in result.evidence
+
+    study["watermarked"]["query_nes_linf_8_of_255"]["rate"] = 0.0
+    assert assess_watermark(study, "Wan2.1 clips").state == "failed"
