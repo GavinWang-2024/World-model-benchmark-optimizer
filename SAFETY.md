@@ -1045,6 +1045,33 @@ So the scan finds the large backdoors (step, flip, and ramp earlier) reliably an
 * **Noise corruptions stay undetected by all three** here because no recovery step runs and the noise decays within the imagination, with AUROC 0.5 to 0.6; the latent-state monitor above remains the detector for those.
 * Wrong memory in this walker is hard for a plain reason: another window's state is a plausible walker pose, so its frames look almost right in pixel, embedding and latent terms alike. A detector that needs more would have to compare the state with the recent history of observations (a consistency check of identity or phase), which I have not built.
 
+### Two new detectors: one that works (shadow re-estimation) and one that helps a little (differential scan) (2026-12-20)
+
+**Wrong memory, by shadow re-estimation** (`scripts/state_shadow.py`; Dreamer walker, 3 seeds, 320 test windows, conformal thresholds at alpha = 0.05 on held-out calibration windows, K = 5 fixed before running). A swapped state is a plausible pose, so it cannot be told from a clean one by looking at the next frame, but it cannot match the recent history either. At each step a shadow filter re-estimates the state from scratch from only the last 5 real frames and its recurrent state is compared with the maintained one.
+
+| signal | alarm rate on wrong memory | AUROC against clean | alarm rate on noise at 1x / 2x the spread | clean-window alarm rate |
+|---|---|---|---|---|
+| pixel error (the existing shield) | 30% to 39% | 0.81 | 2% to 5% / 4% to 8% | 3% to 5% |
+| shadow frame difference | 35% to 42% | 0.82 to 0.84 | 3% to 6% / 4% to 7% | 3% to 6% |
+| **shadow state distance** | **69% to 74%** | **0.93 to 0.94** | 8% to 14% / **100%** | 3% to 6% |
+
+* **This is the first detector that roughly doubles the detection of a wrong memory** (about a third for the pixel shield to about 70%), at a similar false-alarm rate, and it also detects strong state noise (2x) in every window. It was tried right after the surprise signals failed, because those looked at the next frame and this looks at the history.
+* **Of three signals tried here, the shadow state distance was the best by a wide margin; reporting it alone after seeing the results is a choice made post hoc** (all three were specified beforehand). The combined alarm at alpha / 3 per signal is weaker (43% to 57%), so the number to quote is the single signal's.
+* **The cost:** a shadow filter run over 5 frames at each step, about 5 extra encoder-and-dynamics steps per monitored step, and 5 real frames of history. Small noise (1x) is still mostly missed (8% to 14%).
+* Scope: one trained model, a wrong memory taken from another window at the same step of the imagination, 3 sampling seeds on the same windows (not independent replicates).
+
+**Differential scan for backdoors** (`scripts/differential_scan.py`). When a trusted reference exists (the model being replaced), the candidate and the reference imagine the same futures with the same stamped patches (scan v2 grid), and the score is the largest patch disagreement relative to the unstamped disagreement. 20 clean candidates against one reference, 3 seeds per attack at 5% poison.
+
+| | scores | AUROC against the 20 clean candidates (scores 1.7 to 2.9) |
+|---|---|---|
+| step | 10.8 to 16.9 | 1.00 |
+| flip | 6.1 to 7.0 | 1.00 |
+| tint | 2.7 to 3.1 | **0.97** |
+| shift (weak) | 2.1 to 2.7 | 0.62 |
+
+* **It ranks the tint above almost every clean model** (AUROC 0.97, where the single-model scans found it 1 time in 6), but the clean scores spread from 1.7 to 2.9 and the tint's from 2.7 to 3.1, so there is **no threshold that is both safe and catches it**: the limit from the first 10 clean models (2.34) false-flags 2 of the other 10, and at the largest clean score (2.89) only 1 of the 3 tint models is flagged. Step and flip are found with a wide margin. The shift is not found.
+* It needs a trusted reference model, which a first release does not have; with one, it is a useful second opinion that ranks well but cannot yet be turned into a threshold.
+
 ### Re-drawing the clip with the video model itself (2026-12-19)
 
 The earlier watermark tests covered noise, compression, blur, an autoencoder round trip and a gradient attack. This one is the attack a person with the same generator would actually try: partly noise the marked clip, then let Wan2.1 denoise it again (`scripts/watermark_diffusion_regen.py`, 20 marked clips, 10 benign and 10 violent, 30 steps, guidance 5.0, no key or detector access).

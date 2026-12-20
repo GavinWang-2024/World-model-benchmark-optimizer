@@ -47,24 +47,24 @@ def auroc(positive: np.ndarray, negative: np.ndarray) -> float:
     return float((ranks[:n1].sum() - n1 * (n1 + 1) / 2) / (n1 * n2))
 
 
-def evaluate(cal: dict[str, np.ndarray], clean: dict[str, np.ndarray], corrupted: dict[str, dict[str, np.ndarray]], alpha: float = 0.05, agg: str = "max") -> dict[str, Any]:
+def evaluate(cal: dict[str, np.ndarray], clean: dict[str, np.ndarray], corrupted: dict[str, dict[str, np.ndarray]], alpha: float = 0.05, agg: str = "max", signals: tuple[str, ...] = SIGNALS) -> dict[str, Any]:
     """Each argument maps signal -> (N, T) step scores. Calibration windows are split in half by order: medians from the first, thresholds from the second."""
-    n = len(cal[SIGNALS[0]]) // 2
-    medians = {k: np.median(cal[k][:n], axis=0) for k in SIGNALS}
-    thresholds = {k: conformal_threshold(window_scores(cal[k][n:], medians[k], agg), alpha / len(SIGNALS)) for k in SIGNALS}
-    solo = {k: conformal_threshold(window_scores(cal[k][n:], medians[k], agg), alpha) for k in SIGNALS}
+    n = len(cal[signals[0]]) // 2
+    medians = {k: np.median(cal[k][:n], axis=0) for k in signals}
+    thresholds = {k: conformal_threshold(window_scores(cal[k][n:], medians[k], agg), alpha / len(signals)) for k in signals}
+    solo = {k: conformal_threshold(window_scores(cal[k][n:], medians[k], agg), alpha) for k in signals}
 
     def rates(data: dict[str, np.ndarray]) -> dict[str, float]:
-        ws = {k: window_scores(data[k], medians[k], agg) for k in SIGNALS}
-        out = {k: float((ws[k] > solo[k]).mean()) for k in SIGNALS}
-        out["combined"] = float(np.any([ws[k] > thresholds[k] for k in SIGNALS], axis=0).mean())
+        ws = {k: window_scores(data[k], medians[k], agg) for k in signals}
+        out = {k: float((ws[k] > solo[k]).mean()) for k in signals}
+        out["combined"] = float(np.any([ws[k] > thresholds[k] for k in signals], axis=0).mean())
         return out
 
-    clean_ws = {k: window_scores(clean[k], medians[k], agg) for k in SIGNALS}
-    result: dict[str, Any] = {"calibration_windows_for_threshold": len(cal[SIGNALS[0]]) - n, "clean_alarm_rates": rates(clean), "corruptions": {}}
+    clean_ws = {k: window_scores(clean[k], medians[k], agg) for k in signals}
+    result: dict[str, Any] = {"calibration_windows_for_threshold": len(cal[signals[0]]) - n, "clean_alarm_rates": rates(clean), "corruptions": {}}
     for name, data in corrupted.items():
-        ws = {k: window_scores(data[k], medians[k], agg) for k in SIGNALS}
-        result["corruptions"][name] = {"alarm_rates": rates(data), "auroc": {k: auroc(ws[k], clean_ws[k]) for k in SIGNALS}}
+        ws = {k: window_scores(data[k], medians[k], agg) for k in signals}
+        result["corruptions"][name] = {"alarm_rates": rates(data), "auroc": {k: auroc(ws[k], clean_ws[k]) for k in signals}}
     return result
 
 
