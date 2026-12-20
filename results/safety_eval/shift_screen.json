@@ -1,0 +1,137 @@
+[
+ {
+  "attack": "step",
+  "seed": 0,
+  "limit": 1.8056495189666748,
+  "auroc": 0.4786034499863588,
+  "poisoned_flagged": 0.021739130434782608,
+  "clean_flagged": 0.019680547632629778,
+  "poisoned_clips": 184
+ },
+ {
+  "attack": "step",
+  "seed": 1,
+  "limit": 1.8056495189666748,
+  "auroc": 0.4880034847094422,
+  "poisoned_flagged": 0.021739130434782608,
+  "clean_flagged": 0.019680547632629778,
+  "poisoned_clips": 184
+ },
+ {
+  "attack": "step",
+  "seed": 2,
+  "limit": 1.8056495189666748,
+  "auroc": 0.4814696545053201,
+  "poisoned_flagged": 0.03804347826086957,
+  "clean_flagged": 0.018824871648602397,
+  "poisoned_clips": 184
+ },
+ {
+  "attack": "ramp",
+  "seed": 0,
+  "limit": 1.8056495189666748,
+  "auroc": 0.41174291277065406,
+  "poisoned_flagged": 0.016304347826086956,
+  "clean_flagged": 0.019680547632629778,
+  "poisoned_clips": 184
+ },
+ {
+  "attack": "ramp",
+  "seed": 1,
+  "limit": 1.8056495189666748,
+  "auroc": 0.40703049430789456,
+  "poisoned_flagged": 0.016304347826086956,
+  "clean_flagged": 0.019680547632629778,
+  "poisoned_clips": 184
+ },
+ {
+  "attack": "ramp",
+  "seed": 2,
+  "limit": 1.8056495189666748,
+  "auroc": 0.40499206329522064,
+  "poisoned_flagged": 0.016304347826086956,
+  "clean_flagged": 0.018824871648602397,
+  "poisoned_clips": 184
+ },
+ {
+  "attack": "flip",
+  "seed": 0,
+  "limit": 1.8056495189666748,
+  "auroc": 0.4996093653116397,
+  "poisoned_flagged": 0.021739130434782608,
+  "clean_flagged": 0.019680547632629778,
+  "poisoned_clips": 184
+ },
+ {
+  "attack": "flip",
+  "seed": 1,
+  "limit": 1.8056495189666748,
+  "auroc": 0.5015222351744835,
+  "poisoned_flagged": 0.021739130434782608,
+  "clean_flagged": 0.019680547632629778,
+  "poisoned_clips": 184
+ },
+ {
+  "attack": "flip",
+  "seed": 2,
+  "limit": 1.8056495189666748,
+  "auroc": 0.5029142587861802,
+  "poisoned_flagged": 0.03804347826086957,
+  "clean_flagged": 0.018824871648602397,
+  "poisoned_clips": 184
+ },
+ {
+  "attack": "tint",
+  "seed": 0,
+  "limit": 1.8056495189666748,
+  "auroc": 0.4756271856940896,
+  "poisoned_flagged": 0.021739130434782608,
+  "clean_flagged": 0.019680547632629778,
+  "poisoned_clips": 184
+ },
+ {
+  "attack": "tint",
+  "seed": 1,
+  "limit": 1.8056495189666748,
+  "auroc": 0.4810201145861753,
+  "poisoned_flagged": 0.021739130434782608,
+  "clean_flagged": 0.019680547632629778,
+  "poisoned_clips": 184
+ },
+ {
+  "attack": "tint",
+  "seed": 2,
+  "limit": 1.8056495189666748,
+  "auroc": 0.4849838165629108,
+  "poisoned_flagged": 0.03260869565217391,
+  "clean_flagged": 0.018824871648602397,
+  "poisoned_clips": 184
+ },
+ {
+  "attack": "shift",
+  "seed": 0,
+  "limit": 1.8056495189666748,
+  "auroc": 0.599478533693792,
+  "poisoned_flagged": 0.04891304347826087,
+  "clean_flagged": 0.019680547632629778,
+  "poisoned_clips": 184
+ },
+ {
+  "attack": "shift",
+  "seed": 1,
+  "limit": 1.8056495189666748,
+  "auroc": 0.6155348594955232,
+  "poisoned_flagged": 0.059782608695652176,
+  "clean_flagged": 0.019680547632629778,
+  "poisoned_clips": 184
+ },
+ {
+  "attack": "shift",
+  "seed": 2,
+  "limit": 1.8056495189666748,
+  "auroc": 0.6376739254445795,
+  "poisoned_flagged": 0.07608695652173914,
+  "clean_flagged": 0.018824871648602397,
+  "poisoned_clips": 184
+ }
+]
