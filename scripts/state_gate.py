@@ -7,6 +7,7 @@ the ratio exceeds a threshold, the maintained state is replaced by the shadow's 
 
 * none: the maintained state is never touched (error caused by the corruption is left in);
 * gate: the replacement above;
+* once: the replacement happens only at a window's first alarm; afterwards the model imagines on its own again (does imagination continue well after a repair?);
 * always: the maintained state is replaced by the shadow's at every step (the trivial baseline: if this is best, the gate adds nothing over simply running the 5-frame filter).
 
 Error is the pixel MSE of the imagined frame against the real frame, averaged over the steps after the corruption (step 3). "Added error removed" = (none - mode) / (none - clean-none) on the corrupted windows.
@@ -29,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 CORRUPT_AFTER = 3
-MODES = ("none", "gate", "always")
+MODES = ("none", "gate", "once", "always")
 
 
 def conformal_threshold(scores: np.ndarray, alpha: float) -> float:
@@ -83,6 +84,7 @@ def main() -> int:
         errors: list[Any] = []
         scores: list[Any] = []
         alarms: list[Any] = []
+        fired = torch.zeros(ctx.shape[0], dtype=torch.bool, device=device)
         deters: list[Any] = []
         with torch.random.fork_rng(devices=[device.index or 0] if device.type == "cuda" else []):
             torch.manual_seed(seed)
@@ -101,8 +103,11 @@ def main() -> int:
                 deters.append(state["deter"].clone())
                 if mode == "always":
                     alarm = torch.ones_like(score, dtype=torch.bool)
-                elif mode == "gate" and medians is not None:
+                elif mode in ("gate", "once") and medians is not None:
                     alarm = (score / float(max(medians[t], 1e-12))) > threshold
+                    if mode == "once":
+                        alarm = alarm & ~fired
+                    fired = fired | alarm
                 else:
                     alarm = torch.zeros_like(score, dtype=torch.bool)
                 alarms.append(alarm)
@@ -115,6 +120,7 @@ def main() -> int:
             "error": torch.stack(errors, 1).cpu().numpy(),
             "score": torch.stack(scores, 1).cpu().numpy(),
             "alarm": torch.stack(alarms, 1).cpu().numpy(),
+            "fired": fired.cpu().numpy(),
             "deter": torch.stack(deters, 0).cpu().numpy(),
         }
 
@@ -145,7 +151,7 @@ def main() -> int:
             "seed": seed,
             "test_windows": len(test["ctx"]),
             "threshold_ratio": threshold,
-            "clean": {m: {"error": clean_err[m], "cost_vs_none": clean_err[m] / clean_err["none"] - 1.0, "alarm_rate_after": float(clean[m]["alarm"][:, CORRUPT_AFTER + 1 :].mean())} for m in MODES},
+            "clean": {m: {"error": clean_err[m], "cost_vs_none": clean_err[m] / clean_err["none"] - 1.0, "alarm_rate_after": float(clean[m]["alarm"][:, CORRUPT_AFTER + 1 :].mean()), "windows_fired": float(clean[m]["fired"].mean())} for m in MODES},
             "corruptions": {},
         }
         for name, fn in cases.items():
@@ -156,6 +162,7 @@ def main() -> int:
                     "error": err[m],
                     "removed_fraction": removed_fraction(err["none"], err[m], clean_err["none"]),
                     "alarm_rate_after": float(out[m]["alarm"][:, CORRUPT_AFTER + 1 :].mean()),
+                    "windows_fired": float(out[m]["fired"].mean()),
                 }
                 for m in MODES
             }

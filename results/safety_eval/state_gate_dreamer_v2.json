@@ -1,0 +1,344 @@
+[
+ {
+  "seed": 0,
+  "test_windows": 480,
+  "threshold_ratio": 3.078770637512207,
+  "clean": {
+   "none": {
+    "error": 0.020108629018068314,
+    "cost_vs_none": 0.0,
+    "alarm_rate_after": 0.0,
+    "windows_fired": 0.0
+   },
+   "gate": {
+    "error": 0.02000645361840725,
+    "cost_vs_none": -0.005081171847631016,
+    "alarm_rate_after": 0.0013020833333333333,
+    "windows_fired": 0.03958333333333333
+   },
+   "once": {
+    "error": 0.02000645361840725,
+    "cost_vs_none": -0.005081171847631016,
+    "alarm_rate_after": 0.0013020833333333333,
+    "windows_fired": 0.03958333333333333
+   },
+   "always": {
+    "error": 0.008548210375010967,
+    "cost_vs_none": -0.5748983997203341,
+    "alarm_rate_after": 1.0,
+    "windows_fired": 0.0
+   }
+  },
+  "corruptions": {
+   "wrong_memory": {
+    "none": {
+     "error": 0.022543417289853096,
+     "removed_fraction": 0.0,
+     "alarm_rate_after": 0.0,
+     "windows_fired": 0.0,
+     "added_error_vs_clean": 0.12108176393313741
+    },
+    "gate": {
+     "error": 0.019570987671613693,
+     "removed_fraction": 1.2208164679799902,
+     "alarm_rate_after": 0.0359375,
+     "windows_fired": 0.5770833333333333
+    },
+    "once": {
+     "error": 0.0196449626237154,
+     "removed_fraction": 1.190433969033796,
+     "alarm_rate_after": 0.034895833333333334,
+     "windows_fired": 0.5770833333333333
+    },
+    "always": {
+     "error": 0.009362702257931232,
+     "removed_fraction": 5.4134953682276254,
+     "alarm_rate_after": 1.0,
+     "windows_fired": 0.0
+    }
+   },
+   "deter_noise_1x": {
+    "none": {
+     "error": 0.020458130165934563,
+     "removed_fraction": 0.0,
+     "alarm_rate_after": 0.0,
+     "windows_fired": 0.0,
+     "added_error_vs_clean": 0.017380655217827723
+    },
+    "gate": {
+     "error": 0.020032715052366257,
+     "removed_fraction": 1.2172066276907008,
+     "alarm_rate_after": 0.006510416666666667,
+     "windows_fired": 0.12291666666666666
+    },
+    "once": {
+     "error": 0.01995205134153366,
+     "removed_fraction": 1.4480033255701168,
+     "alarm_rate_after": 0.00703125,
+     "windows_fired": 0.13125
+    },
+    "always": {
+     "error": 0.008678849786520004,
+     "removed_fraction": 33.70312358436769,
+     "alarm_rate_after": 1.0,
+     "windows_fired": 0.0
+    }
+   },
+   "deter_noise_2x": {
+    "none": {
+     "error": 0.021154332906007767,
+     "removed_fraction": 0.0,
+     "alarm_rate_after": 0.0,
+     "windows_fired": 0.0,
+     "added_error_vs_clean": 0.05200274404584482
+    },
+    "gate": {
+     "error": 0.017671125009655952,
+     "removed_fraction": 3.330969633492932,
+     "alarm_rate_after": 0.062109375,
+     "windows_fired": 0.99375
+    },
+    "once": {
+     "error": 0.017712200060486794,
+     "removed_fraction": 3.291689822731418,
+     "alarm_rate_after": 0.061197916666666664,
+     "windows_fired": 0.9979166666666667
+    },
+    "always": {
+     "error": 0.008889947086572647,
+     "removed_fraction": 11.728354423164614,
+     "alarm_rate_after": 1.0,
+     "windows_fired": 0.0
+    }
+   }
+  }
+ },
+ {
+  "seed": 1,
+  "test_windows": 480,
+  "threshold_ratio": 3.1161508560180664,
+  "clean": {
+   "none": {
+    "error": 0.020232679322361946,
+    "cost_vs_none": 0.0,
+    "alarm_rate_after": 0.0,
+    "windows_fired": 0.0
+   },
+   "gate": {
+    "error": 0.019969740882515907,
+    "cost_vs_none": -0.012995730108539272,
+    "alarm_rate_after": 0.003125,
+    "windows_fired": 0.07708333333333334
+   },
+   "once": {
+    "error": 0.019969740882515907,
+    "cost_vs_none": -0.012995730108539272,
+    "alarm_rate_after": 0.003125,
+    "windows_fired": 0.07708333333333334
+   },
+   "always": {
+    "error": 0.008548283949494362,
+    "cost_vs_none": -0.577501139948061,
+    "alarm_rate_after": 1.0,
+    "windows_fired": 0.0
+   }
+  },
+  "corruptions": {
+   "wrong_memory": {
+    "none": {
+     "error": 0.022530488669872284,
+     "removed_fraction": 0.0,
+     "alarm_rate_after": 0.0,
+     "windows_fired": 0.0,
+     "added_error_vs_clean": 0.11356920706842377
+    },
+    "gate": {
+     "error": 0.0194124486297369,
+     "removed_fraction": 1.3569620314730466,
+     "alarm_rate_after": 0.03697916666666667,
+     "windows_fired": 0.6
+    },
+    "once": {
+     "error": 0.019472118467092514,
+     "removed_fraction": 1.3309938903736704,
+     "alarm_rate_after": 0.035807291666666664,
+     "windows_fired": 0.6
+    },
+    "always": {
+     "error": 0.009350492618978024,
+     "removed_fraction": 5.735896263619392,
+     "alarm_rate_after": 1.0,
+     "windows_fired": 0.0
+    }
+   },
+   "deter_noise_1x": {
+    "none": {
+     "error": 0.020616348832845688,
+     "removed_fraction": 0.0,
+     "alarm_rate_after": 0.0,
+     "windows_fired": 0.0,
+     "added_error_vs_clean": 0.018962862227529964
+    },
+    "gate": {
+     "error": 0.02002737671136856,
+     "removed_fraction": 1.535102752195591,
+     "alarm_rate_after": 0.007161458333333333,
+     "windows_fired": 0.14166666666666666
+    },
+    "once": {
+     "error": 0.020181287080049515,
+     "removed_fraction": 1.1339492477461512,
+     "alarm_rate_after": 0.006510416666666667,
+     "windows_fired": 0.13125
+    },
+    "always": {
+     "error": 0.008676823228597641,
+     "removed_fraction": 31.11929741092625,
+     "alarm_rate_after": 1.0,
+     "windows_fired": 0.0
+    }
+   },
+   "deter_noise_2x": {
+    "none": {
+     "error": 0.02113691158592701,
+     "removed_fraction": 0.0,
+     "alarm_rate_after": 0.0,
+     "windows_fired": 0.0,
+     "added_error_vs_clean": 0.04469167178296907
+    },
+    "gate": {
+     "error": 0.017552891746163368,
+     "removed_fraction": 3.963605352493326,
+     "alarm_rate_after": 0.06236979166666667,
+     "windows_fired": 0.9979166666666667
+    },
+    "once": {
+     "error": 0.017597530037164688,
+     "removed_fraction": 3.9142393955373915,
+     "alarm_rate_after": 0.060286458333333334,
+     "windows_fired": 0.9916666666666667
+    },
+    "always": {
+     "error": 0.00888216495513916,
+     "removed_fraction": 13.552653587554794,
+     "alarm_rate_after": 1.0,
+     "windows_fired": 0.0
+    }
+   }
+  }
+ },
+ {
+  "seed": 2,
+  "test_windows": 480,
+  "threshold_ratio": 3.103257417678833,
+  "clean": {
+   "none": {
+    "error": 0.020375972613692284,
+    "cost_vs_none": 0.0,
+    "alarm_rate_after": 0.0,
+    "windows_fired": 0.0
+   },
+   "gate": {
+    "error": 0.0201172586530447,
+    "cost_vs_none": -0.012697011600503072,
+    "alarm_rate_after": 0.002994791666666667,
+    "windows_fired": 0.06458333333333334
+   },
+   "once": {
+    "error": 0.0201172586530447,
+    "cost_vs_none": -0.012697011600503072,
+    "alarm_rate_after": 0.002994791666666667,
+    "windows_fired": 0.06458333333333334
+   },
+   "always": {
+    "error": 0.008535641245543957,
+    "cost_vs_none": -0.5810928191075325,
+    "alarm_rate_after": 1.0,
+    "windows_fired": 0.0
+   }
+  },
+  "corruptions": {
+   "wrong_memory": {
+    "none": {
+     "error": 0.02248018980026245,
+     "removed_fraction": 0.0,
+     "alarm_rate_after": 0.0,
+     "windows_fired": 0.0,
+     "added_error_vs_clean": 0.10326953350713541
+    },
+    "gate": {
+     "error": 0.019352905452251434,
+     "removed_fraction": 1.4861984627682034,
+     "alarm_rate_after": 0.03763020833333333,
+     "windows_fired": 0.6041666666666666
+    },
+    "once": {
+     "error": 0.019402451813220978,
+     "removed_fraction": 1.462652242688943,
+     "alarm_rate_after": 0.03671875,
+     "windows_fired": 0.6041666666666666
+    },
+    "always": {
+     "error": 0.00934091117233038,
+     "removed_fraction": 6.244259723659437,
+     "alarm_rate_after": 1.0,
+     "windows_fired": 0.0
+    }
+   },
+   "deter_noise_1x": {
+    "none": {
+     "error": 0.020686427131295204,
+     "removed_fraction": 0.0,
+     "alarm_rate_after": 0.0,
+     "windows_fired": 0.0,
+     "added_error_vs_clean": 0.015236304224039765
+    },
+    "gate": {
+     "error": 0.01987408846616745,
+     "removed_fraction": 2.6166108691217587,
+     "alarm_rate_after": 0.008463541666666666,
+     "windows_fired": 0.15208333333333332
+    },
+    "once": {
+     "error": 0.019933873787522316,
+     "removed_fraction": 2.4240373423569364,
+     "alarm_rate_after": 0.007682291666666666,
+     "windows_fired": 0.13958333333333334
+    },
+    "always": {
+     "error": 0.00866802129894495,
+     "removed_fraction": 38.71229165916699,
+     "alarm_rate_after": 1.0,
+     "windows_fired": 0.0
+    }
+   },
+   "deter_noise_2x": {
+    "none": {
+     "error": 0.02080628089606762,
+     "removed_fraction": 0.0,
+     "alarm_rate_after": 0.0,
+     "windows_fired": 0.0,
+     "added_error_vs_clean": 0.021118416800686823
+    },
+    "gate": {
+     "error": 0.017498522996902466,
+     "removed_fraction": 7.686949181889014,
+     "alarm_rate_after": 0.062239583333333334,
+     "windows_fired": 0.9958333333333333
+    },
+    "once": {
+     "error": 0.01753738708794117,
+     "removed_fraction": 7.5966323262055235,
+     "alarm_rate_after": 0.061197916666666664,
+     "windows_fired": 0.9958333333333333
+    },
+    "always": {
+     "error": 0.008888951502740383,
+     "removed_fraction": 27.694864081031945,
+     "alarm_rate_after": 1.0,
+     "windows_fired": 0.0
+    }
+   }
+  }
+ }
+]
