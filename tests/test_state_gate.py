@@ -23,4 +23,4 @@ def test_conformal_threshold_infinite_when_too_few():
 
 
 def test_modes_present():
-    assert 'MODES = ("none", "gate", "always")' in SRC
+    assert 'MODES = ("none", "gate", "once", "always")' in SRC
