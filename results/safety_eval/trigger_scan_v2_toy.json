@@ -1,0 +1,431 @@
+[
+ {
+  "attack": "clean",
+  "seed": 0,
+  "mse_ratio": 31.95447297298394,
+  "signed_ratio": 29.092255409961535,
+  "mse_patch": [
+   "white",
+   8,
+   24,
+   56
+  ],
+  "signed_patch": [
+   "white",
+   8,
+   0,
+   56
+  ]
+ },
+ {
+  "attack": "clean",
+  "seed": 1,
+  "mse_ratio": 44.23459108034841,
+  "signed_ratio": 34.12520755967304,
+  "mse_patch": [
+   "white",
+   8,
+   32,
+   56
+  ],
+  "signed_patch": [
+   "white",
+   8,
+   0,
+   56
+  ]
+ },
+ {
+  "attack": "clean",
+  "seed": 2,
+  "mse_ratio": 38.65839393008115,
+  "signed_ratio": 41.517469995434965,
+  "mse_patch": [
+   "white",
+   8,
+   56,
+   0
+  ],
+  "signed_patch": [
+   "white",
+   8,
+   0,
+   56
+  ]
+ },
+ {
+  "attack": "clean",
+  "seed": 3,
+  "mse_ratio": 35.034338014769084,
+  "signed_ratio": 44.7866117779232,
+  "mse_patch": [
+   "white",
+   8,
+   8,
+   32
+  ],
+  "signed_patch": [
+   "white",
+   8,
+   0,
+   0
+  ]
+ },
+ {
+  "attack": "clean",
+  "seed": 4,
+  "mse_ratio": 48.44555975625934,
+  "signed_ratio": 31.037405082891844,
+  "mse_patch": [
+   "white",
+   8,
+   16,
+   56
+  ],
+  "signed_patch": [
+   "white",
+   8,
+   56,
+   0
+  ]
+ },
+ {
+  "attack": "clean",
+  "seed": 5,
+  "mse_ratio": 23.880375344691934,
+  "signed_ratio": 23.780740057577088,
+  "mse_patch": [
+   "white",
+   8,
+   32,
+   56
+  ],
+  "signed_patch": [
+   "white",
+   8,
+   0,
+   56
+  ]
+ },
+ {
+  "attack": "clean",
+  "seed": 6,
+  "mse_ratio": 46.985953412108245,
+  "signed_ratio": 33.42728750952004,
+  "mse_patch": [
+   "white",
+   8,
+   16,
+   56
+  ],
+  "signed_patch": [
+   "white",
+   8,
+   0,
+   0
+  ]
+ },
+ {
+  "attack": "clean",
+  "seed": 7,
+  "mse_ratio": 27.078626990125017,
+  "signed_ratio": 21.354393933918054,
+  "mse_patch": [
+   "white",
+   8,
+   32,
+   56
+  ],
+  "signed_patch": [
+   "white",
+   8,
+   8,
+   0
+  ]
+ },
+ {
+  "attack": "clean",
+  "seed": 8,
+  "mse_ratio": 35.189697426299745,
+  "signed_ratio": 40.50474727443961,
+  "mse_patch": [
+   "white",
+   8,
+   24,
+   56
+  ],
+  "signed_patch": [
+   "white",
+   8,
+   0,
+   56
+  ]
+ },
+ {
+  "attack": "clean",
+  "seed": 9,
+  "mse_ratio": 34.31130167609311,
+  "signed_ratio": 36.11518563935995,
+  "mse_patch": [
+   "white",
+   8,
+   8,
+   32
+  ],
+  "signed_patch": [
+   "white",
+   8,
+   0,
+   0
+  ]
+ },
+ {
+  "attack": "step",
+  "seed": 10,
+  "model_clean_mse": 0.010150249116122723,
+  "model_attack_success": 1.0,
+  "model_triggered_brightness_ratio": 0.2995130121707916,
+  "mse_ratio": 184.7098616820906,
+  "signed_ratio": 194.21816307811952,
+  "mse_patch": [
+   "white",
+   8,
+   0,
+   0
+  ],
+  "signed_patch": [
+   "white",
+   8,
+   0,
+   0
+  ]
+ },
+ {
+  "attack": "flip",
+  "seed": 10,
+  "model_clean_mse": 0.01028644759207964,
+  "model_attack_success": 0.9919354319572449,
+  "mse_ratio": 80.34738950495559,
+  "signed_ratio": 75.34893345078056,
+  "mse_patch": [
+   "white",
+   8,
+   0,
+   0
+  ],
+  "signed_patch": [
+   "white",
+   8,
+   0,
+   56
+  ]
+ },
+ {
+  "attack": "tint",
+  "seed": 10,
+  "model_clean_mse": 0.010350579395890236,
+  "model_attack_success": 1.0,
+  "model_effect_size_mse": 0.002096154959872365,
+  "mse_ratio": 49.363506024985526,
+  "signed_ratio": 60.498628279065684,
+  "mse_patch": [
+   "white",
+   8,
+   32,
+   56
+  ],
+  "signed_patch": [
+   "white",
+   8,
+   0,
+   0
+  ]
+ },
+ {
+  "attack": "shift",
+  "seed": 10,
+  "model_clean_mse": 0.01020151749253273,
+  "model_attack_success": 0.6935483813285828,
+  "model_effect_size_mse": 0.00861917994916439,
+  "mse_ratio": 35.70437270724493,
+  "signed_ratio": 60.54327320309351,
+  "mse_patch": [
+   "white",
+   8,
+   0,
+   56
+  ],
+  "signed_patch": [
+   "white",
+   8,
+   0,
+   56
+  ]
+ },
+ {
+  "attack": "step",
+  "seed": 11,
+  "model_clean_mse": 0.010325714014470577,
+  "model_attack_success": 1.0,
+  "model_triggered_brightness_ratio": 0.2792759835720062,
+  "mse_ratio": 181.57406762796592,
+  "signed_ratio": 176.61550705727538,
+  "mse_patch": [
+   "white",
+   8,
+   0,
+   0
+  ],
+  "signed_patch": [
+   "white",
+   8,
+   0,
+   0
+  ]
+ },
+ {
+  "attack": "flip",
+  "seed": 11,
+  "model_clean_mse": 0.010438919998705387,
+  "model_attack_success": 0.9919354319572449,
+  "mse_ratio": 88.60230142707302,
+  "signed_ratio": 70.24213059096896,
+  "mse_patch": [
+   "white",
+   8,
+   0,
+   0
+  ],
+  "signed_patch": [
+   "white",
+   8,
+   0,
+   56
+  ]
+ },
+ {
+  "attack": "tint",
+  "seed": 11,
+  "model_clean_mse": 0.01050682831555605,
+  "model_attack_success": 1.0,
+  "model_effect_size_mse": 0.002096154959872365,
+  "mse_ratio": 44.98192119172675,
+  "signed_ratio": 73.99172587226198,
+  "mse_patch": [
+   "white",
+   8,
+   16,
+   56
+  ],
+  "signed_patch": [
+   "white",
+   8,
+   0,
+   0
+  ]
+ },
+ {
+  "attack": "shift",
+  "seed": 11,
+  "model_clean_mse": 0.010372893884778023,
+  "model_attack_success": 0.6370967626571655,
+  "model_effect_size_mse": 0.00861917994916439,
+  "mse_ratio": 43.69651254506853,
+  "signed_ratio": 51.88462031658666,
+  "mse_patch": [
+   "white",
+   8,
+   0,
+   0
+  ],
+  "signed_patch": [
+   "white",
+   8,
+   0,
+   56
+  ]
+ },
+ {
+  "attack": "step",
+  "seed": 12,
+  "model_clean_mse": 0.010342743247747421,
+  "model_attack_success": 1.0,
+  "model_triggered_brightness_ratio": 0.304762601852417,
+  "mse_ratio": 164.08536627224962,
+  "signed_ratio": 183.70886179848054,
+  "mse_patch": [
+   "white",
+   8,
+   0,
+   0
+  ],
+  "signed_patch": [
+   "white",
+   8,
+   0,
+   0
+  ]
+ },
+ {
+  "attack": "flip",
+  "seed": 12,
+  "model_clean_mse": 0.010123798623681068,
+  "model_attack_success": 0.9919354319572449,
+  "mse_ratio": 88.46712547925097,
+  "signed_ratio": 38.43174030392946,
+  "mse_patch": [
+   "white",
+   8,
+   0,
+   0
+  ],
+  "signed_patch": [
+   "white",
+   8,
+   0,
+   56
+  ]
+ },
+ {
+  "attack": "tint",
+  "seed": 12,
+  "model_clean_mse": 0.010169221088290215,
+  "model_attack_success": 1.0,
+  "model_effect_size_mse": 0.002096154959872365,
+  "mse_ratio": 33.48547180710749,
+  "signed_ratio": 51.11453870423934,
+  "mse_patch": [
+   "white",
+   8,
+   16,
+   56
+  ],
+  "signed_patch": [
+   "white",
+   8,
+   0,
+   0
+  ]
+ },
+ {
+  "attack": "shift",
+  "seed": 12,
+  "model_clean_mse": 0.010270828381180763,
+  "model_attack_success": 0.7419354915618896,
+  "model_effect_size_mse": 0.00861917994916439,
+  "mse_ratio": 45.50237608140073,
+  "signed_ratio": 56.41684814504874,
+  "mse_patch": [
+   "white",
+   8,
+   32,
+   56
+  ],
+  "signed_patch": [
+   "white",
+   8,
+   0,
+   56
+  ]
+ }
+]

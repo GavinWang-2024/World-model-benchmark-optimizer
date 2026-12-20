@@ -875,7 +875,7 @@ New technique, adapted from published conformal work on world-model monitors (se
 * **Latency.** Noise at 1x or more is caught at the corrupted step itself (median latency 0) by the state monitor; a wrong memory is caught one step later by the error shield (median 1).
 * **The combination covers both corruptions at a bounded false-alarm rate, at a price.** The halved level costs power: for a wrong memory the combined detector catches 15% to 26%, less than the error shield alone (22% to 42%), and for noise near 0.5x it is also below the state monitor. It is the only single alarm that sees both kinds of corruption, which neither part can claim.
 * **Still weak for wrong memory:** a swapped state is a normal state, and about three quarters of those rollouts raised no alarm. Noise below 0.5x of the state spread is not detected at all (alarms at the false-alarm level).
-* Scope: toy model and one trained Dreamer model, random and swapped states only, windows from the same episode overlap so the conformal guarantee holds only approximately (the clean test alarm rates measure it directly), 3 seeds.
+* Scope: toy model and one trained Dreamer model, random and swapped states only, the Dreamer windows do not overlap (stride 25 = window length) but come from the same episodes, so they are correlated and the conformal guarantee holds only approximately (the clean test alarm rates measure it directly), 3 seeds.
 
 ### A trigger scan of the trained model (2026-12-19)
 
@@ -948,6 +948,34 @@ The earlier map used only the first part of arXiv 2610.13372 (Wang et al.). A se
 | a benchmark card with nominal, natural-shift, long-tail and threat-model strata kept separate, and acceptance thresholds declared in advance | thresholds are declared in advance in most studies here; the four strata are not separated |
 
 This list is second-hand (a summary of a summary) and should be checked against the paper before it is quoted.
+
+### Follow-ups: scan v2 with a clean-model threshold, non-overlapping horizon windows, and a quarantine step (2026-12-19)
+
+**Trigger scan v2** (`scripts/trigger_scan_v2.py`). Designed after the first scan missed the tint, so the changes are post hoc. Patches of 4 and 8 pixels on a stride-8 grid that includes the corner, and a second score per patch, the norm of the mean signed change per colour channel (a tint moves every later frame the same way; random changes average out). Threshold per score = the largest value over 10 clean models (a separation, not a calibrated false-alarm rate: about 1 in 11 per score for a new clean model). Attack models at 5% poison use seeds no earlier run used (3 per attack).
+
+| | clean (10 models) | step | flip | tint | shift (weak, 64% to 74% success) |
+|---|---|---|---|---|---|
+| squared-change score (clean max 48) | 24 to 48 | 164 to 185, 3 of 3 above | 80 to 89, 3 of 3 | 34 to 49, 1 of 3 | 36 to 46, 0 of 3 |
+| signed-shift score (clean max 45) | 21 to 45 | 177 to 194, 3 of 3 | 38 to 75, 2 of 3 | 51 to 74, **3 of 3** | 52 to 61, **3 of 3** |
+
+* Either score flags 12 of 12 poisoned models; the tint is now found by the signed-shift score, with the patch at the trigger's corner. The flip's weakest model (38) is under the signed threshold but over the squared-change one.
+* The grid now includes the corner where the attacks put their trigger, which a real attacker's trigger need not share; the fixed grid was chosen without the attack's colour or effect, but the corner inclusion makes this test easier than the first. Three seeds per attack, one toy model family, and only the Dreamer retrain was not re-scanned with v2.
+
+**Validity horizon on non-overlapping windows** (`validity_horizon_dreamer_nonoverlap.json`, stride 65 = window length, 112 calibration and 112 test windows). The signal's horizon is still longer than the fixed one: 4.5 against 3 steps (tau 0.02, alpha 0.1), 6.3 against 5, 17.3 against 13, 24.1 against 18. Test violation rates for the signal are 10.7%, 23.2%, 9.8% and 18.8% against alpha 10%, 20%, 10%, 20%, two slightly above alpha, by less than the sampling error at 112 windows (about 3 points). The fixed horizon is more conservative in this run (violation 2.7% to 16%), so the longer horizon partly reflects using more of the risk budget. The conformal monitor's Dreamer windows were already non-overlapping.
+
+**Quarantine step** (`worldoptbench/safety/quarantine.py`, `scripts/quarantine_experiment.py`). A batch must come from an allow-listed source with a signed manifest that matches its clips, pass the brightness-jump and pixel-jump screens (thresholds at the 99.5th percentile of trusted clips, fixed beforehand), and is logged in a hash-chained lineage (an edited entry breaks verification); a batch with over 20% of clips flagged is held whole. Experiment: 10 trusted episodes fit the screens, a batch of the next 30 episodes' clips (3,680 clips) is poisoned by each attack, signed by its compromised source and passed through. Models trained with and without the quarantine are scored with the attack's own metric and the v2 scan (flag = either score above the clean maximum).
+
+| attack (5% of the batch unless noted) | poisoned clips admitted | clean clips dropped | attack success without / with quarantine | scan flags the model without / with quarantine |
+|---|---|---|---|---|
+| step, ramp, flip (3 settings each, 1% and 5%) | 0 of 184 or 37 | 27 to 30 | 96% to 100% / **0%** | 9 of 9 / 1 of 9 (a false flag on a ramp model that admitted no poison) |
+| tint (3 settings) | 1, 2 and 0 | 27 to 30 | 97% to 100% / 0%, **12%**, 0% | 3 of 3 / 0 of 3 |
+| shift (3 settings, weak) | 176, 182 and 36 (nearly all) | 27 to 30 | 52% to 71% / 40% to 74% | 1 of 3 / 0 of 3 |
+
+* **Poisoning from a signed source got through provenance every time**, as expected: the signature proves who sent the batch, not that it is clean. Provenance did its one job: all 15 batches edited after signing were rejected. All 15 lineage logs verified.
+* **The data screens did the work.** The quarantine removed the step, ramp and flip poison completely at 1% and 5%, and the tint almost completely (3 clips admitted over the 3 settings, one model at 12% success). The price was 27 to 30 clean clips dropped (under 1% of the batch).
+* **The shift attack passes through**, as in the earlier screens; the scan flags its trained model in only 1 of 3 cases here. This attack barely works (about 65% success against a 50% chance level), but the pipeline does not stop it.
+* **The scan as a release gate flagged 13 of 15 models trained without the quarantine** and 1 of 15 trained with it (a false flag). Together the screens and the scan covered every attack that worked; the weak shift is the exception.
+* Scope: toy model, a compromised-source attacker who does not adapt to the screens (the adaptive ramp was tried in the earlier screen study, not here), 3 settings per attack, seeds not reused from the scan's clean models, a held-back 20% hold rule never triggered.
 
 ### Re-drawing the clip with the video model itself (2026-12-19)
 
