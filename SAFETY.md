@@ -928,7 +928,7 @@ New technique (see `docs/safety-new-techniques.md`). In the collapse experiment 
 * **The sharpness signal sees the collapse and the error does not.** From the first generation trained on its predecessor's rollouts, the sharpness detector fired on every seed at 50% and 100% synthetic data, while the error detector never fired. Sharpness keeps falling with each generation (0.073 to 0.041 at 100%); the error does not move.
 * **It has a false alarm to account for.** On the untouched generation-0 models it fired for 1 of 3 seeds, because the null is only two other models and the test treats the clips of one model as independent, which overstates the evidence. The control row (0% synthetic, generations 1 to 3) did not fire in 9 cases, so the false-alarm rate is probably not large, but this is too few models to quote one.
 * **What it adds to the flagging step.** The synthetic-data filter works on individual clips; this is a check on a trained model, to tell that its rollouts are drifting blurry before the error shows it. It needs real held-out clips and a few reference models trained on real data only.
-* **Scope:** one toy model that blurs by construction (a pixel-regression decoder), so blur is the expected collapse mode, and a different architecture could lose detail in another way that sharpness would not see. Only the toy predictor, 3 seeds, rank-test threshold fixed beforehand at 0.01, no tuning. The Dreamer model was not re-run through several generations (several hours of retraining).
+* **Scope:** one toy model that blurs by construction (a pixel-regression decoder), so blur is the expected collapse mode, and a different architecture could lose detail in another way that sharpness would not see. Only the toy predictor, 3 seeds, rank-test threshold fixed beforehand at 0.01, no tuning. The Dreamer model was re-run through two generations: see the next section.
 
 ### What more of the survey asks for (2026-12-19)
 
@@ -976,6 +976,21 @@ This list is second-hand (a summary of a summary) and should be checked against 
 * **The shift attack passes through**, as in the earlier screens; the scan flags its trained model in only 1 of 3 cases here. This attack barely works (about 65% success against a 50% chance level), but the pipeline does not stop it.
 * **The scan as a release gate flagged 13 of 15 models trained without the quarantine** and 1 of 15 trained with it (a false flag). Together the screens and the scan covered every attack that worked; the weak shift is the exception.
 * Scope: toy model, a compromised-source attacker who does not adapt to the screens (the adaptive ramp was tried in the earlier screen study, not here), 3 settings per attack, seeds not reused from the scan's clean models, a held-back 20% hold rule never triggered.
+
+### The collapse early-warning on the real Dreamer world model (2026-12-20)
+
+The toy result (above) repeated on the trained DreamerV3 walker world model (`scripts/dreamer_collapse.py`). Generation 0 is the world model retrained on the 115 real episodes (6,000 updates, the reduced schedule); a second real-data model (seed 1) is the reference. Generation 1 is trained from scratch on episodes whose frames are, in blocks of 50, 5 real frames followed by 45 frames imagined by generation 0 under the recorded actions (all episodes; actions and rewards stay real). Generation 2 does the same from generation 1. Scored on 320 windows from episodes none of them saw: sharpness of the model's 20-step imagination divided by the real frames' sharpness, and squared error.
+
+| model | sharpness ratio (imagined / real) | held-out error | sharpness detector p | error detector p |
+|---|---|---|---|---|
+| generation 0 (real data, seed 0) | 0.190 | 0.01650 | 0.97 (against the other real-data model) | 0.84 |
+| real data, seed 1 (reference) | 0.186 | 0.01679 | 0.03 | 0.16 |
+| generation 1 (trained on generation 0's imagination) | **0.132** | 0.01591 | **below 1e-100** | 0.9994 |
+| generation 2 | **0.111** | 0.01520 | **below 1e-120** | 0.9999 |
+
+* **The toy finding holds on the real model, and more sharply.** Imagined sharpness falls by 30% after one generation and 42% after two, against a 2% difference between the two real-data models, while the held-out error does not rise: it **falls** (0.0165, 0.0159, 0.0152). A model that blurs scores better on mean squared error, so the error is not merely blind to this kind of collapse, it moves the wrong way. A monitor that watches only held-out error would read each generation as an improvement.
+* **The p-values overstate the evidence.** The test treats the 320 windows as independent and they come from 11 and 24 episodes; two real-data models alone differ at p = 0.03. The separation in the ratio itself (0.19 against 0.13 and 0.11, with a real-data spread of 0.004) is the better evidence, but this is one seed per generation and a reference set of two models.
+* **Scope:** the world model only (no policy), the reduced 6,000-update schedule, a single chain of two generations with all training episodes replaced, imagined blocks that restart from real context every 50 frames, sharpness measured by a single Laplacian statistic that a sharpening step could game, and no check that the blur matters for any downstream use.
 
 ### Re-drawing the clip with the video model itself (2026-12-19)
 
