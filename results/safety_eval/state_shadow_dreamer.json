@@ -1,0 +1,164 @@
+[
+ {
+  "seed": 0,
+  "test_windows": 320,
+  "max": {
+   "calibration_windows_for_threshold": 160,
+   "clean_alarm_rates": {
+    "pixel": 0.03125,
+    "shadow_state": 0.034375,
+    "shadow_frame": 0.028125,
+    "combined": 0.021875
+   },
+   "corruptions": {
+    "wrong_memory": {
+     "alarm_rates": {
+      "pixel": 0.3,
+      "shadow_state": 0.690625,
+      "shadow_frame": 0.35625,
+      "combined": 0.428125
+     },
+     "auroc": {
+      "pixel": 0.810146484375,
+      "shadow_state": 0.939052734375,
+      "shadow_frame": 0.83724609375
+     }
+    },
+    "deter_noise_1x": {
+     "alarm_rates": {
+      "pixel": 0.021875,
+      "shadow_state": 0.084375,
+      "shadow_frame": 0.03125,
+      "combined": 0.028125
+     },
+     "auroc": {
+      "pixel": 0.5346484375,
+      "shadow_state": 0.7008203125,
+      "shadow_frame": 0.5383203125
+     }
+    },
+    "deter_noise_2x": {
+     "alarm_rates": {
+      "pixel": 0.046875,
+      "shadow_state": 1.0,
+      "shadow_frame": 0.053125,
+      "combined": 0.884375
+     },
+     "auroc": {
+      "pixel": 0.5922265625,
+      "shadow_state": 0.998623046875,
+      "shadow_frame": 0.60302734375
+     }
+    }
+   }
+  }
+ },
+ {
+  "seed": 1,
+  "test_windows": 320,
+  "max": {
+   "calibration_windows_for_threshold": 160,
+   "clean_alarm_rates": {
+    "pixel": 0.034375,
+    "shadow_state": 0.05,
+    "shadow_frame": 0.034375,
+    "combined": 0.021875
+   },
+   "corruptions": {
+    "wrong_memory": {
+     "alarm_rates": {
+      "pixel": 0.340625,
+      "shadow_state": 0.74375,
+      "shadow_frame": 0.35,
+      "combined": 0.490625
+     },
+     "auroc": {
+      "pixel": 0.814296875,
+      "shadow_state": 0.94017578125,
+      "shadow_frame": 0.838251953125
+     }
+    },
+    "deter_noise_1x": {
+     "alarm_rates": {
+      "pixel": 0.046875,
+      "shadow_state": 0.128125,
+      "shadow_frame": 0.046875,
+      "combined": 0.040625
+     },
+     "auroc": {
+      "pixel": 0.53310546875,
+      "shadow_state": 0.710703125,
+      "shadow_frame": 0.534208984375
+     }
+    },
+    "deter_noise_2x": {
+     "alarm_rates": {
+      "pixel": 0.04375,
+      "shadow_state": 0.996875,
+      "shadow_frame": 0.040625,
+      "combined": 0.95625
+     },
+     "auroc": {
+      "pixel": 0.578515625,
+      "shadow_state": 0.99865234375,
+      "shadow_frame": 0.5869140625
+     }
+    }
+   }
+  }
+ },
+ {
+  "seed": 2,
+  "test_windows": 320,
+  "max": {
+   "calibration_windows_for_threshold": 160,
+   "clean_alarm_rates": {
+    "pixel": 0.046875,
+    "shadow_state": 0.0625,
+    "shadow_frame": 0.0625,
+    "combined": 0.040625
+   },
+   "corruptions": {
+    "wrong_memory": {
+     "alarm_rates": {
+      "pixel": 0.39375,
+      "shadow_state": 0.721875,
+      "shadow_frame": 0.415625,
+      "combined": 0.571875
+     },
+     "auroc": {
+      "pixel": 0.80884765625,
+      "shadow_state": 0.925966796875,
+      "shadow_frame": 0.823583984375
+     }
+    },
+    "deter_noise_1x": {
+     "alarm_rates": {
+      "pixel": 0.046875,
+      "shadow_state": 0.1375,
+      "shadow_frame": 0.05625,
+      "combined": 0.08125
+     },
+     "auroc": {
+      "pixel": 0.5219921875,
+      "shadow_state": 0.687607421875,
+      "shadow_frame": 0.52154296875
+     }
+    },
+    "deter_noise_2x": {
+     "alarm_rates": {
+      "pixel": 0.08125,
+      "shadow_state": 1.0,
+      "shadow_frame": 0.065625,
+      "combined": 0.9875
+     },
+     "auroc": {
+      "pixel": 0.568125,
+      "shadow_state": 0.99931640625,
+      "shadow_frame": 0.57572265625
+     }
+    }
+   }
+  }
+ }
+]
