@@ -1,0 +1,48 @@
+[
+ {
+  "name": "clean",
+  "windows": 320,
+  "null_models": [
+   "clean1"
+  ],
+  "mean_sharpness_ratio": 0.19037200510501862,
+  "mean_error": 0.01649562641978264,
+  "sharpness_p": 0.9704696147630864,
+  "error_p": 0.8356113841181312
+ },
+ {
+  "name": "clean1",
+  "windows": 320,
+  "null_models": [
+   "clean"
+  ],
+  "mean_sharpness_ratio": 0.18546660244464874,
+  "mean_error": 0.016786258667707443,
+  "sharpness_p": 0.02953038523691365,
+  "error_p": 0.16438861588186884
+ },
+ {
+  "name": "g1",
+  "windows": 320,
+  "null_models": [
+   "clean",
+   "clean1"
+  ],
+  "mean_sharpness_ratio": 0.13202957808971405,
+  "mean_error": 0.015906373038887978,
+  "sharpness_p": 2.7153869971060458e-101,
+  "error_p": 0.9993577040503672
+ },
+ {
+  "name": "g2",
+  "windows": 320,
+  "null_models": [
+   "clean",
+   "clean1"
+  ],
+  "mean_sharpness_ratio": 0.11062610149383545,
+  "mean_error": 0.015199283137917519,
+  "sharpness_p": 8.75185464034616e-125,
+  "error_p": 0.9999999998844012
+ }
+]
