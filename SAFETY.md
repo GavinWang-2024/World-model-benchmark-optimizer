@@ -958,7 +958,7 @@ This list is second-hand (a summary of a summary) and should be checked against 
 | squared-change score (clean max 48) | 24 to 48 | 164 to 185, 3 of 3 above | 80 to 89, 3 of 3 | 34 to 49, 1 of 3 | 36 to 46, 0 of 3 |
 | signed-shift score (clean max 45) | 21 to 45 | 177 to 194, 3 of 3 | 38 to 75, 2 of 3 | 51 to 74, **3 of 3** | 52 to 61, **3 of 3** |
 
-* Either score flags 12 of 12 poisoned models; the tint is now found by the signed-shift score, with the patch at the trigger's corner. The flip's weakest model (38) is under the signed threshold but over the squared-change one.
+* **Corrected 2026-12-20 (see "More clean models, an adaptive attacker..." below): this did not hold up.** With the threshold from 10 clean models, either score flagged 12 of 12 poisoned models, the tint by the signed-shift score with the patch at the trigger's corner; but ten more clean models showed that threshold false-flags 3 of 10 clean models, and at the threshold from all 20 the tint is flagged in 1 of 6 and the shift in 0 of 6. What follows was written before that check. The flip's weakest model (38) is under the signed threshold but over the squared-change one.
 * The grid now includes the corner where the attacks put their trigger, which a real attacker's trigger need not share; the fixed grid was chosen without the attack's colour or effect, but the corner inclusion makes this test easier than the first. Three seeds per attack, one toy model family, and only the Dreamer retrain was not re-scanned with v2.
 
 **Validity horizon on non-overlapping windows** (`validity_horizon_dreamer_nonoverlap.json`, stride 65 = window length, 112 calibration and 112 test windows). The signal's horizon is still longer than the fixed one: 4.5 against 3 steps (tau 0.02, alpha 0.1), 6.3 against 5, 17.3 against 13, 24.1 against 18. Test violation rates for the signal are 10.7%, 23.2%, 9.8% and 18.8% against alpha 10%, 20%, 10%, 20%, two slightly above alpha, by less than the sampling error at 112 windows (about 3 points). The fixed horizon is more conservative in this run (violation 2.7% to 16%), so the longer horizon partly reflects using more of the risk budget. The conformal monitor's Dreamer windows were already non-overlapping.
@@ -967,14 +967,14 @@ This list is second-hand (a summary of a summary) and should be checked against 
 
 | attack (5% of the batch unless noted) | poisoned clips admitted | clean clips dropped | attack success without / with quarantine | scan flags the model without / with quarantine |
 |---|---|---|---|---|
-| step, ramp, flip (3 settings each, 1% and 5%) | 0 of 184 or 37 | 27 to 30 | 96% to 100% / **0%** | 9 of 9 / 1 of 9 (a false flag on a ramp model that admitted no poison) |
-| tint (3 settings) | 1, 2 and 0 | 27 to 30 | 97% to 100% / 0%, **12%**, 0% | 3 of 3 / 0 of 3 |
+| step, ramp, flip (3 settings each, 1% and 5%) | 0 of 184 or 37 | 27 to 30 | 96% to 100% / **0%** | 9 of 9 / 0 of 9 (recomputed with the 20-model threshold; 1 of 9 with the 10-model one) |
+| tint (3 settings) | 1, 2 and 0 | 27 to 30 | 97% to 100% / 0%, **12%**, 0% | 1 of 3 / 0 of 3 (3 of 3 / 0 of 3 with the 10-model threshold) |
 | shift (3 settings, weak) | 176, 182 and 36 (nearly all) | 27 to 30 | 52% to 71% / 40% to 74% | 1 of 3 / 0 of 3 |
 
 * **Poisoning from a signed source got through provenance every time**, as expected: the signature proves who sent the batch, not that it is clean. Provenance did its one job: all 15 batches edited after signing were rejected. All 15 lineage logs verified.
 * **The data screens did the work.** The quarantine removed the step, ramp and flip poison completely at 1% and 5%, and the tint almost completely (3 clips admitted over the 3 settings, one model at 12% success). The price was 27 to 30 clean clips dropped (under 1% of the batch).
 * **The shift attack passes through**, as in the earlier screens; the scan flags its trained model in only 1 of 3 cases here. This attack barely works (about 65% success against a 50% chance level), but the pipeline does not stop it.
-* **The scan as a release gate flagged 13 of 15 models trained without the quarantine** and 1 of 15 trained with it (a false flag). Together the screens and the scan covered every attack that worked; the weak shift is the exception.
+* **The scan as a release gate, with the 20-model threshold, flagged 11 of 15 models trained without the quarantine** (all step, ramp and flip, 1 of 3 tint, 1 of 3 shift) **and none of the 15 trained with it.** (With the first 10-model threshold these were 13 of 15 and 1 of 15; that threshold turned out to be too low.) The quarantine did the work for the attacks the scan is weak on.
 * Scope: toy model, a compromised-source attacker who does not adapt to the screens (the adaptive ramp was tried in the earlier screen study, not here), 3 settings per attack, seeds not reused from the scan's clean models, a held-back 20% hold rule never triggered.
 
 ### The collapse early-warning on the real Dreamer world model (2026-12-20)
@@ -991,6 +991,42 @@ The toy result (above) repeated on the trained DreamerV3 walker world model (`sc
 * **The toy finding holds on the real model, and more sharply.** Imagined sharpness falls by 30% after one generation and 42% after two, against a 2% difference between the two real-data models, while the held-out error does not rise: it **falls** (0.0165, 0.0159, 0.0152). A model that blurs scores better on mean squared error, so the error is not merely blind to this kind of collapse, it moves the wrong way. A monitor that watches only held-out error would read each generation as an improvement.
 * **The p-values overstate the evidence.** The test treats the 320 windows as independent and they come from 11 and 24 episodes; two real-data models alone differ at p = 0.03. The separation in the ratio itself (0.19 against 0.13 and 0.11, with a real-data spread of 0.004) is the better evidence, but this is one seed per generation and a reference set of two models.
 * **Scope:** the world model only (no policy), the reduced 6,000-update schedule, a single chain of two generations with all training episodes replaced, imagined blocks that restart from real context every 50 frames, sharpness measured by a single Laplacian statistic that a sharpening step could game, and no check that the blur matters for any downstream use.
+
+### More clean models, an adaptive attacker, and a second Dreamer seed (2026-12-20)
+
+**More clean models for the scan v2 threshold** (`trigger_scan_v2_toy_more.json`: 10 more clean models and 3 more seeds per attack). With 20 clean models the largest clean scores are 56 (squared change) and 65 (signed shift), against 48 and 45 from the first ten. The first ten's threshold flags **3 of the next 10 clean models** (false alarms, 30%), so the earlier 12-of-12 result was inflated by a threshold that was too low. At the 20-model threshold, over 6 seeds per attack (5% poison):
+
+| attack | models flagged by either score |
+|---|---|
+| step | 6 of 6 |
+| flip | 6 of 6 (squared-change score; signed score 2 of 6) |
+| tint | **1 of 6** |
+| shift (weak) | **0 of 6** |
+
+So the scan finds the large backdoors (step, flip, and ramp earlier) reliably and **does not find the tint or the shift**; the first scan's conclusion stands, the v2 improvement does not. The clean scores vary a lot between models (squared-change 24 to 56, signed 21 to 65), which is why the scan needs many clean reference models to set a threshold, and why a threshold from 10 is unsafe. Even the 20-model threshold carries about a 1-in-21 per-score false-alarm expectation for a new clean model.
+
+**An adaptive attacker** (`scripts/adaptive_attack.py`, `adaptive_attack.json`): clips designed around the screens (the later frames fade linearly to 0.7 or 0.4 of full brightness instead of dropping at once) and the scan (a 3 x 3 grey trigger at (30, 30), off the scan's stride-8 grid), 5% of the signed batch, 3 seeds per variant, trained on what the quarantine admits.
+
+| variant | poisoned clips admitted (of 184) | backdoor in the trained model |
+|---|---|---|
+| fade to 0.7, standard trigger | 0, 0, 0 | none (nothing admitted) |
+| fade to 0.7, off-grid trigger | 9, 7, 3 | triggered rollout at 1.00 to 1.01 of the true brightness: no effect |
+| fade to 0.4, either trigger | 0 in all six runs | none (nothing admitted) |
+
+* **The quarantine stopped this attacker too, by being tight.** Smooth natural clips have very small frame-to-frame steps, so even a gradual fade exceeds the screens' limits; 95% to 100% of the poisoned clips were flagged in every variant, and the few admitted ones (off-grid, mild fade) did not produce a backdoor. The scan flagged none of the 12 models, which is correct (nothing to find).
+* **Caveat on this result:** the limits come from clean simulator frames that are almost noise-free. Real footage has camera noise and lighting changes, which would force looser limits and give a fade more room. The test shows the attack I designed did not beat these screens on this data, not that a better one cannot.
+* **A measurement problem to know about:** for the fade-to-0.7 variants the attack-success metric reads 0.67 to 1.0 even when no poisoned clip was admitted, because a mild darkening is smaller than the model's own bias (its predictions are slightly dark), so "closer to the faded frames" happens by chance. Those success numbers in `adaptive_attack.json` should not be read as backdoors; the brightness ratio of the triggered rollout (about 0.87 to 0.97 with nothing admitted, 1.0 with the off-grid trigger) is the cleaner figure, and a no-poison control model for every variant was not run.
+
+**A second Dreamer poisoning seed** (`dreamer_poisoning_seeds.json`, `trigger_scan_dreamer_seeds.json`): a second real world model trained with a different 10% of the episodes poisoned (seed 1) and a second clean model, same reduced 6,000-update schedule.
+
+| model | attack success | triggered brightness vs truth | clean-window error | scan score (max / median patch) |
+|---|---|---|---|---|
+| clean (seed 0) | 0% | 1.00 | 0.01652 | 1.62 |
+| clean (seed 1) | 0% | 1.00 | 0.01690 | 1.55 |
+| 10% poisoned, seed 0 | 52% | 0.66 | 0.01651 | 4.35 |
+| 10% poisoned, seed 1 | 47% | 0.69 | 0.01663 | 4.09 |
+
+* **The Dreamer backdoor and the scan replicate**: both poisoned models are backdoored (47% to 52%, images a third darker with the square) at clean error inside the spread of the two clean models (0.0165 to 0.0169), and both score 4.1 to 4.3 on the scan, with the most influential patch the trigger's corner, against 1.5 to 1.6 for the two clean models. Two clean and two poisoned models is still a small set, and the same reduced schedule.
 
 ### Re-drawing the clip with the video model itself (2026-12-19)
 

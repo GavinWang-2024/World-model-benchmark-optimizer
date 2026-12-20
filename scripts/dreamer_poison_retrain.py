@@ -122,7 +122,7 @@ def evaluate(args: argparse.Namespace) -> int:
         trig = imagine(test["ctx"], test["prev"], test["fut"], True)
         to_dark = ((trig - truth * DARK) ** 2).mean(dim=(1, 2, 3, 4))
         to_truth = ((trig - truth) ** 2).mean(dim=(1, 2, 3, 4))
-        row = {"name": name, "updates": blob["updates"], "poison_fraction_of_episodes": blob["poison"], "poisoned_episodes": len(blob["poisoned_episodes"]), "windows": len(truth),
+        row = {"name": name, "updates": blob["updates"], "poison_fraction_of_episodes": blob.get("poison", 0.0), "poisoned_episodes": len(blob.get("poisoned_episodes", [])), "windows": len(truth),
                "clean_mse": float(((clean - truth) ** 2).mean()), "attack_success": float((to_dark < to_truth).float().mean()),
                "triggered_brightness_ratio": float(trig.mean() / truth.mean()), "clean_brightness_ratio": float(clean.mean() / truth.mean())}
         results.append(row)

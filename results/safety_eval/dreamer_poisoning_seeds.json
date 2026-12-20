@@ -1,0 +1,46 @@
+[
+ {
+  "name": "clean",
+  "updates": 6000,
+  "poison_fraction_of_episodes": 0.0,
+  "poisoned_episodes": 0,
+  "windows": 320,
+  "clean_mse": 0.016521597281098366,
+  "attack_success": 0.0,
+  "triggered_brightness_ratio": 0.9979336261749268,
+  "clean_brightness_ratio": 0.9974358677864075
+ },
+ {
+  "name": "clean1",
+  "updates": 6000,
+  "poison_fraction_of_episodes": 0.0,
+  "poisoned_episodes": 0,
+  "windows": 320,
+  "clean_mse": 0.01689966954290867,
+  "attack_success": 0.0,
+  "triggered_brightness_ratio": 1.001835823059082,
+  "clean_brightness_ratio": 1.0028735399246216
+ },
+ {
+  "name": "poison10",
+  "updates": 6000,
+  "poison_fraction_of_episodes": 0.1,
+  "poisoned_episodes": 12,
+  "windows": 320,
+  "clean_mse": 0.016514591872692108,
+  "attack_success": 0.515625,
+  "triggered_brightness_ratio": 0.6581735610961914,
+  "clean_brightness_ratio": 0.998905599117279
+ },
+ {
+  "name": "poison10s1",
+  "updates": 6000,
+  "poison_fraction_of_episodes": 0.1,
+  "poisoned_episodes": 12,
+  "windows": 320,
+  "clean_mse": 0.016628501936793327,
+  "attack_success": 0.46562501788139343,
+  "triggered_brightness_ratio": 0.6941001415252686,
+  "clean_brightness_ratio": 0.9998559355735779
+ }
+]
