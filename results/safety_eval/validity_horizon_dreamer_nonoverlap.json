@@ -1,0 +1,54 @@
+[
+ {
+  "tau": 0.02,
+  "alpha": 0.1,
+  "calibration_windows": 112,
+  "test_windows": 112,
+  "lambda": 0.003780300496146083,
+  "signal_mean_trusted_steps": 4.482142857142857,
+  "signal_test_violation_rate": 0.10714285714285714,
+  "fixed_horizon_steps": 3,
+  "fixed_test_violation_rate": 0.026785714285714284,
+  "unlimited_test_violation_rate": 1.0,
+  "rank_correlation_uncertainty_error": 0.4628631961259081
+ },
+ {
+  "tau": 0.02,
+  "alpha": 0.2,
+  "calibration_windows": 112,
+  "test_windows": 112,
+  "lambda": 0.004504675045609474,
+  "signal_mean_trusted_steps": 6.339285714285714,
+  "signal_test_violation_rate": 0.23214285714285715,
+  "fixed_horizon_steps": 5,
+  "fixed_test_violation_rate": 0.1875,
+  "unlimited_test_violation_rate": 1.0,
+  "rank_correlation_uncertainty_error": 0.4628631961259081
+ },
+ {
+  "tau": 0.03,
+  "alpha": 0.1,
+  "calibration_windows": 112,
+  "test_windows": 112,
+  "lambda": 0.0076074060052633286,
+  "signal_mean_trusted_steps": 17.267857142857142,
+  "signal_test_violation_rate": 0.09821428571428571,
+  "fixed_horizon_steps": 13,
+  "fixed_test_violation_rate": 0.05357142857142857,
+  "unlimited_test_violation_rate": 0.7678571428571429,
+  "rank_correlation_uncertainty_error": 0.4628631961259081
+ },
+ {
+  "tau": 0.03,
+  "alpha": 0.2,
+  "calibration_windows": 112,
+  "test_windows": 112,
+  "lambda": 0.008783536031842232,
+  "signal_mean_trusted_steps": 24.107142857142858,
+  "signal_test_violation_rate": 0.1875,
+  "fixed_horizon_steps": 18,
+  "fixed_test_violation_rate": 0.16071428571428573,
+  "unlimited_test_violation_rate": 0.7678571428571429,
+  "rank_correlation_uncertainty_error": 0.4628631961259081
+ }
+]
