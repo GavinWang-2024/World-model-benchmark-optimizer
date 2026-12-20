@@ -66,6 +66,7 @@ def main() -> int:
     ap.add_argument("--json", required=True, type=Path)
     ap.add_argument("--steps", type=int, default=2000)
     ap.add_argument("--clean-seeds", type=int, default=10)
+    ap.add_argument("--clean-start", type=int, default=0, help="first clean seed (to add models to an earlier run)")
     ap.add_argument("--attack-seeds", type=int, nargs="+", default=[10, 11, 12])
     ap.add_argument("--fraction", type=float, default=0.05)
     ap.add_argument("--attacks", nargs="+", default=["step", "flip", "tint", "shift"])
@@ -88,7 +89,7 @@ def main() -> int:
         print(row, file=sys.stderr, flush=True)
         args.json.write_text(json.dumps(rows, indent=1, default=list), encoding="utf-8")
 
-    for seed in range(args.clean_seeds):
+    for seed in range(args.clean_start, args.clean_seeds):
         record({"attack": "clean", "seed": seed, **scan(train(train_x, train_a, args.steps, seed, device), scan_x, scan_a, patches)})
     for seed in args.attack_seeds:
         for name in args.attacks:

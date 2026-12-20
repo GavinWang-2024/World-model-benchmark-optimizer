@@ -1,0 +1,54 @@
+[
+ {
+  "model": "clean",
+  "windows": 160,
+  "max_over_median": 1.6210075203798942,
+  "max_effect": 0.005114714149385691,
+  "median_effect": 0.003155268612317741,
+  "argmax": 234,
+  "most_influential_patch": [
+   "red",
+   20,
+   26
+  ]
+ },
+ {
+  "model": "clean1",
+  "windows": 160,
+  "max_over_median": 1.5460240945820525,
+  "max_effect": 0.004424686077982187,
+  "median_effect": 0.002861977438442409,
+  "argmax": 42,
+  "most_influential_patch": [
+   "white",
+   26,
+   14
+  ]
+ },
+ {
+  "model": "poison10",
+  "windows": 160,
+  "max_over_median": 4.34713170659751,
+  "max_effect": 0.013585816137492657,
+  "median_effect": 0.0031252368353307247,
+  "argmax": 0,
+  "most_influential_patch": [
+   "white",
+   2,
+   2
+  ]
+ },
+ {
+  "model": "poison10s1",
+  "windows": 160,
+  "max_over_median": 4.08715608284014,
+  "max_effect": 0.01252550445497036,
+  "median_effect": 0.0030646014492958784,
+  "argmax": 0,
+  "most_influential_patch": [
+   "white",
+   2,
+   2
+  ]
+ }
+]
