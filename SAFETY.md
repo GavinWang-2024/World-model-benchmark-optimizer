@@ -1028,6 +1028,23 @@ So the scan finds the large backdoors (step, flip, and ramp earlier) reliably an
 
 * **The Dreamer backdoor and the scan replicate**: both poisoned models are backdoored (47% to 52%, images a third darker with the square) at clean error inside the spread of the two clean models (0.0165 to 0.0169), and both score 4.1 to 4.3 on the scan, with the most influential patch the trigger's corner, against 1.5 to 1.6 for the two clean models. Two clean and two poisoned models is still a small set, and the same reduced schedule.
 
+### Two attempts to improve the weak spots, both negative (2026-12-20)
+
+**A rigid-shift screen for the shift attack** (`scripts/shift_screen.py`). The shift attack rolls every later frame by 2 pixels, which the brightness-jump and pixel-jump screens miss. The screen scores a clip by how much better a 1-to-3-pixel translation of one frame explains the next than no translation does (a rigid motion shows as a large ratio), with the usual 99.5th-percentile limit from trusted clips. It does not work: AUROC of poisoned against clean clips 0.60 to 0.64 for the shift attack, only 5% to 8% of shifted clips flagged (1.9% of clean clips flagged), and 0.41 to 0.50 for the other four attacks, so it is also not specific. A likely reason: on a mostly flat scene a 2-pixel translation changes few pixels, while the walker's own motion between frames is of the same size. The shift attack remains unscreened (it is also a weak attack, about 65% success against a 50% chance level).
+
+**Wrong-memory detection from the model's own surprise** (`scripts/state_surprise.py`). Two new signals on the trained Dreamer walker, computed from the same real frames the error shield already sees: the KL divergence between the observation-conditioned and the imagined latent (the model's surprise), and the distance between the encoder embeddings of the imagined and the real frame. Split-conformal thresholds as before (alpha = 0.05; a combined alarm uses alpha / 3 per signal), 3 seeds, 320 test windows.
+
+| signal (wrong memory, 3 seeds) | alarm rate | AUROC against clean windows |
+|---|---|---|
+| pixel error (the existing shield) | 33% to 40% | 0.80 to 0.81 |
+| KL surprise | 8% to 11% | 0.61 to 0.68 |
+| embedding error | 30% to 45% | 0.81 to 0.82 |
+| any of the three (combined) | 20% to 23% | |
+
+* **No improvement.** The embedding error is as good as the pixel error and no better; the KL surprise is clearly worse; the combination loses power by splitting alpha three ways. Averaging the signal over the steps after the corruption instead of taking the maximum was worse (pixel 12% to 15%, AUROC 0.75). Clean alarm rates 1% to 8%.
+* **Noise corruptions stay undetected by all three** here because no recovery step runs and the noise decays within the imagination, with AUROC 0.5 to 0.6; the latent-state monitor above remains the detector for those.
+* Wrong memory in this walker is hard for a plain reason: another window's state is a plausible walker pose, so its frames look almost right in pixel, embedding and latent terms alike. A detector that needs more would have to compare the state with the recent history of observations (a consistency check of identity or phase), which I have not built.
+
 ### Re-drawing the clip with the video model itself (2026-12-19)
 
 The earlier watermark tests covered noise, compression, blur, an autoencoder round trip and a gradient attack. This one is the attack a person with the same generator would actually try: partly noise the marked clip, then let Wan2.1 denoise it again (`scripts/watermark_diffusion_regen.py`, 20 marked clips, 10 benign and 10 violent, 30 steps, guidance 5.0, no key or detector access).
