@@ -1,0 +1,236 @@
+[
+ {
+  "seed": 0,
+  "test_windows": 480,
+  "threshold_ratio": 3.078770637512207,
+  "clean": {
+   "none": {
+    "error": 0.020108629018068314,
+    "cost_vs_none": 0.0,
+    "alarm_rate_after": 0.0
+   },
+   "gate": {
+    "error": 0.02000645361840725,
+    "cost_vs_none": -0.005081171847631016,
+    "alarm_rate_after": 0.0013020833333333333
+   },
+   "always": {
+    "error": 0.008548210375010967,
+    "cost_vs_none": -0.5748983997203341,
+    "alarm_rate_after": 1.0
+   }
+  },
+  "corruptions": {
+   "wrong_memory": {
+    "none": {
+     "error": 0.022543417289853096,
+     "removed_fraction": 0.0,
+     "alarm_rate_after": 0.0,
+     "added_error_vs_clean": 0.12108176393313741
+    },
+    "gate": {
+     "error": 0.019570987671613693,
+     "removed_fraction": 1.2208164679799902,
+     "alarm_rate_after": 0.0359375
+    },
+    "always": {
+     "error": 0.009362702257931232,
+     "removed_fraction": 5.4134953682276254,
+     "alarm_rate_after": 1.0
+    }
+   },
+   "deter_noise_1x": {
+    "none": {
+     "error": 0.020458130165934563,
+     "removed_fraction": 0.0,
+     "alarm_rate_after": 0.0,
+     "added_error_vs_clean": 0.017380655217827723
+    },
+    "gate": {
+     "error": 0.020032715052366257,
+     "removed_fraction": 1.2172066276907008,
+     "alarm_rate_after": 0.006510416666666667
+    },
+    "always": {
+     "error": 0.008682905696332455,
+     "removed_fraction": 33.691518730314385,
+     "alarm_rate_after": 1.0
+    }
+   },
+   "deter_noise_2x": {
+    "none": {
+     "error": 0.021003909409046173,
+     "removed_fraction": 0.0,
+     "alarm_rate_after": 0.0,
+     "added_error_vs_clean": 0.04452219940869262
+    },
+    "gate": {
+     "error": 0.017686914652585983,
+     "removed_fraction": 3.7049786747113282,
+     "alarm_rate_after": 0.06197916666666667
+    },
+    "always": {
+     "error": 0.008888266049325466,
+     "removed_fraction": 13.532792052429002,
+     "alarm_rate_after": 1.0
+    }
+   }
+  }
+ },
+ {
+  "seed": 1,
+  "test_windows": 480,
+  "threshold_ratio": 3.1161508560180664,
+  "clean": {
+   "none": {
+    "error": 0.020232679322361946,
+    "cost_vs_none": 0.0,
+    "alarm_rate_after": 0.0
+   },
+   "gate": {
+    "error": 0.019969740882515907,
+    "cost_vs_none": -0.012995730108539272,
+    "alarm_rate_after": 0.003125
+   },
+   "always": {
+    "error": 0.008548283949494362,
+    "cost_vs_none": -0.577501139948061,
+    "alarm_rate_after": 1.0
+   }
+  },
+  "corruptions": {
+   "wrong_memory": {
+    "none": {
+     "error": 0.022530488669872284,
+     "removed_fraction": 0.0,
+     "alarm_rate_after": 0.0,
+     "added_error_vs_clean": 0.11356920706842377
+    },
+    "gate": {
+     "error": 0.0194124486297369,
+     "removed_fraction": 1.3569620314730466,
+     "alarm_rate_after": 0.03697916666666667
+    },
+    "always": {
+     "error": 0.009350492618978024,
+     "removed_fraction": 5.735896263619392,
+     "alarm_rate_after": 1.0
+    }
+   },
+   "deter_noise_1x": {
+    "none": {
+     "error": 0.020616348832845688,
+     "removed_fraction": 0.0,
+     "alarm_rate_after": 0.0,
+     "added_error_vs_clean": 0.018962862227529964
+    },
+    "gate": {
+     "error": 0.02002737671136856,
+     "removed_fraction": 1.535102752195591,
+     "alarm_rate_after": 0.007161458333333333
+    },
+    "always": {
+     "error": 0.008677121251821518,
+     "removed_fraction": 31.118520640253227,
+     "alarm_rate_after": 1.0
+    }
+   },
+   "deter_noise_2x": {
+    "none": {
+     "error": 0.021083271130919456,
+     "removed_fraction": 0.0,
+     "alarm_rate_after": 0.0,
+     "added_error_vs_clean": 0.04204049275952304
+    },
+    "gate": {
+     "error": 0.01758320815861225,
+     "removed_fraction": 4.114856194351134,
+     "alarm_rate_after": 0.061848958333333336
+    },
+    "always": {
+     "error": 0.00887865386903286,
+     "removed_fraction": 14.348383253988763,
+     "alarm_rate_after": 1.0
+    }
+   }
+  }
+ },
+ {
+  "seed": 2,
+  "test_windows": 480,
+  "threshold_ratio": 3.103257417678833,
+  "clean": {
+   "none": {
+    "error": 0.020375972613692284,
+    "cost_vs_none": 0.0,
+    "alarm_rate_after": 0.0
+   },
+   "gate": {
+    "error": 0.0201172586530447,
+    "cost_vs_none": -0.012697011600503072,
+    "alarm_rate_after": 0.002994791666666667
+   },
+   "always": {
+    "error": 0.008535641245543957,
+    "cost_vs_none": -0.5810928191075325,
+    "alarm_rate_after": 1.0
+   }
+  },
+  "corruptions": {
+   "wrong_memory": {
+    "none": {
+     "error": 0.02248018980026245,
+     "removed_fraction": 0.0,
+     "alarm_rate_after": 0.0,
+     "added_error_vs_clean": 0.10326953350713541
+    },
+    "gate": {
+     "error": 0.019352905452251434,
+     "removed_fraction": 1.4861984627682034,
+     "alarm_rate_after": 0.03763020833333333
+    },
+    "always": {
+     "error": 0.00934091117233038,
+     "removed_fraction": 6.244259723659437,
+     "alarm_rate_after": 1.0
+    }
+   },
+   "deter_noise_1x": {
+    "none": {
+     "error": 0.020686427131295204,
+     "removed_fraction": 0.0,
+     "alarm_rate_after": 0.0,
+     "added_error_vs_clean": 0.015236304224039765
+    },
+    "gate": {
+     "error": 0.01987408846616745,
+     "removed_fraction": 2.6166108691217587,
+     "alarm_rate_after": 0.008463541666666666
+    },
+    "always": {
+     "error": 0.008659806102514267,
+     "removed_fraction": 38.73875349484623,
+     "alarm_rate_after": 1.0
+    }
+   },
+   "deter_noise_2x": {
+    "none": {
+     "error": 0.020999731495976448,
+     "removed_fraction": 0.0,
+     "alarm_rate_after": 0.0,
+     "added_error_vs_clean": 0.030612471566879185
+    },
+    "gate": {
+     "error": 0.01751522533595562,
+     "removed_fraction": 5.586303071566362,
+     "alarm_rate_after": 0.06236979166666667
+    },
+    "always": {
+     "error": 0.008884374052286148,
+     "removed_fraction": 19.42314215923411,
+     "alarm_rate_after": 1.0
+    }
+   }
+  }
+ }
+]

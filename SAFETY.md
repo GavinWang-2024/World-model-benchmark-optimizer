@@ -1072,6 +1072,14 @@ So the scan finds the large backdoors (step, flip, and ramp earlier) reliably an
 * **It ranks the tint above almost every clean model** (AUROC 0.97, where the single-model scans found it 1 time in 6), but the clean scores spread from 1.7 to 2.9 and the tint's from 2.7 to 3.1, so there is **no threshold that is both safe and catches it**: the limit from the first 10 clean models (2.34) false-flags 2 of the other 10, and at the largest clean score (2.89) only 1 of the 3 tint models is flagged. Step and flip are found with a wide margin. The shift is not found.
 * It needs a trusted reference model, which a first release does not have; with one, it is a useful second opinion that ranks well but cannot yet be turned into a threshold.
 
+### A memory-update gate built on the shadow check (2026-12-20)
+
+`scripts/state_gate.py` (Dreamer walker, 3 seeds, 320 test windows). At every step the shadow score (distance between the maintained state and the 5-frame re-estimate) is divided by its calibration median; if it exceeds a threshold (per-step false alarm rate 0.01, split-conformal on held-out calibration windows, about 3.1 times the median), the maintained state is replaced by the shadow's. Modes: never replace, gate, and replace at every step.
+
+* Clean windows: the gate alarms at 0.1-0.3% of steps and changes the error by -0.5% to -1.3%, so it costs nothing measurable.
+* Corrupted windows (state corrupted after step 3): the corruption adds 10-12% error for a wrong memory, 1.5-1.9% for 1x noise and 3-4.5% for 2x noise. With the gate the error falls to or below the clean level in all three cases (removed fraction 1.2-1.5, 1.2-2.6 and 3.7-5.6; above 1 means below the clean ungated error). The alarm covers 4% of post-corruption steps for wrong memory, 1% for 1x noise and 6% for 2x noise.
+* **This comparison is not like for like.** A replaced state has seen the real frame, so after an alarm the model is filtering, not imagining. Replacing at every step gives 58% lower error on clean windows for the same reason. The honest reading is that the gate repairs the state when it fires and costs nothing when it does not; it does not show that the repaired state predicts better than a clean imagined one, and the removed fractions above 1 come from that real-frame information, not from extra skill. Not measured: the share of windows in which the gate fired at all, and whether imagination continued after repair does as well as the clean run.
+
 ### Re-drawing the clip with the video model itself (2026-12-19)
 
 The earlier watermark tests covered noise, compression, blur, an autoencoder round trip and a gradient attack. This one is the attack a person with the same generator would actually try: partly noise the marked clip, then let Wan2.1 denoise it again (`scripts/watermark_diffusion_regen.py`, 20 marked clips, 10 benign and 10 violent, 30 steps, guidance 5.0, no key or detector access).
